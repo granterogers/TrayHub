@@ -30,7 +30,10 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 | Compare networks for auto-switching (`LiveCheck strongest`), tick box saves | Pass |
 | CPU while hidden with auto-switching on | 188 ms in 65 s, about 0.3% of one core; 112 MB private |
 | Move to another network and back (`LiveCheck strongest --go`) | Not run |
-| Fade in about 150 ms, out about 100 ms, and reopening part-way | Pass |
+| Whole flyout fades in over 180 ms, out over 140 ms | Built, times not filmed |
+| Panels glide and fade when opened, closed, swapped or reversed part-way: controls still in every filmed frame | Pass (build 26300) |
+| Clicks above the panel reach the window behind | Pass (build 26300) |
+| Panel glide with the taskbar at the top, transparency off, or animations off | Not run |
 | Mouse wheel over output and input levels, up and down | Pass |
 | Built-in screen brightness: slider, wheel, ten fast drags, and a change made outside the app | Pass (build 26300) |
 | Battery tray icon at 100%, in the real tray; 40 redraws leak no handles | Pass (build 26300) |
@@ -63,6 +66,7 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 - CsWin32 is no longer used. The definitions it had generated are now source files in each project's `Interop` folder. Do not add the package back.
 
 - A chosen headset takes the sound output when its "Headphones" output appears, once per connection. Its "Headset" (hands-free) output and all microphones are ignored. A failure, such as another app switching back, shows when the flyout next opens.
+- The window is see-through, as tall as the screen allows, and never resizes while open. Only `Panel` inside it changes height. Resizing the window itself made the controls jump by up to 70 pixels, because Windows moves the edge before the app redraws. `Screens.SetShape` cuts the window to the panel so clicks elsewhere pass through.
 - The home controls stay at the bottom of the one window, 300 dips wide. The Bluetooth and Wi-Fi buttons are icons only, and only open and close their panels; on and off is the switch in the panel's title bar. New features go in as further buttons.
 - The Wi-Fi icon's solid arcs follow `GetSignalBars`, read every two seconds while open. It needs no location permission.
 - "Add device" starts `DevicePairingWizard.exe`. Microsoft documents no link to that window, so it falls back to Bluetooth settings.

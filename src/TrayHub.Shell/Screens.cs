@@ -50,10 +50,35 @@ public static unsafe class Screens
         LayeredWindow.SetLayeredWindowAttributes(window, 0, (byte)Math.Round(Math.Clamp(opacity, 0, 1) * 255), LayeredWindow.LWA_ALPHA);
     }
 
-    public static void RoundCorners(nint window)
+    /// <summary>Lets what is behind the window show wherever the window draws nothing.</summary>
+    public static void MakeClear(nint window)
     {
-        DWM_WINDOW_CORNER_PREFERENCE value = DWM_WINDOW_CORNER_PREFERENCE.DWMWCP_ROUND;
-        PInvoke.DwmSetWindowAttribute(new HWND((void*)window), DWMWINDOWATTRIBUTE.DWMWA_WINDOW_CORNER_PREFERENCE, &value, sizeof(DWM_WINDOW_CORNER_PREFERENCE));
+        // An empty area turns the blur itself off and leaves only the transparency.
+        nint nothing = ClearWindow.CreateRectRgn(-2, -2, -1, -1);
+        ClearWindow.DwmEnableBlurBehindWindow(window, new ClearWindow.DWM_BLURBEHIND
+        {
+            dwFlags = ClearWindow.DWM_BB_ENABLE | ClearWindow.DWM_BB_BLURREGION,
+            fEnable = 1,
+            hRgnBlur = nothing,
+        });
+        ClearWindow.DeleteObject(nothing);
+
+        // Windows would otherwise outline the whole window, including the empty part.
+        // Source: dwmapi.h, DWMWA_COLOR_NONE
+        uint noColour = 0xFFFFFFFE;
+        PInvoke.DwmSetWindowAttribute(new HWND((void*)window), DWMWINDOWATTRIBUTE.DWMWA_BORDER_COLOR, &noColour, sizeof(uint));
+        DWM_WINDOW_CORNER_PREFERENCE square = DWM_WINDOW_CORNER_PREFERENCE.DWMWCP_DONOTROUND;
+        PInvoke.DwmSetWindowAttribute(new HWND((void*)window), DWMWINDOWATTRIBUTE.DWMWA_WINDOW_CORNER_PREFERENCE, &square, sizeof(DWM_WINDOW_CORNER_PREFERENCE));
+    }
+
+    /// <summary>Cuts the window to one part of itself. Clicks anywhere else go to whatever is behind.</summary>
+    public static void SetShape(nint window, PixelRect part)
+    {
+        nint region = ClearWindow.CreateRectRgn(part.X, part.Y, part.Right, part.Bottom);
+        if (ClearWindow.SetWindowRgn(window, region, true) == 0)
+        {
+            ClearWindow.DeleteObject(region);   // Windows owns it only if the call worked.
+        }
     }
 
     public static void BringToFront(nint window) => PInvoke.SetForegroundWindow(new HWND((void*)window));

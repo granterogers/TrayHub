@@ -73,7 +73,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
     public AppSettings Settings { get; private set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Title), nameof(IsPanelOpen), nameof(IsMenu), nameof(IsBluetoothOpen), nameof(IsWifiOpen), nameof(OutputArrow), nameof(InputArrow))]
+    [NotifyPropertyChangedFor(nameof(IsMenu), nameof(IsBluetoothOpen), nameof(IsWifiOpen), nameof(OutputArrow), nameof(InputArrow))]
     public partial FlyoutPage Page { get; private set; }
 
     [ObservableProperty]
@@ -84,6 +84,17 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
     public partial bool MessageHasSettings { get; private set; }
 
     public bool HasMessage => Message.Length > 0;
+
+    /// <summary>The panel still in view. While one closes, this lags behind <see cref="Page"/> until it has faded.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Title), nameof(HasHeader), nameof(ShowsBluetooth), nameof(ShowsWifi))]
+    public partial FlyoutPage Visible { get; set; }
+
+    public bool HasHeader => Visible is not (FlyoutPage.Home or FlyoutPage.Menu);
+
+    public bool ShowsBluetooth => Visible == FlyoutPage.Bluetooth;
+
+    public bool ShowsWifi => Visible == FlyoutPage.Wifi;
 
     /// <summary>A panel is open above the home controls.</summary>
     public bool IsPanelOpen => Page is not (FlyoutPage.Home or FlyoutPage.Menu);
@@ -99,7 +110,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
 
     public string InputArrow => Page == FlyoutPage.Input ? Glyphs.ChevronDown : Glyphs.ChevronUp;
 
-    public string Title => Page switch
+    public string Title => Visible switch
     {
         FlyoutPage.Bluetooth => "Bluetooth",
         FlyoutPage.Wifi => "Wi-Fi",

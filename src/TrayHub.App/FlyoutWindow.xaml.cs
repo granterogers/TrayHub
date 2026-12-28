@@ -6,7 +6,6 @@ using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
-using Microsoft.UI.Xaml.Media.Animation;
 using TrayHub.App.ViewModels;
 using TrayHub.App.Views;
 using TrayHub.Core;
@@ -21,8 +20,12 @@ namespace TrayHub.App;
 public sealed partial class FlyoutWindow : Window
 {
     private static readonly TimeSpan ReopenGuard = TimeSpan.FromSeconds(1);
-    private static readonly TimeSpan FadeIn = TimeSpan.FromMilliseconds(140);
-    private static readonly TimeSpan FadeOut = TimeSpan.FromMilliseconds(100);
+    private static readonly TimeSpan FadeIn = TimeSpan.FromMilliseconds(180);
+    private static readonly TimeSpan FadeOut = TimeSpan.FromMilliseconds(140);
+    private static readonly TimeSpan Glide = TimeSpan.FromMilliseconds(300);
+    private static readonly TimeSpan PanelFadeIn = TimeSpan.FromMilliseconds(320);
+    private static readonly TimeSpan PanelFadeOut = TimeSpan.FromMilliseconds(180);
+    private static readonly TimeSpan PanelSwap = TimeSpan.FromMilliseconds(110);
     private readonly TrayIcon _tray;
     private readonly nint _handle;
     private readonly Windows.UI.ViewManagement.UISettings _uiSettings = new();
@@ -30,7 +33,11 @@ public sealed partial class FlyoutWindow : Window
     private PixelRect _anchor;
     private bool _isOpen;
     private long _closedByIconClick;
-    private EventHandler<object>? _fade;
+    private readonly Tween _windowFade = new();
+    private readonly Tween _panelFade = new();
+    private readonly Tween _resize = new();
+    private int _height;
+    private int _targetHeight;
     private double _opacity = 1;
     private bool _isClosing;
 
@@ -44,9 +51,10 @@ public sealed partial class FlyoutWindow : Window
         OverlappedPresenter presenter = OverlappedPresenter.CreateForContextMenu();
         presenter.IsResizable = false;
         presenter.IsAlwaysOnTop = true;
+        presenter.SetBorderAndTitleBar(hasBorder: false, hasTitleBar: false);
         AppWindow.SetPresenter(presenter);
         AppWindow.IsShownInSwitchers = false;
-        Screens.RoundCorners(_handle);
+        Screens.MakeClear(_handle);
 
         Activated += OnActivated;
         model.PropertyChanged += OnModelChanged;
@@ -149,46 +157,27 @@ public sealed partial class FlyoutWindow : Window
 
     private void FinishClosing()
     {
-        StopFade();
+        _windowFade.Stop();
         _isClosing = false;
         AppWindow.Hide();
         SetOpacity(1);
         Model.Closed();
+        ShowPage(FlyoutPage.Home, animate: false);   // In case a panel was still gliding shut.
     }
 
     /// <summary>Fades from the current opacity, or jumps there when animations are turned off in Windows.</summary>
     private void Fade(double target, TimeSpan duration, Action? done)
     {
-        StopFade();
-        double from = _opacity;
-        long started = Stopwatch.GetTimestamp();
         if (!_uiSettings.AnimationsEnabled)
         {
+            _windowFade.Stop();
             SetOpacity(target);
             done?.Invoke();
             return;
         }
 
-        _fade = (_, _) =>
-        {
-            double t = Math.Min(Stopwatch.GetElapsedTime(started) / duration, 1);
-            SetOpacity(from + (target - from) * (1 - (1 - t) * (1 - t)));   // Quick at first, then gentle.
-            if (t >= 1)
-            {
-                StopFade();
-                done?.Invoke();
-            }
-        };
-        CompositionTarget.Rendering += _fade;
-    }
-
-    private void StopFade()
-    {
-        if (_fade is not null)
-        {
-            CompositionTarget.Rendering -= _fade;
-            _fade = null;
-        }
+        double from = _opacity;
+        _windowFade.Start(duration, t => SetOpacity(from + (target - from) * Tween.EaseOut(t)), done);
     }
 
     private void SetOpacity(double opacity) => Screens.SetOpacity(_handle, _opacity = opacity);
@@ -210,7 +199,7 @@ public sealed partial class FlyoutWindow : Window
     {
         if (e.PropertyName == nameof(FlyoutViewModel.Page))
         {
-            ShowPage(Model.Page, animate: _isOpen);
+            ShowPage(Model.Page, animate: _isOpen && _uiSettings.AnimationsEnabled);
         }
     }
 
@@ -219,7 +208,9 @@ public sealed partial class FlyoutWindow : Window
     {
         if (page == FlyoutPage.Home)
         {
-            Body.Content = null;
+            // The panel stays until it has faded, while the rest closes over it.
+            FadePanel(0, animate ? PanelFadeOut : null, ClearPanel);
+            Fit();
             return;
         }
 
@@ -235,28 +226,100 @@ public sealed partial class FlyoutWindow : Window
             };
         }
 
-        // Rise out of the home controls, unless animations are turned off in Windows.
-        Body.ContentTransitions = animate && _uiSettings.AnimationsEnabled
-            ? [new ContentThemeTransition { HorizontalOffset = 0, VerticalOffset = 40 }]
-            : [];
+        if (!ReferenceEquals(Body.Content, view))
+        {
+            if (animate && Body.Content is not null && Body.Opacity > 0)
+            {
+                // Straight from one panel to another: let the first fade away, then come back here.
+                FadePanel(0, PanelSwap, () => ShowPage(Model.Page, animate: true));
+                return;
+            }
+
+            SetPanelOpacity(0);
+        }
+
+        Model.Visible = page;
         Body.Content = view;
+        FadePanel(1, animate ? PanelFadeIn : null, null);
+        Fit();
     }
+
+    private void ClearPanel()
+    {
+        Body.Content = null;
+        Model.Visible = FlyoutPage.Home;
+    }
+
+    private void FadePanel(double target, TimeSpan? duration, Action? done)
+    {
+        double from = Body.Opacity;
+        double divider = Divider.Opacity;
+        double dividerTarget = Model.IsPanelOpen ? 1 : 0;
+        if (duration is not TimeSpan time)
+        {
+            _panelFade.Stop();
+            SetPanelOpacity(target);
+            Divider.Opacity = dividerTarget;
+            done?.Invoke();
+            return;
+        }
+
+        _panelFade.Start(time, t =>
+        {
+            SetPanelOpacity(from + (target - from) * Tween.EaseInOut(t));
+            Divider.Opacity = divider + (dividerTarget - divider) * t;
+        }, done);
+    }
+
+    private void SetPanelOpacity(double opacity) => Header.Opacity = Body.Opacity = opacity;
 
     private void OnPartSizeChanged(object sender, SizeChangedEventArgs e) => Fit();
 
+    /// <summary>
+    /// Sizes the panel to its content. While it is open it glides there from wherever it is now.
+    /// The window keeps the tallest size that fits, so it stays still meanwhile.
+    /// </summary>
     private void Fit()
     {
         ScreenInfo screen = Screens.At(_anchor);
-        double width = Model.Page == FlyoutPage.Menu ? FlyoutPlacement.MenuWidthDips : FlyoutPlacement.WidthDips;
-
-        // The window has a thin border. Without allowing for it the content is always slightly too tall.
-        double border = (AppWindow.Size.Height - AppWindow.ClientSize.Height) / screen.Scale;
-        double height = Math.Max(Top.ActualHeight + Body.ActualHeight + (Model.IsMenu ? 0 : Base.ActualHeight) + border, 80);
-        PixelRect place = FlyoutPlacement.Place(screen.Monitor, screen.Work, screen.Scale, width, height);
-        if (AppWindow.Position.X != place.X || AppWindow.Position.Y != place.Y || AppWindow.Size.Width != place.Width || AppWindow.Size.Height != place.Height)
+        double width = Model.IsMenu ? FlyoutPlacement.MenuWidthDips : FlyoutPlacement.WidthDips;
+        PixelRect room = FlyoutPlacement.Place(screen.Monitor, screen.Work, screen.Scale, width, screen.Monitor.Height);
+        bool moved = AppWindow.Position.X != room.X || AppWindow.Position.Y != room.Y || AppWindow.Size.Width != room.Width || AppWindow.Size.Height != room.Height;
+        if (moved)
         {
-            AppWindow.MoveAndResize(new RectInt32(place.X, place.Y, place.Width, place.Height));
+            AppWindow.MoveAndResize(new RectInt32(room.X, room.Y, room.Width, room.Height));
         }
+
+        bool closingPanel = Model.Page == FlyoutPage.Home && Model.HasHeader;
+        double panel = closingPanel ? Top.ActualHeight - Header.ActualHeight : Top.ActualHeight + Body.ActualHeight;
+        double content = Math.Max(panel + (Model.IsMenu ? 0 : Base.ActualHeight), 80);
+        int target = Math.Min((int)Math.Ceiling(content * screen.Scale), room.Height);
+        bool fromTop = screen.Work.Y > screen.Monitor.Y;
+        Panel.VerticalAlignment = fromTop ? VerticalAlignment.Top : VerticalAlignment.Bottom;
+
+        if (!_isOpen || moved || !_uiSettings.AnimationsEnabled)
+        {
+            _resize.Stop();
+            _targetHeight = target;
+            SetHeight(target, screen.Scale);
+            Shape(target);
+        }
+        else if (target != _targetHeight)
+        {
+            _targetHeight = target;
+            int from = _height;
+            Shape(Math.Max(from, target));
+            _resize.Start(Glide, t => SetHeight((int)Math.Round(from + (target - from) * Tween.EaseInOut(t)), screen.Scale), () => Shape(target));
+        }
+
+        void Shape(int height) => Screens.SetShape(_handle, new PixelRect(0, fromTop ? 0 : room.Height - height, room.Width, height));
+    }
+
+    /// <summary>Whole pixels only, or the controls would tremble by one.</summary>
+    private void SetHeight(int pixels, double scale)
+    {
+        _height = pixels;
+        Panel.Height = pixels / scale;
     }
 
     private void FocusFirst() => DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
