@@ -1,0 +1,106 @@
+using System.Collections.ObjectModel;
+using TrayHub.App.ViewModels;
+using TrayHub.Core;
+using Xunit;
+
+namespace TrayHub.Tests;
+
+public class WifiErrorTests
+{
+    [Fact]
+    public void Codes_match_the_SDK_header_arithmetic()
+    {
+        Assert.Equal(0x2800Bu, WifiErrors.NetworkNotAvailable);
+        Assert.Equal(0x48014u, WifiErrors.PasswordMismatchSuspected);
+    }
+
+    [Fact]
+    public void A_suspected_wrong_password_says_so() =>
+        Assert.Contains("password", WifiErrors.FromReason(WifiErrors.PasswordMismatchSuspected, "Net").Message);
+
+    [Fact]
+    public void An_unknown_reason_keeps_its_code_and_offers_settings()
+    {
+        OperationResult result = WifiErrors.FromReason(12345, "Net");
+        Assert.False(result.Succeeded);
+        Assert.Equal((12345L, SettingsPage.Wifi), (result.Code, result.Settings));
+    }
+
+    [Fact]
+    public void Reason_zero_is_success() => Assert.True(WifiErrors.FromReason(0, "Net").Succeeded);
+}
+
+public class ListSyncTests
+{
+    private sealed class Row(string key)
+    {
+        public string Key { get; } = key;
+    }
+
+    [Theory]
+    [InlineData("abc", "abc")]
+    [InlineData("abc", "cab")]
+    [InlineData("abc", "bd")]
+    [InlineData("", "xyz")]
+    [InlineData("abc", "")]
+    public void Rows_end_up_matching_and_survivors_are_the_same_objects(string before, string after)
+    {
+        ObservableCollection<Row> rows = [.. before.Select(c => new Row(c.ToString()))];
+        Dictionary<string, Row> original = rows.ToDictionary(r => r.Key);
+        ListSync.Apply(rows, [.. after.Select(c => c.ToString())], (r, i) => r.Key == i, i => new Row(i), (_, _) => { });
+        Assert.Equal(after, string.Concat(rows.Select(r => r.Key)));
+        Assert.All(rows.Where(r => original.ContainsKey(r.Key)), r => Assert.Same(original[r.Key], r));
+    }
+}
+
+public sealed class SettingsAndLogTests : IDisposable
+{
+    private readonly string _folder = Directory.CreateTempSubdirectory("TrayHubTests").FullName;
+
+    public void Dispose() => Directory.Delete(_folder, recursive: true);
+
+    [Fact]
+    public void Settings_round_trip_and_survive_a_damaged_file()
+    {
+        string path = Path.Combine(_folder, "sub", "settings.json");
+        Assert.True(AppSettings.Load(path).AlsoUseForCalls);
+        new AppSettings(false).Save(path);
+        Assert.False(AppSettings.Load(path).AlsoUseForCalls);
+        Log.Folder = _folder;
+        File.WriteAllText(path, "{ not json");
+        Assert.True(AppSettings.Load(path).AlsoUseForCalls);
+    }
+
+    [Fact]
+    public void Logs_roll_over_and_stay_small()
+    {
+        Log.Folder = _folder;
+        for (int i = 0; i < 1200; i++)
+        {
+            Log.Info("Test", new string('x', 1000));
+        }
+
+        FileInfo[] files = new DirectoryInfo(_folder).GetFiles("*.log");
+        Assert.InRange(files.Length, 2, 3);
+        Assert.All(files, f => Assert.InRange(f.Length, 1, 300 * 1024));
+    }
+}
+
+public class SerialWorkerTests
+{
+    [Fact]
+    public async Task Work_runs_in_order_and_one_failure_does_not_stop_the_rest()
+    {
+        using SerialWorker worker = new("Test");
+        List<int> seen = [];
+        for (int i = 0; i < 100; i++)
+        {
+            int n = i;
+            worker.Post(() => seen.Add(n));
+        }
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => worker.Run<int>(() => throw new InvalidOperationException()));
+        Assert.Equal(100, await worker.Run(() => seen.Count));
+        Assert.Equal(Enumerable.Range(0, 100), seen);
+    }
+}

@@ -1,0 +1,12 @@
+IMMDeviceEnumerator
+MMDeviceEnumerator
+IDeviceTopology
+IConnector
+IPart
+IKsControl
+KSIDENTIFIER
+IPropertyStore
+PropVariantClear
+PKEY_Device_ContainerId
+DEVICE_STATE
+STGM

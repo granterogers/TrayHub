@@ -1,0 +1,45 @@
+namespace TrayHub.Core;
+
+public enum RadioStatus { Missing, Off, On, Blocked }
+
+public enum DeviceKind { Other, Headphones, Speaker, Mouse, Keyboard, Controller, Phone, Computer }
+
+/// <param name="CanConnect">Connect and disconnect are offered. Otherwise the app links to Windows settings.</param>
+public sealed record BluetoothItem(string Key, string Name, DeviceKind Kind, bool Connected, int? Battery, bool CanConnect);
+
+public sealed record BluetoothState(RadioStatus Radio, IReadOnlyList<BluetoothItem> Devices)
+{
+    public static readonly BluetoothState Empty = new(RadioStatus.Missing, []);
+}
+
+public sealed record SoundDevice(string Id, string Name, bool IsDefault);
+
+/// <summary>One direction of sound: every active device, and the volume of the default one.</summary>
+public sealed record SoundChannel(IReadOnlyList<SoundDevice> Devices, float Volume, bool Muted)
+{
+    public static readonly SoundChannel Empty = new([], 0, false);
+
+    public SoundDevice? Default => Devices.FirstOrDefault(d => d.IsDefault);
+}
+
+public sealed record SoundState(SoundChannel Output, SoundChannel Input)
+{
+    public static readonly SoundState Empty = new(SoundChannel.Empty, SoundChannel.Empty);
+
+    public SoundChannel this[SoundDirection direction] => direction == SoundDirection.Output ? Output : Input;
+}
+
+public enum SoundDirection { Output, Input }
+
+public enum WifiSecurity { Open, EnhancedOpen, Wpa2Personal, Wpa3Personal, Enterprise, Unsupported }
+
+/// <param name="Profile">The saved profile's name, or null when the network is not saved.</param>
+/// <param name="Quality">Signal from 0 to 100, or null when the network is saved but not in view.</param>
+public sealed record WifiNetwork(string Ssid, string? Profile, WifiSecurity Security, int? Quality, bool Connected);
+
+public enum WifiListStatus { NotScanned, Scanning, Ready, LocationDenied, Failed }
+
+public sealed record WifiState(RadioStatus Radio, string? CurrentName, bool NeedsSignIn, WifiListStatus ListStatus, IReadOnlyList<WifiNetwork> Networks)
+{
+    public static readonly WifiState Empty = new(RadioStatus.Missing, null, false, WifiListStatus.NotScanned, []);
+}

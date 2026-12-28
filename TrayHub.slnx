@@ -1,0 +1,46 @@
+<Solution>
+  <Folder Name="/spikes/" />
+  <Folder Name="/spikes/Ble/">
+    <Project Path="spikes/Ble/Spike.Ble.csproj" />
+  </Folder>
+  <Folder Name="/spikes/Bluetooth/">
+    <Project Path="spikes/Bluetooth/Spike.Bluetooth.csproj" />
+  </Folder>
+  <Folder Name="/spikes/Common/">
+    <Project Path="spikes/Common/Spike.Common.csproj" />
+  </Folder>
+  <Folder Name="/spikes/Sound/">
+    <Project Path="spikes/Sound/Spike.Sound.csproj" />
+  </Folder>
+  <Folder Name="/spikes/Wifi/">
+    <Project Path="spikes/Wifi/Spike.Wifi.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/TrayHub.App/TrayHub.App.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="src/TrayHub.Audio/TrayHub.Audio.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="src/TrayHub.Bluetooth/TrayHub.Bluetooth.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="src/TrayHub.Core/TrayHub.Core.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="src/TrayHub.Shell/TrayHub.Shell.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="src/TrayHub.Wifi/TrayHub.Wifi.csproj">
+      <Platform Project="x64" />
+    </Project>
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/LiveCheck/LiveCheck.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="tests/TrayHub.Tests/TrayHub.Tests.csproj">
+      <Platform Project="x64" />
+    </Project>
+  </Folder>
+</Solution>

@@ -1,0 +1,34 @@
+<UserControl
+    x:Class="TrayHub.App.Views.BluetoothPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:TrayHub.App.ViewModels">
+    <StackPanel Padding="8,8,8,12">
+        <ItemsControl ItemsSource="{x:Bind Model.Bluetooth.Devices}" IsTabStop="False">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:BluetoothRow">
+                    <Grid ColumnSpacing="12" Padding="12,6" MinHeight="52">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="20" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <FontIcon Style="{StaticResource GlyphStyle}" Glyph="{x:Bind Glyph, Mode=OneWay}" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="{x:Bind Name, Mode=OneWay}" Style="{StaticResource NameTextStyle}" />
+                            <TextBlock Text="{x:Bind Detail, Mode=OneWay}" Style="{StaticResource DetailTextStyle}" />
+                        </StackPanel>
+                        <Button Grid.Column="2" VerticalAlignment="Center" Content="{x:Bind Action, Mode=OneWay}" Click="OnAction"
+                                Visibility="{x:Bind vm:Say.ShowUnless(IsBusy), Mode=OneWay}" AutomationProperties.Name="{x:Bind ActionLabel, Mode=OneWay}" />
+                        <ProgressRing Grid.Column="2" Width="20" Height="20" MinWidth="20" MinHeight="20" Margin="0,0,12,0"
+                                      IsActive="{x:Bind IsBusy, Mode=OneWay}" Visibility="{x:Bind IsBusy, Mode=OneWay}" />
+                    </Grid>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Text="{x:Bind Model.Bluetooth.EmptyText, Mode=OneWay}" Style="{StaticResource DetailTextStyle}" Margin="12"
+                   Visibility="{x:Bind vm:Say.ShowIfAny(Model.Bluetooth.EmptyText), Mode=OneWay}" />
+        <Border Height="1" Margin="8" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+        <HyperlinkButton Content="Add device" Click="OnSettings" />
+    </StackPanel>
+</UserControl>

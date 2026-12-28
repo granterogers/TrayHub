@@ -1,0 +1,223 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using Microsoft.UI.Dispatching;
+using TrayHub.Core;
+using TrayHub.Shell;
+
+namespace TrayHub.App.ViewModels;
+
+public enum FlyoutPage { Home, Bluetooth, Wifi, Output, Input, Menu }
+
+/// <summary>Owns the services, the current page and the one inline message.</summary>
+public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
+{
+    private readonly DispatcherQueue _dispatcher = DispatcherQueue.GetForCurrentThread();
+    private readonly ISoundService _sound;
+    private readonly IBluetoothService _bluetooth;
+    private readonly IWifiService _wifi;
+    private bool _isOpen;
+    private SettingsPage _messageSettings;
+
+    public FlyoutViewModel(ISoundService sound, IBluetoothService bluetooth, IWifiService wifi)
+    {
+        (_sound, _bluetooth, _wifi) = (sound, bluetooth, wifi);
+        Settings = AppSettings.Load(AppSettings.DefaultPath);
+        Output = new SoundViewModel(this, sound, SoundDirection.Output);
+        Input = new SoundViewModel(this, sound, SoundDirection.Input);
+        Bluetooth = new BluetoothViewModel(this, bluetooth);
+        Wifi = new WifiViewModel(this, wifi);
+        Page = FlyoutPage.Home;
+        Message = "";
+        sound.Changed += Follow(() => { Output.Update(); Input.Update(); });
+        bluetooth.Changed += Follow(Bluetooth.Update);
+        wifi.Changed += Follow(Wifi.Update);
+    }
+
+    /// <summary>Text for Narrator to speak that needs no visible message.</summary>
+    public event Action<string>? Announced;
+
+    public event Action? CloseRequested;
+
+    public event Action? ExitRequested;
+
+    public SoundViewModel Output { get; }
+
+    public SoundViewModel Input { get; }
+
+    public BluetoothViewModel Bluetooth { get; }
+
+    public WifiViewModel Wifi { get; }
+
+    public AppSettings Settings { get; private set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Title), nameof(CanGoBack))]
+    public partial FlyoutPage Page { get; private set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasMessage))]
+    public partial string Message { get; private set; }
+
+    [ObservableProperty]
+    public partial bool MessageHasSettings { get; private set; }
+
+    public bool HasMessage => Message.Length > 0;
+
+    public bool CanGoBack => Page is not (FlyoutPage.Home or FlyoutPage.Menu);
+
+    public string Title => Page switch
+    {
+        FlyoutPage.Bluetooth => "Bluetooth",
+        FlyoutPage.Wifi => "Wi-Fi",
+        FlyoutPage.Output => "Sound output",
+        FlyoutPage.Input => "Sound input",
+        _ => "TrayHub",
+    };
+
+    public bool AlsoUseForCalls
+    {
+        get => Settings.AlsoUseForCalls;
+        set
+        {
+            if (value != Settings.AlsoUseForCalls)
+            {
+                Settings = Settings with { AlsoUseForCalls = value };
+                Settings.Save(AppSettings.DefaultPath);
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    public bool StartsWithWindows
+    {
+        get => StartWithWindows.IsEnabled;
+        set
+        {
+            if (value != StartWithWindows.IsEnabled)
+            {
+                StartWithWindows.IsEnabled = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    public void Start()
+    {
+        _sound.Start();
+        _bluetooth.Start();
+        _wifi.Start();
+    }
+
+    public void Dispose()
+    {
+        _sound.Dispose();
+        _bluetooth.Dispose();
+        _wifi.Dispose();
+    }
+
+    /// <summary>Brings every section up to date. While closed, changes are ignored so the app stays idle.</summary>
+    public void Opened(FlyoutPage page)
+    {
+        _isOpen = true;
+        Page = page;
+        UpdateAll();
+        _bluetooth.RefreshBatteries();
+        OnPropertyChanged(nameof(StartsWithWindows));
+    }
+
+    public void Closed()
+    {
+        _isOpen = false;
+        ClearMessage();
+        Wifi.Collapse();
+        Page = FlyoutPage.Home;
+    }
+
+    public void UpdateAll()
+    {
+        Output.Update();
+        Input.Update();
+        Bluetooth.Update();
+        Wifi.Update();
+    }
+
+    public void GoTo(FlyoutPage page)
+    {
+        ClearMessage();
+        Wifi.Collapse();
+        Page = page;
+        if (page == FlyoutPage.Wifi)
+        {
+            // The first scan can bring up the Windows location prompt, which makes sense only from here.
+            _ = _wifi.ScanAsync();
+        }
+    }
+
+    /// <summary>Failures show in the flyout; successes are visible in the rows, so they are only spoken.</summary>
+    public void Report(OperationResult result)
+    {
+        if (result.Succeeded)
+        {
+            ClearMessage();
+            if (result.Message.Length > 0)
+            {
+                Announced?.Invoke(result.Message);
+            }
+
+            return;
+        }
+
+        _messageSettings = result.Settings;
+        MessageHasSettings = result.Settings != SettingsPage.None;
+        Message = result.Message;
+    }
+
+    public void ClearMessage() => Message = "";
+
+    public void OpenMessageSettings() => OpenSettings(_messageSettings);
+
+    // Source: https://learn.microsoft.com/en-us/windows/apps/develop/launch/launch-settings
+    public void OpenSettings(SettingsPage page) => Launch(page switch
+    {
+        SettingsPage.Bluetooth => "ms-settings:bluetooth",
+        SettingsPage.Wifi => "ms-settings:network-wifi",
+        SettingsPage.Sound => "ms-settings:sound",
+        SettingsPage.Location => "ms-settings:privacy-location",
+        SettingsPage.AvailableNetworks => "ms-availablenetworks:",
+        _ => "ms-settings:network-status",
+    }, page == SettingsPage.AvailableNetworks ? "ms-settings:network-wifi" : null);
+
+    public async void Launch(string uri, string? fallback = null)
+    {
+        try
+        {
+            CloseRequested?.Invoke();
+            if (!await Windows.System.Launcher.LaunchUriAsync(new Uri(uri)) && fallback is not null)
+            {
+                await Windows.System.Launcher.LaunchUriAsync(new Uri(fallback));
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Error("App", "Could not open a link", ex);
+        }
+    }
+
+    public void RequestExit() => ExitRequested?.Invoke();
+
+    // Services raise Changed on their own threads, often in bursts. Move to the UI thread and merge each burst.
+    private Action Follow(Action update)
+    {
+        int queued = 0;
+        return () =>
+        {
+            if (Volatile.Read(ref _isOpen) && Interlocked.Exchange(ref queued, 1) == 0)
+            {
+                _dispatcher.TryEnqueue(() =>
+                {
+                    Volatile.Write(ref queued, 0);
+                    update();
+                });
+            }
+        };
+    }
+}

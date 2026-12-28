@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>TrayHub</AssemblyName>
+    <RootNamespace>TrayHub.App</RootNamespace>
+    <Version>1.0.0</Version>
+    <UseWinUI>true</UseWinUI>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
+    <SelfContained Condition="'$(SelfContained)' == ''">false</SelfContained>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <SatelliteResourceLanguages>en-GB;en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Only the parts in use, not the whole Windows App SDK with its AI, search and widget packages. -->
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.Runtime" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <Content Include="Assets\*.ico" CopyToOutputDirectory="PreserveNewest" />
+    <ProjectReference Include="..\TrayHub.Core\TrayHub.Core.csproj" />
+    <ProjectReference Include="..\TrayHub.Audio\TrayHub.Audio.csproj" />
+    <ProjectReference Include="..\TrayHub.Bluetooth\TrayHub.Bluetooth.csproj" />
+    <ProjectReference Include="..\TrayHub.Wifi\TrayHub.Wifi.csproj" />
+    <ProjectReference Include="..\TrayHub.Shell\TrayHub.Shell.csproj" />
+  </ItemGroup>
+</Project>

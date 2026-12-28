@@ -1,0 +1,195 @@
+using System.ComponentModel;
+using System.Runtime.InteropServices;
+using TrayHub.Core;
+using Windows.Win32;
+using Windows.Win32.Foundation;
+using Windows.Win32.UI.Shell;
+using Windows.Win32.UI.WindowsAndMessaging;
+
+namespace TrayHub.Shell;
+
+/// <summary>
+/// The notification area icon and the hidden window that receives its messages.
+/// Create and use it on the UI thread, whose message loop also serves this window.
+/// </summary>
+public sealed unsafe class TrayIcon : IDisposable
+{
+    internal const string WindowClass = "TrayHub.TrayWindow";
+    internal const uint OpenMessage = PInvoke.WM_APP + 2;
+    private const uint IconMessage = PInvoke.WM_APP + 1;
+    private const uint IconId = 1;
+
+    private readonly WNDPROC _windowProcedure;   // Held so it is not collected while the window exists.
+    private readonly uint _taskbarCreated;
+    private readonly string _tip;
+    private readonly Func<bool, string> _iconPath;
+    private HWND _window;
+    private HICON _icon;
+
+    /// <param name="iconPath">Returns the .ico path; the argument is true when the taskbar is light.</param>
+    public TrayIcon(string tip, Func<bool, string> iconPath)
+    {
+        _tip = tip;
+        _iconPath = iconPath;
+        _windowProcedure = WindowProcedure;
+        _taskbarCreated = PInvoke.RegisterWindowMessage("TaskbarCreated");
+        HINSTANCE module = new((void*)Marshal.GetHINSTANCE(typeof(TrayIcon).Module));
+
+        // An ordinary hidden window, not a message-only one: broadcasts such as TaskbarCreated skip those.
+        fixed (char* name = WindowClass)
+        {
+            WNDCLASSEXW definition = new()
+            {
+                cbSize = (uint)Marshal.SizeOf<WNDCLASSEXW>(),
+                lpfnWndProc = _windowProcedure,
+                hInstance = module,
+                lpszClassName = name,
+            };
+            if (PInvoke.RegisterClassEx(definition) == 0)
+            {
+                throw new Win32Exception();
+            }
+
+            _window = PInvoke.CreateWindowEx(WINDOW_EX_STYLE.WS_EX_TOOLWINDOW, name, name, WINDOW_STYLE.WS_POPUP,
+                0, 0, 0, 0, HWND.Null, HMENU.Null, module, null);
+        }
+
+        if (_window.IsNull)
+        {
+            throw new Win32Exception();
+        }
+
+        Add();
+    }
+
+    public event Action? Clicked;
+
+    public event Action? MenuRequested;
+
+    /// <summary>Another copy of the app was started and has asked this one to open.</summary>
+    public event Action? OpenRequested;
+
+    /// <summary>The theme, accent colour, contrast or display layout may have changed.</summary>
+    public event Action? SystemSettingsChanged;
+
+    /// <summary>Where the icon is on screen, or null when Windows can't say.</summary>
+    public PixelRect? Bounds
+    {
+        get
+        {
+            NOTIFYICONIDENTIFIER id = new() { cbSize = (uint)sizeof(NOTIFYICONIDENTIFIER), hWnd = _window, uID = IconId };
+            return PInvoke.Shell_NotifyIconGetRect(id, out RECT r).Succeeded ? new PixelRect(r.left, r.top, r.Width, r.Height) : null;
+        }
+    }
+
+    public bool IsPointerOver => PInvoke.GetCursorPos(out System.Drawing.Point p) && Bounds is PixelRect bounds && bounds.Contains(p.X, p.Y);
+
+    /// <summary>Redraws the icon in the colour that suits the current taskbar.</summary>
+    public void RefreshIcon()
+    {
+        HICON old = _icon;
+        NOTIFYICONDATAW data = Describe();
+        PInvoke.Shell_NotifyIcon(NOTIFY_ICON_MESSAGE.NIM_MODIFY, data);
+        if (!old.IsNull)
+        {
+            PInvoke.DestroyIcon(old);
+        }
+    }
+
+    public void Dispose()
+    {
+        if (_window.IsNull)
+        {
+            return;
+        }
+
+        NOTIFYICONDATAW data = new() { cbSize = (uint)sizeof(NOTIFYICONDATAW), hWnd = _window, uID = IconId };
+        PInvoke.Shell_NotifyIcon(NOTIFY_ICON_MESSAGE.NIM_DELETE, data);
+        PInvoke.DestroyWindow(_window);
+        _window = HWND.Null;
+        if (!_icon.IsNull)
+        {
+            PInvoke.DestroyIcon(_icon);
+        }
+    }
+
+    private void Add()
+    {
+        NOTIFYICONDATAW data = Describe();
+        if (!PInvoke.Shell_NotifyIcon(NOTIFY_ICON_MESSAGE.NIM_ADD, data))
+        {
+            // At sign-in the taskbar may not be ready. TaskbarCreated arrives when it is, and adds the icon then.
+            Log.Info("Shell", "The taskbar did not accept the icon yet");
+            return;
+        }
+
+        data.Anonymous.uVersion = PInvoke.NOTIFYICON_VERSION_4;
+        PInvoke.Shell_NotifyIcon(NOTIFY_ICON_MESSAGE.NIM_SETVERSION, data);
+    }
+
+    private NOTIFYICONDATAW Describe()
+    {
+        int size = PInvoke.GetSystemMetricsForDpi(SYSTEM_METRICS_INDEX.SM_CXSMICON, Screens.TaskbarDpi());
+        fixed (char* path = _iconPath(SystemTheme.IsLight))
+        {
+            _icon = new HICON(PInvoke.LoadImage(HINSTANCE.Null, path, GDI_IMAGE_TYPE.IMAGE_ICON, size, size, IMAGE_FLAGS.LR_LOADFROMFILE).Value);
+        }
+
+        return new NOTIFYICONDATAW
+        {
+            cbSize = (uint)sizeof(NOTIFYICONDATAW),
+            hWnd = _window,
+            uID = IconId,
+            uFlags = NOTIFY_ICON_DATA_FLAGS.NIF_MESSAGE | NOTIFY_ICON_DATA_FLAGS.NIF_ICON | NOTIFY_ICON_DATA_FLAGS.NIF_TIP | NOTIFY_ICON_DATA_FLAGS.NIF_SHOWTIP,
+            uCallbackMessage = IconMessage,
+            hIcon = _icon,
+            szTip = _tip,
+        };
+    }
+
+    private LRESULT WindowProcedure(HWND window, uint message, WPARAM wParam, LPARAM lParam)
+    {
+        try
+        {
+            if (message == IconMessage)
+            {
+                // Version 4 puts the event in the low word of lParam.
+                // Source: https://learn.microsoft.com/en-us/windows/win32/api/shellapi/nf-shellapi-shell_notifyiconw
+                switch ((uint)(lParam.Value & 0xFFFF))
+                {
+                    case PInvoke.NIN_SELECT or (PInvoke.NIN_SELECT | PInvoke.NINF_KEY):
+                        Clicked?.Invoke();
+                        break;
+                    case PInvoke.WM_CONTEXTMENU:
+                        MenuRequested?.Invoke();
+                        break;
+                }
+
+                return new LRESULT(0);
+            }
+
+            if (message == OpenMessage)
+            {
+                OpenRequested?.Invoke();
+                return new LRESULT(0);
+            }
+
+            if (message == _taskbarCreated)
+            {
+                Log.Info("Shell", "The taskbar restarted, so the icon is being added again");
+                Add();
+            }
+            else if (message is PInvoke.WM_SETTINGCHANGE or PInvoke.WM_DISPLAYCHANGE)
+            {
+                SystemSettingsChanged?.Invoke();
+            }
+        }
+        catch (Exception ex)
+        {
+            // An exception must not cross back into Windows.
+            Log.Error("Shell", "A tray message failed", ex);
+        }
+
+        return PInvoke.DefWindowProc(window, message, wParam, lParam);
+    }
+}

@@ -1,0 +1,158 @@
+// Exercises the app's real services against this PC. See TESTING.md.
+using TrayHub.Audio;
+using TrayHub.Bluetooth;
+using TrayHub.Core;
+using TrayHub.Wifi;
+
+Log.Folder = Path.Combine(AppContext.BaseDirectory, "logs");
+bool passed = true;
+Console.WriteLine($"Windows build {Environment.OSVersion.Version.Build}, {DateTime.Now:yyyy-MM-dd HH:mm}");
+switch (args.FirstOrDefault())
+{
+    case "sound":
+        await SoundAsync();
+        break;
+    case "headset" when args.Length > 1:
+        await HeadsetAsync(args[1], args.Length > 2 ? int.Parse(args[2]) : 10);
+        break;
+    case "wifi" when args.Contains("--go"):
+        await WifiAsync();
+        break;
+    default:
+        Console.WriteLine("""
+            sound [--mute]           Nudge the volume, then restore it. --mute also CUTS SOUND for a moment
+            headset <name> [count]   Connect and disconnect a headset repeatedly
+            wifi --go                DROPS WI-FI for up to a minute. Checks failure clean-up and reconnecting
+            """);
+        return 2;
+}
+
+Console.WriteLine(passed ? "PASS" : "FAIL");
+return passed ? 0 : 1;
+
+void Check(string name, bool ok, string detail = "")
+{
+    passed &= ok;
+    Console.WriteLine($"  {(ok ? "ok  " : "FAIL")}  {name}{(detail.Length > 0 ? $": {detail}" : "")}");
+}
+
+static async Task<bool> UntilAsync(Func<bool> condition, double seconds)
+{
+    for (int i = 0; i < seconds * 20; i++)
+    {
+        if (condition())
+        {
+            return true;
+        }
+
+        await Task.Delay(50);
+    }
+
+    return condition();
+}
+
+async Task SoundAsync()
+{
+    // Two services: a change made through one must arrive live in the other, as a change made in Windows would.
+    using SoundService a = new();
+    using SoundService b = new();
+    a.Start();
+    b.Start();
+    Check("both services see a default device", await UntilAsync(() => a.State.Output.Default is not null && b.State.Output.Default is not null, 5));
+    foreach (SoundDirection d in Enum.GetValues<SoundDirection>())
+    {
+        (float volume, bool muted) = (a.State[d].Volume, a.State[d].Muted);
+        float target = volume > 0.5f ? volume - 0.05f : volume + 0.05f;
+        try
+        {
+            a.SetVolume(d, target);
+            Check($"{d}: volume change arrives live", await UntilAsync(() => Math.Abs(b.State[d].Volume - target) < 0.02f, 2));
+            if (args.Contains("--mute"))
+            {
+                a.SetMuted(d, !muted);
+                Check($"{d}: mute change arrives live", await UntilAsync(() => b.State[d].Muted == !muted, 2));
+            }
+        }
+        finally
+        {
+            a.SetVolume(d, volume);
+            a.SetMuted(d, muted);
+            Check($"{d}: restored", await UntilAsync(() => Math.Abs(b.State[d].Volume - volume) < 0.02f && b.State[d].Muted == muted, 2));
+        }
+    }
+}
+
+async Task HeadsetAsync(string name, int count)
+{
+    using BluetoothService bluetooth = new();
+    bluetooth.Start();
+    await UntilAsync(() => Find() is not null, 8);
+    BluetoothItem? item = Find();
+    Check("found one matching device that can connect", item is { CanConnect: true });
+    if (item is not { CanConnect: true })
+    {
+        return;
+    }
+
+    for (int i = 1; i <= count && passed; i++)
+    {
+        OperationResult on = await bluetooth.ConnectAsync(item.Key);
+        await Task.Delay(2000);
+        bluetooth.RefreshBatteries();
+        Check($"{i}: connect", on.Succeeded, $"{on.Message}, battery {Find()?.Battery?.ToString() ?? "unknown"}");
+        if (on.Succeeded)
+        {
+            OperationResult off = await bluetooth.DisconnectAsync(item.Key);
+            Check($"{i}: disconnect", off.Succeeded, off.Message);
+            await Task.Delay(2000);
+        }
+    }
+
+    BluetoothItem? Find()
+    {
+        BluetoothItem[] matches = [.. bluetooth.State.Devices.Where(d => d.Name.Contains(name, StringComparison.OrdinalIgnoreCase))];
+        return matches.Length == 1 ? matches[0] : null;
+    }
+}
+
+async Task WifiAsync()
+{
+    using WifiService wifi = new();
+    wifi.Start();
+    await UntilAsync(() => wifi.State.CurrentName is not null, 5);
+    await wifi.ScanAsync();
+    WifiNetwork? home = wifi.State.Networks.FirstOrDefault(n => n.Connected);
+    Check("scan finds the current network, and it is saved", home?.Profile is not null, $"{wifi.State.Networks.Count} networks");
+    if (home?.Profile is not string profile)
+    {
+        return;
+    }
+
+    try
+    {
+        OperationResult refused = await wifi.ConnectNewAsync(profile, WifiSecurity.Wpa2Personal, "wrong-password", false);
+        Check("a saved network is never overwritten", !refused.Succeeded && refused.Code == WifiErrors.AlreadyExists, refused.Message);
+        Check("still connected after that", wifi.State.CurrentName is not null);
+
+        // A made-up hidden network: Windows accepts the profile, cannot connect, and the app must clean up.
+        string fake = $"TrayHub-{Guid.NewGuid():N}"[..20];
+        OperationResult failed = await wifi.ConnectNewAsync(fake, WifiSecurity.Wpa2Personal, "not-a-real-one", true);
+        Check("an impossible network fails", !failed.Succeeded, $"{failed.Message} (0x{failed.Code:X})");
+        Check("back on the original network", await UntilAsync(() => wifi.State.CurrentName == home.Ssid, 30));
+        OperationResult again = await wifi.ForgetAsync(fake);
+        Check("the failed attempt left no profile behind", !again.Succeeded && again.Code == WifiErrors.NotFound, $"code {again.Code}");
+
+        OperationResult off = await wifi.DisconnectAsync();
+        Check("disconnect", off.Succeeded, off.Message);
+    }
+    finally
+    {
+        OperationResult on = OperationResult.Failure("not tried", SettingsPage.None);
+        for (int i = 0; i < 3 && !on.Succeeded; i++)
+        {
+            on = await wifi.ConnectSavedAsync(profile);
+        }
+
+        Check("reconnect to the saved network", on.Succeeded, on.Message);
+    }
+}

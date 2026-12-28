@@ -1,0 +1,38 @@
+using TrayHub.Core;
+
+namespace TrayHub.App.ViewModels;
+
+/// <summary>
+/// Segoe Fluent Icons code points.
+/// Source: https://learn.microsoft.com/en-us/windows/apps/design/style/segoe-fluent-icons-font
+/// (the Wi-Fi strengths, headset, mouse, phone, PC and microphone-off were also checked by eye).
+/// </summary>
+public static class Glyphs
+{
+    public const string Bluetooth = "\uE702";
+    public const string Wifi = "\uE701";
+    public const string Volume = "\uE767";
+    public const string Mute = "\uE74F";
+    public const string Microphone = "\uE720";
+    public const string MicrophoneOff = "\uEC54";
+
+    public static string For(DeviceKind kind) => kind switch
+    {
+        DeviceKind.Headphones => "\uE7F6",
+        DeviceKind.Speaker => "\uE7F5",
+        DeviceKind.Mouse => "\uE962",
+        DeviceKind.Keyboard => "\uE765",
+        DeviceKind.Controller => "\uE7FC",
+        DeviceKind.Phone => "\uE8EA",
+        DeviceKind.Computer => "\uE977",
+        _ => Bluetooth,
+    };
+
+    public static string ForSignal(int? quality) => quality switch
+    {
+        null or >= 75 => Wifi,
+        >= 50 => "\uE874",
+        >= 25 => "\uE873",
+        _ => "\uE872",
+    };
+}

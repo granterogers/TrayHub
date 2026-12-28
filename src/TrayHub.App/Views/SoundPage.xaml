@@ -1,0 +1,32 @@
+<UserControl
+    x:Class="TrayHub.App.Views.SoundPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:TrayHub.App.ViewModels">
+    <StackPanel Padding="8,8,8,12">
+        <ItemsControl ItemsSource="{x:Bind Sound.Devices}" IsTabStop="False">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:SoundDeviceRow">
+                    <Button Style="{StaticResource RowButtonStyle}" Click="OnDevice" AutomationProperties.Name="{x:Bind SpokenName, Mode=OneWay}">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="20" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{x:Bind Name, Mode=OneWay}" Style="{StaticResource BodyTextBlockStyle}" VerticalAlignment="Center" />
+                            <FontIcon Grid.Column="1" Style="{StaticResource GlyphStyle}" Glyph="&#xE73E;" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                      Visibility="{x:Bind IsDefault, Mode=OneWay}" />
+                            <ProgressRing Grid.Column="1" Width="16" Height="16" MinWidth="16" MinHeight="16" IsActive="{x:Bind IsBusy, Mode=OneWay}"
+                                          Visibility="{x:Bind IsBusy, Mode=OneWay}" />
+                        </Grid>
+                    </Button>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Text="{x:Bind Sound.DeviceName, Mode=OneWay}" Style="{StaticResource DetailTextStyle}" Margin="12"
+                   Visibility="{x:Bind vm:Say.ShowUnless(Sound.HasDevice), Mode=OneWay}" />
+        <Border Height="1" Margin="8" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+        <CheckBox Content="Also use for calls" Margin="12,0" IsChecked="{x:Bind Model.AlsoUseForCalls, Mode=TwoWay}" />
+        <HyperlinkButton Content="Sound settings" Margin="0,4,0,0" Click="OnSettings" />
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,17 @@
+WlanOpenHandle
+WlanCloseHandle
+WlanFreeMemory
+WlanEnumInterfaces
+WlanRegisterNotification
+WlanScan
+WlanGetAvailableNetworkList
+WlanConnect
+WlanDisconnect
+WlanSetProfile
+WlanGetProfileList
+WlanDeleteProfile
+WLAN_CONNECTION_NOTIFICATION_DATA
+WLAN_NOTIFICATION_ACM
+WLAN_AVAILABLE_NETWORK_CONNECTED
+WLAN_CONNECTION_HIDDEN_NETWORK
+WLAN_PROFILE_USER

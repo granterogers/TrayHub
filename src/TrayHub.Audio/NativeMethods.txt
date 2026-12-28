@@ -1,0 +1,10 @@
+IMMDeviceEnumerator
+MMDeviceEnumerator
+IMMNotificationClient
+IAudioEndpointVolume
+IAudioEndpointVolumeCallback
+IPropertyStore
+PropVariantClear
+PKEY_Device_FriendlyName
+DEVICE_STATE
+STGM
