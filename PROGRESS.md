@@ -4,9 +4,8 @@
 The whole app is built and runs from `dist\TrayHub\TrayHub.exe`. On 2026-12-28 the user asked for the milestones to be built without stopping between them.
 Next: the hardware checks in `TESTING.md` that need the user, then memory use.
 
-## Blocked: switch to the strongest Wi-Fi network
-On branch `strongest-wifi`. The rule in `WifiSwitchRule.cs` is tested (57 of 57 unit tests). The Wi-Fi service, setting and `LiveCheck strongest` are written but have **never been compiled**.
-`Windows.Win32.winmd`, which CsWin32 needs, is missing from the NuGet cache here, so projects using CsWin32 do not build.
+## Switch to the strongest Wi-Fi network
+Built, off by default. The rule is in `WifiSwitchRule.cs`. The comparison, tick box and background check have been run; **an actual switch has not**, because it drops Wi-Fi.
 
 ## Milestones
 | Milestone | Status |
@@ -23,11 +22,14 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 
 | Check | Result |
 |---|---|
-| Unit tests | Pass: 48 of 48 |
+| Unit tests | Pass: 57 of 57 |
 | Flyout opens and closes from the icon messages, menu, second launch, Exit | Pass, using simulated icon messages |
 | Closes when another window takes focus | Pass |
 | Home, sound output, Bluetooth, Wi-Fi and menu pages | Pass in the dark theme at 125% |
 | Hide and rename a sound device, restart, undo both; menu, corner position and no scroll bar | Pass |
+| Compare networks for auto-switching (`LiveCheck strongest`), tick box saves | Pass |
+| CPU while hidden with auto-switching on | 188 ms in 65 s, about 0.3% of one core; 112 MB private |
+| Move to another network and back (`LiveCheck strongest --go`) | Not run |
 | Volume changes made elsewhere arrive live, output and input | Pass |
 | Time from open request to first frame callback | 4 to 38 ms over 13 openings in the release build (target 150). Not measured on the screen itself |
 | CPU while hidden | 47 ms in 30 s, about 0.2% of one core |
@@ -41,11 +43,13 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 
 ## Decisions
 - The project lives in `My Apps\DEV\TrayHub`.
-- Wi-Fi calls `wlanapi.dll` directly through CsWin32, not ManagedNativeWifi (MIT). It gives exact error codes and control over which attempt created a profile.
+- Wi-Fi calls `wlanapi.dll` directly not through ManagedNativeWifi (MIT). It gives exact error codes and control over which attempt created a profile.
 - The release build is not precompiled (ReadyToRun). It raised memory to 116 MB and the folder from 172 to 217 MB.
 
 - Hidden devices and custom names are stored by ID in `settings.json`; Windows keeps its own names. New devices show by default. If only hidden devices are connected, the Bluetooth summary says "On".
 - The flyout sits in the corner by the clock, 8 dips from the edges, not centred on the icon. It has no scroll bar and may use the full screen height; a longer list still scrolls with the wheel.
+
+- CsWin32 is no longer used. The definitions it had generated are now source files in each project's `Interop` folder. Do not add the package back.
 
 ## Findings
 - Building `TrayHub.slnx` puts the tests in `bin/x64`, but `dotnet test --project` runs `bin`. Never add `--no-build`, or old tests run.

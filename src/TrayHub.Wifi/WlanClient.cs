@@ -139,16 +139,16 @@ internal sealed unsafe class WlanClient : IDisposable
     /// <summary>Whether Windows joins this saved network by itself. Any password in the profile stays encrypted and is not read.</summary>
     public bool ConnectsAutomatically(string profile)
     {
-        PWSTR xml = default;
+        char* xml = null;
         try
         {
             // Source: https://learn.microsoft.com/en-us/windows/win32/nativewifi/wlan-profileschema-connectionmode-wlanprofile-element
-            return PInvoke.WlanGetProfile(_handle, Interface, profile, out xml, null, null) == 0
-                && XElement.Parse(xml.ToString()).Elements().FirstOrDefault(e => e.Name.LocalName == "connectionMode")?.Value == "auto";
+            return PInvoke.WlanGetProfile(_handle, Interface, profile, null, out xml, null, null) == 0
+                && XElement.Parse(new string(xml)).Elements().FirstOrDefault(e => e.Name.LocalName == "connectionMode")?.Value == "auto";
         }
         finally
         {
-            PInvoke.WlanFreeMemory(xml.Value);
+            PInvoke.WlanFreeMemory(xml);
         }
     }
 
