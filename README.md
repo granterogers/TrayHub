@@ -1,12 +1,30 @@
 # TrayHub
 
-One Windows 11 tray flyout for Bluetooth, Wi-Fi, sound output and sound input.
+One Windows 11 tray icon for Bluetooth, Wi-Fi, sound, brightness and battery, in a flyout that looks like it belongs there.
+
+![TrayHub's Bluetooth, Wi-Fi and sound panels, and its right-click menu](docs/images/panels.png)
+
+## Install
+Paste this into PowerShell or Terminal:
+```powershell
+irm https://raw.githubusercontent.com/granterogers/TrayHub/main/install.ps1 | iex
+```
+Or download `TrayHub-Setup-x64.exe` from the [latest release](https://github.com/granterogers/TrayHub/releases/latest) and run it.
+
+TrayHub then starts by itself and each time you sign in. Untick "Start with Windows" in its right-click menu to stop that. Run the same command again to upgrade. Remove it under Settings > Apps.
+
+It needs Windows 11 on an Intel or AMD PC, and never asks for administrator rights. The installer isn't signed, so Windows may warn that it doesn't recognise it. GitHub builds and tests it from the code here.
+
+## Hide Windows' own icons
+TrayHub's icon sits beside Windows' own network, volume and battery icons. Windows has no setting to hide those three, but [Windhawk](https://windhawk.net), a separate free program, can:
+
+1. Install it: `winget install RamenSoftware.Windhawk`
+2. In Windhawk, find and install [Taskbar tray system icon tweaks](https://windhawk.net/mods/taskbar-tray-system-icon-tweaks) by m417z.
+3. In that mod's settings, turn on "Hide volume icon", "Hide network icon" and "Hide battery icon", then save.
+
+To undo it, turn the mod off. Windhawk works by changing Windows Explorer while it runs, so some antivirus programs object to it, and a Windows update can stop a mod working until it is updated. On a work PC, ask your IT team first.
 
 ## Use it
-Windows 11 only. There is no download yet, so build it first (see below), then run `dist\TrayHub\TrayHub.exe`. Keep the whole folder together.
-
-This is a personal project, tested on one PC. Switching the default sound device uses an undocumented part of Windows (`IPolicyConfig`), as Windows offers no official way, so an update could break it.
-
 - **Click the icon** to open or close the flyout. Esc or a click elsewhere also closes it.
 - **Hide or rename devices:** on a sound page click the pencil beside a device, or on the Bluetooth page "Edit devices". Untick a device to hide it, or type a new name. Clear the name to get the original back. For a Wi-Fi network, click it and then the pencil. Names apply only inside TrayHub.
 - **Send sound to a headset when it connects:** on the Bluetooth page click "Edit devices" and tick "Play sound here when it connects" under it. The microphone is never changed.
@@ -19,7 +37,10 @@ This is a personal project, tested on one PC. Switching the default sound device
 
 Only audio devices can be connected from the Bluetooth page. Mice, keyboards and others show "Settings", because Windows gives apps no safe way to connect them.
 
-Settings and logs are in `%LOCALAPPDATA%\TrayHub`. Wi-Fi passwords are never written there.
+Settings and logs are in `%LOCALAPPDATA%\TrayHub`. Wi-Fi passwords are never written there. Uninstalling leaves that folder, so delete it too if you want nothing left.
+
+## Good to know
+This is a personal project, tested on one PC. Switching the default sound device uses an undocumented part of Windows (`IPolicyConfig`), as Windows offers no official way, so an update could break it.
 
 ## Build it
 Needs the .NET 10 SDK.
@@ -27,8 +48,7 @@ Needs the .NET 10 SDK.
 dotnet publish src/TrayHub.App -c Release -r win-x64 --self-contained true -o dist/TrayHub
 ```
 
-To remove it: untick "Start with Windows", choose Exit, then delete the folder and `%LOCALAPPDATA%\TrayHub`.
-
+Then run `dist\TrayHub\TrayHub.exe`. Every version tag builds, tests and publishes a release: see [release.yml](.github/workflows/release.yml).
 
 ## Licence
 MIT: see [LICENSE](LICENSE). It covers the code written for TrayHub.

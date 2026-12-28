@@ -83,7 +83,7 @@ procedure CurUninstallStepChanged(Step: TUninstallStep);
 var
   Command: String;
 begin
-  if (Step = usPostUninstall) and RegQueryStringValue(HKCU, RunKey, 'TrayHub', Command)
+  if (Step = usUninstall) and RegQueryStringValue(HKCU, RunKey, 'TrayHub', Command)
     and (CompareText(Command, ExpandConstant('"{app}\TrayHub.exe"')) = 0) then
     RegDeleteValue(HKCU, RunKey, 'TrayHub');
 end;

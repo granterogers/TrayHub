@@ -12,7 +12,9 @@ Read `docs/BRIEF.md` for scope, technical guidance and milestones, and `PROGRESS
 - Never disconnect or unpair the mouse or keyboard, and never forget a Wi-Fi network, unless the user names it.
 - Open-source projects are for understanding only. Check the licence and ask before copying any code.
 - Keep this file, `PROGRESS.md` and `TESTING.md` current. Record the Windows build with every test result.
-- Do not create version tags. A hook does that on pushes to main.
+- Do not create version tags. A hook does that on pushes to main, and each tag makes GitHub publish a release. Changes only to the paths in `.versionignore` make no tag.
+- The repo is public. Keep personal details, device names and network names out of files, pictures and commit messages.
+- Try installer or workflow changes on a `ci-*` branch first: it runs everything except publishing.
 
 ## Stack
 - C# on .NET 10, WinUI 3, current stable Windows App SDK. Unpackaged, self-contained, x64 first with arm64 kept possible. If WinUI 3 proves unsuitable in milestone 1, stop and discuss; the fallback is WPF with the Fluent theme.
