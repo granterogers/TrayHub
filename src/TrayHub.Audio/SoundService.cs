@@ -152,7 +152,7 @@ public sealed class SoundService : ISoundService, IMMNotificationClient
         // Waits until "every role uses this device" equals the wanted answer, or time runs out.
         async Task<bool> HoldsAsync(bool wanted, TimeSpan limit)
         {
-            for (long end = Environment.TickCount64 + (long)limit.TotalMilliseconds; ; await Task.Delay(100))
+            for (long end = Environment.TickCount64 + (long)limit.TotalMilliseconds; ; await Task.Delay(50))
             {
                 bool all = await _worker.Run(() => Roles.All(r => DefaultId(Flow(direction), r) == deviceId));
                 if (all == wanted)

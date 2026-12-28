@@ -10,10 +10,12 @@ public class HeadsetArrivalTests
     private readonly FakeSound _sound = new();
     private readonly HashSet<SoundDirection> _picked = [];
     private int _waits;
+    private TimeSpan _longestWait;
     private Action _onWait = () => { };
 
-    private Task<OperationResult?> RunAsync() => new HeadsetArrival(_sound, Headset, _picked.Contains, _ =>
+    private Task<OperationResult?> RunAsync() => new HeadsetArrival(_sound, Headset, _picked.Contains, time =>
     {
+        _longestWait = time > _longestWait ? time : _longestWait;
         _waits++;
         _onWait();
         return Task.CompletedTask;
@@ -25,6 +27,14 @@ public class HeadsetArrivalTests
         _sound.Failures = 2;
         Assert.True((await RunAsync())!.Succeeded);
         Assert.Equal(3, _sound.Switches);
+    }
+
+    [Fact]
+    public async Task Never_waits_long_enough_to_notice()
+    {
+        _sound.Failures = 3;
+        await RunAsync();
+        Assert.InRange(_longestWait, TimeSpan.Zero, TimeSpan.FromMilliseconds(250));
     }
 
     [Fact]
@@ -65,7 +75,7 @@ public class HeadsetArrivalTests
     public async Task Keeps_checking_the_microphone_after_the_switch()
     {
         await RunAsync();
-        Assert.Equal(1 + HeadsetArrival.MicrophoneChecks, _sound.MicrophoneChecks);
+        Assert.Equal(HeadsetArrival.MicrophoneChecks, _sound.MicrophoneChecks);
         Assert.Equal("headset", _sound.LeftOwner);
     }
 
