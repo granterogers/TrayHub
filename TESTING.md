@@ -2,6 +2,14 @@
 
 Record results in `PROGRESS.md` with the Windows build, which every spike prints.
 
+## Automatic and live checks
+| Check | Command | Effect |
+|---|---|---|
+| Unit tests | `dotnet test tests/TrayHub.Tests` | None |
+| Live volume | `dotnet run --project tests/LiveCheck -- sound` | Nudges both volumes by 5%, then restores them. Adding `--mute` cuts sound for a moment |
+| Headset, 10 cycles | `dotnet run --project tests/LiveCheck -- headset "<name>"` | Connects and disconnects that headset. Turn it on first |
+| Wi-Fi failure and recovery | `dotnet run --project tests/LiveCheck -- wifi --go` | **Drops Wi-Fi** for up to a minute, then reconnects |
+
 ## Milestone 0 checks (rerun after Windows updates)
 Build first: `dotnet build TrayHub.slnx`
 
@@ -17,7 +25,11 @@ Build first: `dotnet build TrayHub.slnx`
 | LE devices | `dotnet run --project spikes/Ble -- list` | None |
 | LE connection | `dotnet run --project spikes/Ble -- probe <tag> --go` | Tries one LE device that is not connected |
 
-## Manual checklist (from milestone 1)
+## Manual checklist
+- [ ] Click, second click, Esc and right-click with a real mouse and keyboard
+- [ ] Restart Explorer: the icon comes back
+- [ ] Narrator
+- [ ] Location turned off
 - [ ] Headset
 - [ ] Bluetooth speaker
 - [ ] USB audio

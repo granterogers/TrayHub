@@ -4,7 +4,7 @@ One Windows 11 tray flyout for Bluetooth, Wi-Fi and sound. Personal use, possibl
 Read `docs/BRIEF.md` for scope, technical guidance and milestones, and `PROGRESS.md` for the current state.
 
 ## How to work
-- One milestone at a time. At the end: commit, give exact commands or clicks to test it, report a green/amber/red table (item, status, one-line note), then stop until the user confirms.
+- The user asked for autonomous work: build without stopping for confirmation or asking questions. Commits, merges and pushes are approved. Report results as a green/amber/red table (item, status, one-line note).
 - Ask before installing anything.
 - Only claim something works if you ran it. If it needs the user's hardware or eyes, say so and ask.
 - Never guess an API signature, GUID, vtable order, enum value, glyph code or package version. Check Microsoft Learn, the SDK headers or NuGet and add a `// Source:` comment. If it can't be verified, tell the user.
@@ -32,11 +32,14 @@ Read `docs/BRIEF.md` for scope, technical guidance and milestones, and `PROGRESS
 - UI text is plain UK English. Failures show inline, never in pop-ups.
 
 ## Layout
-- `src/` App, Shell, Bluetooth, Wifi, Audio, Core (from milestone 1); `tests/` unit tests with fakes
+- `src/` App, Shell, Bluetooth, Wifi, Audio, Core ; `tests/` unit tests, and `LiveCheck` for this PC's real devices
+- `dist/` the published app (not in git)
 - `spikes/` milestone 0 console projects. Commands that change anything need `--go`.
 
 ## Commands
 ```powershell
 dotnet build TrayHub.slnx
-dotnet run --project spikes/Sound -- list
+dotnet test tests/TrayHub.Tests
+dotnet run --project tests/LiveCheck
+dotnet publish src/TrayHub.App -c Release -r win-x64 --self-contained true -o dist/TrayHub
 ```

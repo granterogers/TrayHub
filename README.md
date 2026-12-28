@@ -1,0 +1,22 @@
+# TrayHub
+
+One Windows 11 tray flyout for Bluetooth, Wi-Fi, sound output and sound input.
+
+## Use it
+Run `dist\TrayHub\TrayHub.exe`. Nothing needs installing, but keep the whole folder together.
+
+- **Click the icon** to open or close the flyout. Esc or a click elsewhere also closes it.
+- **Right-click** for Windows settings, "Start with Windows" and Exit.
+- If the icon is hidden, open the `^` menu by the clock and drag it onto the taskbar.
+
+Only audio devices can be connected from the Bluetooth page. Mice, keyboards and others show "Settings", because Windows gives apps no safe way to connect them.
+
+Settings and logs are in `%LOCALAPPDATA%\TrayHub`. Wi-Fi passwords are never written there.
+
+## Build it
+Needs the .NET 10 SDK.
+```powershell
+dotnet publish src/TrayHub.App -c Release -r win-x64 --self-contained true -o dist/TrayHub
+```
+
+To remove it: untick "Start with Windows", choose Exit, then delete the folder and `%LOCALAPPDATA%\TrayHub`.
