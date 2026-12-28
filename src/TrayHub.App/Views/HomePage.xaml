@@ -3,123 +3,121 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:vm="using:TrayHub.App.ViewModels">
-    <StackPanel Padding="8,12">
+    <StackPanel Padding="12" Spacing="4">
         <StackPanel.Resources>
+            <Style x:Key="TileStyle" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="4" />
+            </Style>
             <Style x:Key="TileToggleStyle" TargetType="ToggleButton" BasedOn="{StaticResource DefaultToggleButtonStyle}">
-                <Setter Property="Width" Value="48" />
-                <Setter Property="Height" Value="48" />
+                <Setter Property="Width" Value="44" />
+                <Setter Property="VerticalAlignment" Value="Stretch" />
                 <Setter Property="Padding" Value="0" />
-                <Setter Property="Margin" Value="8,4,4,4" />
+            </Style>
+            <Style x:Key="IconButtonStyle" TargetType="Button" BasedOn="{StaticResource RowButtonStyle}">
+                <Setter Property="Width" Value="40" />
+                <Setter Property="MinHeight" Value="40" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
             </Style>
         </StackPanel.Resources>
 
-        <Grid>
+        <!-- Tiles: the icon turns the feature on or off, the rest opens its page. Add new ones as further rows. -->
+        <Grid ColumnSpacing="8" RowSpacing="8" Margin="0,0,0,4">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
-            <ToggleButton Style="{StaticResource TileToggleStyle}" IsChecked="{x:Bind Model.Bluetooth.IsOn, Mode=OneWay}"
-                          IsEnabled="{x:Bind Model.Bluetooth.CanToggle, Mode=OneWay}" Click="OnBluetoothToggle" AutomationProperties.Name="Bluetooth">
-                <FontIcon Style="{StaticResource GlyphStyle}" Glyph="&#xE702;" />
-            </ToggleButton>
-            <Button Grid.Column="1" Style="{StaticResource RowButtonStyle}" Click="OnBluetooth" AutomationProperties.Name="{x:Bind vm:Say.Row('Bluetooth devices', Model.Bluetooth.Summary), Mode=OneWay}">
-                <Grid ColumnSpacing="8">
+            <Border Grid.Column="0" Style="{StaticResource TileStyle}">
+                <Grid>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <StackPanel>
-                        <TextBlock Text="Bluetooth" Style="{StaticResource NameTextStyle}" />
-                        <TextBlock Text="{x:Bind Model.Bluetooth.Summary, Mode=OneWay}" Style="{StaticResource DetailTextStyle}" />
-                    </StackPanel>
-                    <FontIcon Grid.Column="1" Style="{StaticResource GlyphStyle}" FontSize="12" Glyph="&#xE76C;" />
+                    <ToggleButton Style="{StaticResource TileToggleStyle}" IsChecked="{x:Bind Model.Bluetooth.IsOn, Mode=OneWay}"
+                                  IsEnabled="{x:Bind Model.Bluetooth.CanToggle, Mode=OneWay}" Click="OnBluetoothToggle"
+                                  AutomationProperties.Name="Bluetooth" ToolTipService.ToolTip="Turn Bluetooth on or off">
+                        <FontIcon Style="{StaticResource GlyphStyle}" Glyph="&#xE702;" />
+                    </ToggleButton>
+                    <Button Grid.Column="1" Style="{StaticResource RowButtonStyle}" Padding="10,4" Click="OnBluetooth"
+                            AutomationProperties.Name="{x:Bind vm:Say.Row('Bluetooth devices', Model.Bluetooth.Summary), Mode=OneWay}"
+                            ToolTipService.ToolTip="{x:Bind Model.Bluetooth.Summary, Mode=OneWay}">
+                        <StackPanel>
+                            <TextBlock Text="Bluetooth" Style="{StaticResource NameTextStyle}" />
+                            <TextBlock Text="{x:Bind Model.Bluetooth.Summary, Mode=OneWay}" Style="{StaticResource DetailTextStyle}"
+                                       TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </Button>
                 </Grid>
-            </Button>
-        </Grid>
-
-        <Grid>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-            <ToggleButton Style="{StaticResource TileToggleStyle}" IsChecked="{x:Bind Model.Wifi.IsOn, Mode=OneWay}"
-                          IsEnabled="{x:Bind Model.Wifi.CanToggle, Mode=OneWay}" Click="OnWifiToggle" AutomationProperties.Name="Wi-Fi">
-                <FontIcon Style="{StaticResource GlyphStyle}" Glyph="&#xE701;" />
-            </ToggleButton>
-            <Button Grid.Column="1" Style="{StaticResource RowButtonStyle}" Click="OnWifi" AutomationProperties.Name="{x:Bind vm:Say.Row('Wi-Fi networks', Model.Wifi.Summary), Mode=OneWay}">
-                <Grid ColumnSpacing="8">
+            </Border>
+            <Border Grid.Column="1" Style="{StaticResource TileStyle}">
+                <Grid>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <StackPanel>
-                        <TextBlock Text="Wi-Fi" Style="{StaticResource NameTextStyle}" />
-                        <TextBlock Text="{x:Bind Model.Wifi.Summary, Mode=OneWay}" Style="{StaticResource DetailTextStyle}" />
-                    </StackPanel>
-                    <FontIcon Grid.Column="1" Style="{StaticResource GlyphStyle}" FontSize="12" Glyph="&#xE76C;" />
+                    <ToggleButton Style="{StaticResource TileToggleStyle}" IsChecked="{x:Bind Model.Wifi.IsOn, Mode=OneWay}"
+                                  IsEnabled="{x:Bind Model.Wifi.CanToggle, Mode=OneWay}" Click="OnWifiToggle"
+                                  AutomationProperties.Name="Wi-Fi" ToolTipService.ToolTip="Turn Wi-Fi on or off">
+                        <FontIcon Style="{StaticResource GlyphStyle}" Glyph="&#xE701;" />
+                    </ToggleButton>
+                    <Button Grid.Column="1" Style="{StaticResource RowButtonStyle}" Padding="10,4" Click="OnWifi"
+                            AutomationProperties.Name="{x:Bind vm:Say.Row('Wi-Fi networks', Model.Wifi.Summary), Mode=OneWay}"
+                            ToolTipService.ToolTip="{x:Bind Model.Wifi.Summary, Mode=OneWay}">
+                        <StackPanel>
+                            <TextBlock Text="Wi-Fi" Style="{StaticResource NameTextStyle}" />
+                            <TextBlock Text="{x:Bind Model.Wifi.Summary, Mode=OneWay}" Style="{StaticResource DetailTextStyle}"
+                                       TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </Button>
                 </Grid>
-            </Button>
+            </Border>
         </Grid>
-        <HyperlinkButton Content="Sign in to network" Margin="60,0,0,0" Click="OnSignIn" Visibility="{x:Bind Model.Wifi.NeedsSignIn, Mode=OneWay}" />
+        <HyperlinkButton Content="Sign in to network" Click="OnSignIn" Visibility="{x:Bind Model.Wifi.NeedsSignIn, Mode=OneWay}" />
 
-        <Border Height="1" Margin="8" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
-
-        <Button Style="{StaticResource RowButtonStyle}" Click="OnOutput" AutomationProperties.Name="{x:Bind Model.Output.OpenLabel, Mode=OneWay}">
-            <Grid ColumnSpacing="8">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <StackPanel>
-                    <TextBlock Text="Sound output" Style="{StaticResource NameTextStyle}" />
-                    <TextBlock Text="{x:Bind Model.Output.DeviceName, Mode=OneWay}" Style="{StaticResource DetailTextStyle}" />
-                </StackPanel>
-                <FontIcon Grid.Column="1" Style="{StaticResource GlyphStyle}" FontSize="12" Glyph="&#xE76C;" />
-            </Grid>
-        </Button>
-        <Grid ColumnSpacing="8" Padding="8,0,12,4" Background="Transparent" PointerWheelChanged="OnOutputWheel" Visibility="{x:Bind Model.Output.HasDevice, Mode=OneWay}">
+        <Grid Background="Transparent" PointerWheelChanged="OnOutputWheel">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" MinWidth="28" />
+                <ColumnDefinition Width="32" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <Button Style="{StaticResource RowButtonStyle}" Width="40" MinHeight="40" Padding="0" HorizontalContentAlignment="Center"
-                    Click="OnOutputMute" AutomationProperties.Name="{x:Bind Model.Output.MuteLabel, Mode=OneWay}">
+            <Button Style="{StaticResource IconButtonStyle}" Click="OnOutputMute" IsEnabled="{x:Bind Model.Output.HasDevice, Mode=OneWay}"
+                    AutomationProperties.Name="{x:Bind Model.Output.MuteLabel, Mode=OneWay}" ToolTipService.ToolTip="{x:Bind Model.Output.MuteLabel, Mode=OneWay}">
                 <FontIcon Style="{StaticResource GlyphStyle}" Glyph="{x:Bind Model.Output.Glyph, Mode=OneWay}" />
             </Button>
-            <Slider Grid.Column="1" VerticalAlignment="Center" Minimum="0" Maximum="100" StepFrequency="1" LargeChange="10"
-                    Value="{x:Bind Model.Output.Volume, Mode=TwoWay}" AutomationProperties.Name="{x:Bind Model.Output.VolumeLabel}" />
+            <Slider Grid.Column="1" Margin="8,0" VerticalAlignment="Center" Minimum="0" Maximum="100" StepFrequency="1" LargeChange="10"
+                    IsEnabled="{x:Bind Model.Output.HasDevice, Mode=OneWay}" Value="{x:Bind Model.Output.Volume, Mode=TwoWay}"
+                    AutomationProperties.Name="{x:Bind Model.Output.VolumeLabel}" />
             <TextBlock Grid.Column="2" VerticalAlignment="Center" TextAlignment="Right" Text="{x:Bind Model.Output.VolumeText, Mode=OneWay}"
-                       Style="{StaticResource DetailTextStyle}" AutomationProperties.AccessibilityView="Raw" />
+                       Margin="0,0,4,0" Style="{StaticResource DetailTextStyle}" AutomationProperties.AccessibilityView="Raw" />
+            <Button Grid.Column="3" Style="{StaticResource IconButtonStyle}" Click="OnOutput"
+                    AutomationProperties.Name="{x:Bind Model.Output.OpenLabel, Mode=OneWay}" ToolTipService.ToolTip="{x:Bind Model.Output.DeviceName, Mode=OneWay}">
+                <FontIcon Style="{StaticResource GlyphStyle}" FontSize="12" Glyph="&#xE76C;" />
+            </Button>
         </Grid>
-
-        <Button Style="{StaticResource RowButtonStyle}" Click="OnInput" AutomationProperties.Name="{x:Bind Model.Input.OpenLabel, Mode=OneWay}">
-            <Grid ColumnSpacing="8">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <StackPanel>
-                    <TextBlock Text="Sound input" Style="{StaticResource NameTextStyle}" />
-                    <TextBlock Text="{x:Bind Model.Input.DeviceName, Mode=OneWay}" Style="{StaticResource DetailTextStyle}" />
-                </StackPanel>
-                <FontIcon Grid.Column="1" Style="{StaticResource GlyphStyle}" FontSize="12" Glyph="&#xE76C;" />
-            </Grid>
-        </Button>
-        <Grid ColumnSpacing="8" Padding="8,0,12,0" Background="Transparent" PointerWheelChanged="OnInputWheel" Visibility="{x:Bind Model.Input.HasDevice, Mode=OneWay}">
+        <Grid Background="Transparent" PointerWheelChanged="OnInputWheel">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" MinWidth="28" />
+                <ColumnDefinition Width="32" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <Button Style="{StaticResource RowButtonStyle}" Width="40" MinHeight="40" Padding="0" HorizontalContentAlignment="Center"
-                    Click="OnInputMute" AutomationProperties.Name="{x:Bind Model.Input.MuteLabel, Mode=OneWay}">
+            <Button Style="{StaticResource IconButtonStyle}" Click="OnInputMute" IsEnabled="{x:Bind Model.Input.HasDevice, Mode=OneWay}"
+                    AutomationProperties.Name="{x:Bind Model.Input.MuteLabel, Mode=OneWay}" ToolTipService.ToolTip="{x:Bind Model.Input.MuteLabel, Mode=OneWay}">
                 <FontIcon Style="{StaticResource GlyphStyle}" Glyph="{x:Bind Model.Input.Glyph, Mode=OneWay}" />
             </Button>
-            <Slider Grid.Column="1" VerticalAlignment="Center" Minimum="0" Maximum="100" StepFrequency="1" LargeChange="10"
-                    Value="{x:Bind Model.Input.Volume, Mode=TwoWay}" AutomationProperties.Name="{x:Bind Model.Input.VolumeLabel}" />
+            <Slider Grid.Column="1" Margin="8,0" VerticalAlignment="Center" Minimum="0" Maximum="100" StepFrequency="1" LargeChange="10"
+                    IsEnabled="{x:Bind Model.Input.HasDevice, Mode=OneWay}" Value="{x:Bind Model.Input.Volume, Mode=TwoWay}"
+                    AutomationProperties.Name="{x:Bind Model.Input.VolumeLabel}" />
             <TextBlock Grid.Column="2" VerticalAlignment="Center" TextAlignment="Right" Text="{x:Bind Model.Input.VolumeText, Mode=OneWay}"
-                       Style="{StaticResource DetailTextStyle}" AutomationProperties.AccessibilityView="Raw" />
+                       Margin="0,0,4,0" Style="{StaticResource DetailTextStyle}" AutomationProperties.AccessibilityView="Raw" />
+            <Button Grid.Column="3" Style="{StaticResource IconButtonStyle}" Click="OnInput"
+                    AutomationProperties.Name="{x:Bind Model.Input.OpenLabel, Mode=OneWay}" ToolTipService.ToolTip="{x:Bind Model.Input.DeviceName, Mode=OneWay}">
+                <FontIcon Style="{StaticResource GlyphStyle}" FontSize="12" Glyph="&#xE76C;" />
+            </Button>
         </Grid>
     </StackPanel>
 </UserControl>

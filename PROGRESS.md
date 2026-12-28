@@ -56,6 +56,7 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 - CsWin32 is no longer used. The definitions it had generated are now source files in each project's `Interop` folder. Do not add the package back.
 
 - A chosen headset takes the sound output when its "Headphones" output appears, once per connection. Its "Headset" (hands-free) output and all microphones are ignored. A failure, such as another app switching back, shows when the flyout next opens.
+- The home page is two-column tiles (icon toggles, the rest opens the page), then one line per level with a button that opens the device list. New features go in as further tiles.
 
 ## Findings
 - Building `TrayHub.slnx` puts the tests in `bin/x64`, but `dotnet test --project` runs `bin`. Never add `--no-build`, or old tests run.
