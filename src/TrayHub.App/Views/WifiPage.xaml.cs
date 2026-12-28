@@ -23,8 +23,8 @@ public sealed partial class WifiPage : UserControl
 
     private async void OnAct(object sender, RoutedEventArgs e)
     {
-        // The password box sits just above this button, in the same expanded panel.
-        StackPanel panel = (StackPanel)((FrameworkElement)((FrameworkElement)sender).Parent).Parent;
+        // The password box is on the same line as this button.
+        Grid panel = (Grid)((FrameworkElement)sender).Parent;
         await ActAsync(Row(sender), panel.Children.OfType<PasswordBox>().First());
     }
 

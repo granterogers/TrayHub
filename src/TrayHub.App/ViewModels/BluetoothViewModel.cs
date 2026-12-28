@@ -15,8 +15,17 @@ public sealed partial class BluetoothRow(string key) : ObservableObject
     [ObservableProperty]
     public partial string Glyph { get; set; } = "";
 
+    /// <summary>The few words that fit on the row: a battery level, or what is happening.</summary>
     [ObservableProperty]
     public partial string Detail { get; set; } = "";
+
+    /// <summary>The whole state, for the hover text and Narrator.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ActionLabel))]
+    public partial string Status { get; set; } = "";
+
+    [ObservableProperty]
+    public partial string ActionGlyph { get; set; } = Glyphs.Link;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ActionLabel))]
@@ -50,11 +59,18 @@ public sealed partial class BluetoothRow(string key) : ObservableObject
 
     public string EditLabel => $"Name for {OriginalName}";
 
-    public bool IsConnected { get; set; }
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsLinked))]
+    public partial bool IsConnected { get; set; }
 
-    public bool CanConnect { get; set; }
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsLinked))]
+    public partial bool CanConnect { get; set; }
 
-    public string ActionLabel => $"{Action}, {Name}";
+    /// <summary>The link button is blue: pressing it disconnects.</summary>
+    public bool IsLinked => IsConnected && CanConnect;
+
+    public string ActionLabel => $"{Action}, {Name}, {Status}";
 }
 
 public sealed partial class BluetoothViewModel(FlyoutViewModel flyout, IBluetoothService service) : ObservableObject
@@ -117,9 +133,11 @@ public sealed partial class BluetoothViewModel(FlyoutViewModel flyout, IBluetoot
             row.TakesOutput = flyout.TakesOutput(d.Key);
             (row.IsChoosing, row.IsShown) = (IsChoosing, !flyout.IsHidden(d.Key));
             row.Action = !d.CanConnect ? "Settings" : d.Connected ? "Disconnect" : "Connect";
+            row.ActionGlyph = d.CanConnect ? Glyphs.Link : Glyphs.Settings;
             if (!row.IsBusy)
             {
-                row.Detail = Describe(d);
+                row.Detail = d.Connected && d.Battery is int battery ? $"{battery}%" : "";
+                row.Status = Describe(d);
             }
         });
         OnPropertyChanged(nameof(IsOn));
@@ -155,7 +173,7 @@ public sealed partial class BluetoothViewModel(FlyoutViewModel flyout, IBluetoot
         flyout.ClearMessage();
         bool connect = !row.IsConnected;
         row.IsBusy = true;
-        row.Detail = connect ? "Connecting" : "Disconnecting";
+        row.Detail = row.Status = connect ? "Connecting" : "Disconnecting";
         OperationResult result = await (connect ? service.ConnectAsync(row.Key) : service.DisconnectAsync(row.Key));
         row.IsBusy = false;
         Update();

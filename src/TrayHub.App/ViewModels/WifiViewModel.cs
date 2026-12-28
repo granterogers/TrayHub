@@ -13,8 +13,19 @@ public sealed partial class WifiRow(string ssid) : ObservableObject
     [ObservableProperty]
     public partial string Glyph { get; set; } = Glyphs.Wifi;
 
+    /// <summary>The one word that fits on the row.</summary>
     [ObservableProperty]
     public partial string Detail { get; set; } = "";
+
+    /// <summary>The whole state, for the hover text and Narrator.</summary>
+    [ObservableProperty]
+    public partial string Status { get; set; } = "";
+
+    [ObservableProperty]
+    public partial bool IsConnected { get; set; }
+
+    [ObservableProperty]
+    public partial string ActionGlyph { get; set; } = Glyphs.Link;
 
     [ObservableProperty]
     public partial bool IsSecured { get; set; }
@@ -164,7 +175,7 @@ public sealed partial class WifiViewModel(FlyoutViewModel flyout, IWifiService s
     {
         flyout.ClearMessage();
         row.IsBusy = true;
-        row.Detail = doing;
+        row.Detail = row.Status = doing;
         OperationResult result = await work();
         row.IsBusy = false;
         if (result.Succeeded)
@@ -188,11 +199,14 @@ public sealed partial class WifiViewModel(FlyoutViewModel flyout, IWifiService s
         row.IsSecured = !open && n.Quality is not null;
         row.CanForget = n.Profile is not null;
         row.NeedsPassword = n.Profile is null && !open && !IsHandedOff(n);
+        row.IsConnected = n.Connected;
+        row.ActionGlyph = !n.Connected && IsHandedOff(n) ? Glyphs.Settings : Glyphs.Link;
         row.Action = n.Connected ? "Disconnect" : IsHandedOff(n) ? "Open Windows list" : "Connect";
         if (!row.IsBusy)
         {
             string security = n.Quality is null ? "" : open ? ", open" : ", secured";
-            row.Detail = (n.Connected ? "Connected" : n.Profile is not null ? "Saved" : "Not saved") + security;
+            row.Detail = !n.Connected && n.Profile is not null ? "Saved" : "";   // A blue icon means connected.
+            row.Status = (n.Connected ? "Connected" : n.Profile is not null ? "Saved" : "Not saved") + security;
         }
     }
 }

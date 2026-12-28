@@ -6,8 +6,8 @@
     <StackPanel Padding="4">
         <StackPanel.Resources>
             <Style TargetType="Button" BasedOn="{StaticResource RowButtonStyle}">
-                <Setter Property="MinHeight" Value="32" />
-                <Setter Property="Padding" Value="10,4" />
+                <Setter Property="MinHeight" Value="30" />
+                <Setter Property="Padding" Value="8,2" />
             </Style>
         </StackPanel.Resources>
         <Button Click="OnBluetooth" AutomationProperties.Name="Bluetooth settings">
@@ -44,7 +44,7 @@
             </Grid>
         </Button>
         <Border Height="1" Margin="0,3" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
-        <Grid ColumnSpacing="12" Padding="10,0" MinHeight="32" ToolTipService.ToolTip="How solid the background is">
+        <Grid ColumnSpacing="12" Padding="8,0" MinHeight="30" ToolTipService.ToolTip="How solid the background is">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="16" />
                 <ColumnDefinition Width="*" />
@@ -53,7 +53,7 @@
             <FontIcon Style="{StaticResource GlyphStyle}" FontSize="14" Glyph="&#xE790;" />
             <Slider Grid.Column="1" VerticalAlignment="Center" Minimum="30" Maximum="100" StepFrequency="1" LargeChange="10"
                     Value="{x:Bind Model.Opacity, Mode=TwoWay}" AutomationProperties.Name="Background opacity" />
-            <TextBlock Grid.Column="2" MinWidth="36" VerticalAlignment="Center" TextAlignment="Right" Text="{x:Bind Model.OpacityText, Mode=OneWay}"
+            <TextBlock Grid.Column="2" MinWidth="32" VerticalAlignment="Center" TextAlignment="Right" Text="{x:Bind Model.OpacityText, Mode=OneWay}"
                        Style="{StaticResource DetailTextStyle}" AutomationProperties.AccessibilityView="Raw" />
         </Grid>
         <Button Click="OnStart" AutomationProperties.Name="{x:Bind vm:Say.OnOff('Start with Windows', Model.StartsWithWindows), Mode=OneWay}">

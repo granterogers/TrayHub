@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.UI.Dispatching;
 using TrayHub.Core;
@@ -16,6 +17,8 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
     private readonly IWifiService _wifi;
     private readonly IBrightnessService _brightness;
     private readonly DispatcherQueueTimer _liveCheck;
+    private readonly DispatcherQueueTimer _levelTimer;
+    private long _levelsShown;
     private int _liveChecks;
     private bool _isOpen;
     private bool _opacityUnsaved;
@@ -52,7 +55,24 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
                 _wifi.Refresh();   // Every two seconds.
             }
         };
+
+        _levelTimer = _dispatcher.CreateTimer();
+        _levelTimer.Interval = TimeSpan.FromMilliseconds(33);
+        _levelTimer.Tick += (_, _) => ShowLevels();
     }
+
+    private void ShowLevels()
+    {
+        TimeSpan passed = Stopwatch.GetElapsedTime(_levelsShown);
+        _levelsShown = Stopwatch.GetTimestamp();
+        SoundLevels levels = _sound.Levels;
+        Output.ShowLevel(levels.Output, passed);
+        Input.ShowLevel(levels.Input, passed);
+    }
+
+    // Listening to a Bluetooth headset would drop its music to call quality, so its level shows only while something else listens.
+    private bool MayListen(SoundDevice microphone) =>
+        !microphone.CallQuality && !_bluetooth.State.Devices.Any(d => string.Equals(d.Key, microphone.Owner, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>Text for Narrator to speak that needs no visible message.</summary>
     public event Action<string>? Announced;
@@ -229,6 +249,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
 
     public void Dispose()
     {
+        _levelTimer.Stop();
         SaveOpacity();
         _sound.Dispose();
         _bluetooth.Dispose();
@@ -247,6 +268,9 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         _brightness.Refresh();
         _wifi.Refresh();
         _liveCheck.Start();
+        _levelsShown = Stopwatch.GetTimestamp();
+        _sound.StartMetering(MayListen);
+        _levelTimer.Start();
         if (_missed is OperationResult missed)
         {
             _missed = null;
@@ -261,6 +285,8 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         _isOpen = false;
         SaveOpacity();
         _liveCheck.Stop();
+        _levelTimer.Stop();
+        _sound.StopMetering();
         ClearMessage();
         Wifi.Collapse();
         StopChoosing();
@@ -345,13 +371,10 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>Opens Windows' own window for pairing, or its settings page if that will not start.</summary>
-    public void AddDevice()
+    public async void AddDevice()
     {
-        if (AddDeviceWindow.TryOpen())
-        {
-            CloseRequested?.Invoke();
-        }
-        else
+        CloseRequested?.Invoke();
+        if (!await AddDeviceWindow.OpenAsync())
         {
             OpenSettings(SettingsPage.Bluetooth);
         }

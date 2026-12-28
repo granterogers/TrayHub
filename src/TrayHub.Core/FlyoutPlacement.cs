@@ -12,8 +12,8 @@ public readonly record struct PixelRect(int X, int Y, int Width, int Height)
 
 public static class FlyoutPlacement
 {
-    public const int WidthDips = 300;
-    public const int MenuWidthDips = 220;
+    public const int WidthDips = 260;
+    public const int MenuWidthDips = 204;
     private const int MarginDips = 8;
 
     // A standard scroll bar is 17 wide, so this keeps clear of one in a maximised window.

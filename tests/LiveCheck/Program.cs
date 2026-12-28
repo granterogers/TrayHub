@@ -12,6 +12,9 @@ switch (args.FirstOrDefault())
     case "sound":
         await SoundAsync();
         break;
+    case "levels":
+        await LevelsAsync();
+        break;
     case "headset" when args.Length > 1:
         await HeadsetAsync(args[1], args.Length > 2 ? int.Parse(args[2]) : 10);
         break;
@@ -24,6 +27,7 @@ switch (args.FirstOrDefault())
     default:
         Console.WriteLine("""
             sound [--mute]           Nudge the volume, then restore it. --mute also CUTS SOUND for a moment
+            levels                   Show the live sound levels for 4 seconds. Listens to the microphone, keeps nothing
             headset <name> [count]   Connect and disconnect a headset repeatedly
             strongest                Compare the networks auto-switching may use. Changes nothing
             strongest --go           DROPS WI-FI briefly: moves to the strongest other one, then comes back
@@ -54,6 +58,26 @@ static async Task<bool> UntilAsync(Func<bool> condition, double seconds)
     }
 
     return condition();
+}
+
+async Task LevelsAsync()
+{
+    using SoundService sound = new();
+    sound.Start();
+    Check("a default output", await UntilAsync(() => sound.State.Output.Default is not null, 5));
+    sound.StartMetering(m => !m.CallQuality);
+    (float output, float input) = (0, 0);
+    for (int i = 0; i < 80; i++)
+    {
+        await Task.Delay(50);
+        (output, input) = (Math.Max(output, sound.Levels.Output), Math.Max(input, sound.Levels.Input));
+    }
+
+    Console.WriteLine($"        loudest output {output:F4}, bar {LevelMeter.Scale(output):P0}; loudest input {input:F4}, bar {LevelMeter.Scale(input):P0}");
+    Check("the microphone reports a level", input > 0 || sound.State.Input.Muted || sound.State.Input.Default is null or { CallQuality: true });
+    sound.StopMetering();
+    Check("the levels go back to zero", await UntilAsync(() => sound.Levels == default, 2));
+    await Task.Delay(2500);   // Long enough to see that Windows' microphone icon goes away.
 }
 
 async Task SoundAsync()

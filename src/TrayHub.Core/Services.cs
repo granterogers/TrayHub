@@ -16,6 +16,17 @@ public interface ISoundService : IStateService<SoundState>
 
     void SetMuted(SoundDirection direction, bool muted);
 
+    /// <summary>The latest measurement. It stays at zero unless metering is on.</summary>
+    SoundLevels Levels { get; }
+
+    /// <summary>
+    /// Measures the live levels until told to stop. A microphone has no level unless something listens to it, so this
+    /// opens the current one if <paramref name="mayListen"/> allows it. The sound itself is never read or kept.
+    /// </summary>
+    void StartMetering(Func<SoundDevice, bool> mayListen);
+
+    void StopMetering();
+
     Task<OperationResult> SetDefaultAsync(SoundDirection direction, string deviceId, bool alsoForCalls);
 }
 

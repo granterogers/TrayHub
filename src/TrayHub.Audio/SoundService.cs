@@ -16,6 +16,7 @@ public sealed class SoundService : ISoundService, IMMNotificationClient
 {
     private const string Area = "Sound";
     private static readonly TimeSpan ReadBackTime = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan MeterTime = TimeSpan.FromMilliseconds(33);
     private static readonly TimeSpan WatchTime = TimeSpan.FromSeconds(3);
 
     private readonly SerialWorker _worker = new("Sound");
@@ -23,11 +24,20 @@ public sealed class SoundService : ISoundService, IMMNotificationClient
     private readonly VolumeControl _input;
     private IMMDeviceEnumerator? _enumerator;
     private int _refreshQueued;
+    private readonly Meter _outputMeter;
+    private readonly Meter _inputMeter;
+    private readonly Timer _meterTimer;
+    private Func<SoundDevice, bool>? _mayListen;
+    private SoundLevels _levels;
+    private int _measureQueued;
 
     public SoundService()
     {
         _output = new VolumeControl(this);
         _input = new VolumeControl(this);
+        _outputMeter = new Meter(this);
+        _inputMeter = new Meter(this);
+        _meterTimer = new Timer(_ => QueueMeasure());
     }
 
     public SoundState State { get; private set; } = SoundState.Empty;
@@ -49,6 +59,54 @@ public sealed class SoundService : ISoundService, IMMNotificationClient
         Control(direction).SetMuted(muted);
         Refresh();
     });
+
+    public SoundLevels Levels => _levels;
+
+    public void StartMetering(Func<SoundDevice, bool> mayListen)
+    {
+        _worker.Post(() =>
+        {
+            _mayListen = mayListen;
+            BindMeters();
+        });
+        _meterTimer.Change(MeterTime, MeterTime);
+    }
+
+    public void StopMetering()
+    {
+        _meterTimer.Change(Timeout.Infinite, Timeout.Infinite);
+        _worker.Post(() =>
+        {
+            _mayListen = null;
+            BindMeters();
+        });
+    }
+
+    private void BindMeters()
+    {
+        _outputMeter.Bind(_mayListen is null ? null : State.Output.Default?.Id, listen: false);
+        SoundDevice? microphone = _mayListen is null ? null : State.Input.Default;
+        _inputMeter.Bind(microphone?.Id, listen: microphone is not null && _mayListen!(microphone));
+        if (_mayListen is null)
+        {
+            _levels = default;
+        }
+    }
+
+    private void QueueMeasure()
+    {
+        if (Interlocked.Exchange(ref _measureQueued, 1) == 0)
+        {
+            _worker.Post(() =>
+            {
+                Volatile.Write(ref _measureQueued, 0);
+                if (_mayListen is not null)
+                {
+                    _levels = new SoundLevels(_output.Muted ? 0 : _outputMeter.Read(), _input.Muted ? 0 : _inputMeter.Read());
+                }
+            });
+        }
+    }
 
     public async Task<OperationResult> SetDefaultAsync(SoundDirection direction, string deviceId, bool alsoForCalls)
     {
@@ -107,8 +165,11 @@ public sealed class SoundService : ISoundService, IMMNotificationClient
 
     public void Dispose()
     {
+        _meterTimer.Dispose();
         _worker.Post(() =>
         {
+            _outputMeter.Bind(null, listen: false);
+            _inputMeter.Bind(null, listen: false);
             _output.Bind(null);
             _input.Bind(null);
             if (_enumerator is not null)
@@ -160,6 +221,7 @@ public sealed class SoundService : ISoundService, IMMNotificationClient
 
         SoundState next = new(Read(SoundDirection.Output), Read(SoundDirection.Input));
         State = next;
+        BindMeters();
         Changed?.Invoke();
     }
 
@@ -379,6 +441,111 @@ public sealed class SoundService : ISoundService, IMMNotificationClient
                 Muted = muted;
                 owner.PublishVolumes();
             });
+        }
+    }
+
+    /// <summary>The live level of one endpoint. Everything here runs on the worker.</summary>
+    private sealed unsafe class Meter(SoundService owner)
+    {
+        private IAudioMeterInformation? _meter;
+        private IAudioClient? _listener;
+        private string? _id;
+        private bool _listens;
+
+        public void Bind(string? id, bool listen)
+        {
+            if (id == _id && listen == _listens)
+            {
+                return;
+            }
+
+            Release();
+            (_id, _listens) = (id, listen);
+            if (id is null)
+            {
+                return;
+            }
+
+            try
+            {
+                owner._enumerator!.GetDevice(id, out IMMDevice device);
+                try
+                {
+                    _meter = Activate<IAudioMeterInformation>(device);
+                    if (listen)
+                    {
+                        _listener = Activate<IAudioClient>(device);
+                        nint format = _listener.GetMixFormat();
+                        try
+                        {
+                            // Nothing ever takes the sound out of this buffer. Windows just needs a listener to measure for.
+                            _listener.Initialize(IAudioClient.AUDCLNT_SHAREMODE_SHARED, IAudioClient.AUDCLNT_STREAMFLAGS_NOPERSIST, 0, 0, format, 0);
+                        }
+                        finally
+                        {
+                            Marshal.FreeCoTaskMem(format);
+                        }
+
+                        _listener.Start();
+                    }
+                }
+                finally
+                {
+                    Marshal.ReleaseComObject(device);
+                }
+            }
+            catch (Exception ex) when (ex is COMException or UnauthorizedAccessException or InvalidCastException)
+            {
+                // For example, microphone access is turned off in Windows. The bar then just stays empty.
+                Log.Error(Area, "Could not measure a live level", ex);
+            }
+        }
+
+        public float Read()
+        {
+            try
+            {
+                return _meter?.GetPeakValue() ?? 0;
+            }
+            catch (COMException)
+            {
+                // The device has gone. A refresh follows and binds the next one.
+                Release();
+                return 0;
+            }
+        }
+
+        private void Release()
+        {
+            if (_listener is not null)
+            {
+                try
+                {
+                    _listener.Stop();
+                }
+                catch (COMException)
+                {
+                    // It never started, or the device has already gone.
+                }
+
+                Marshal.ReleaseComObject(_listener);
+                _listener = null;
+            }
+
+            if (_meter is not null)
+            {
+                Marshal.ReleaseComObject(_meter);
+                _meter = null;
+            }
+
+            _id = null;
+        }
+
+        private static T Activate<T>(IMMDevice device)
+        {
+            Guid iid = typeof(T).GUID;
+            device.Activate(&iid, CLSCTX.CLSCTX_ALL, null, out object part);
+            return (T)part;
         }
     }
 

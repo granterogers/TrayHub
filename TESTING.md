@@ -7,6 +7,7 @@ Record results in `PROGRESS.md` with the Windows build, which every spike prints
 |---|---|---|
 | Unit tests | `dotnet test --project tests/TrayHub.Tests` | None |
 | Live volume | `dotnet run --project tests/LiveCheck -- sound` | Nudges both volumes by 5%, then restores them. Adding `--mute` cuts sound for a moment |
+| Live levels | `dotnet run --project tests/LiveCheck -- levels` | Listens to the microphone for 4 s and keeps nothing |
 | Headset, 10 cycles | `dotnet run --project tests/LiveCheck -- headset "<name>"` | Connects and disconnects that headset. Turn it on first |
 | Compare Wi-Fi strengths | `dotnet run --project tests/LiveCheck -- strongest` | None |
 | Auto-switch there and back | `dotnet run --project tests/LiveCheck -- strongest --go` | **Drops Wi-Fi** briefly, twice |
@@ -34,6 +35,8 @@ Build first: `dotnet build TrayHub.slnx`
 - [ ] Location turned off
 - [ ] Headset
 - [ ] Headset ticked "Play sound here when it connects": output moves, microphone does not; choosing other speakers afterwards sticks
+- [ ] Open the flyout while music plays on a Bluetooth headset: the sound quality must not change
+- [ ] Add a device: pair something real
 - [ ] Bluetooth speaker
 - [ ] USB audio
 - [ ] HDMI audio

@@ -1,0 +1,25 @@
+<UserControl
+    x:Class="TrayHub.App.Views.LevelBar"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Height="6" VerticalAlignment="Center" IsHitTestVisible="False" IsTabStop="False" SizeChanged="OnSizeChanged"
+    AutomationProperties.AccessibilityView="Raw">
+    <!-- Sits behind a slider, in place of its own bar: the whole range, the part up to the handle, and the live level within that. -->
+    <Grid>
+        <Border CornerRadius="3" Background="{ThemeResource ControlStrongFillColorDefaultBrush}" Opacity="0.45" />
+        <Canvas>
+            <Border x:Name="Set" Height="6" CornerRadius="3" Background="{ThemeResource AccentFillColorDefaultBrush}" Opacity="0.35" />
+            <Border x:Name="Live" Height="6" CornerRadius="3">
+                <Border.Background>
+                    <LinearGradientBrush x:Name="Colours" MappingMode="Absolute" StartPoint="0,0">
+                        <GradientStop Offset="0" Color="#2E9BFF" />
+                        <GradientStop Offset="0.3" Color="#2E9BFF" />
+                        <GradientStop Offset="0.55" Color="#2FC46A" />
+                        <GradientStop Offset="0.8" Color="#FF9A1F" />
+                        <GradientStop Offset="0.95" Color="#F03A2E" />
+                    </LinearGradientBrush>
+                </Border.Background>
+            </Border>
+        </Canvas>
+    </Grid>
+</UserControl>

@@ -22,7 +22,7 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 
 | Check | Result |
 |---|---|
-| Unit tests | Pass: 78 of 78 |
+| Unit tests | Pass: 84 of 84 |
 | Flyout opens and closes from the icon messages, menu, second launch, Exit | Pass, using simulated icon messages |
 | Closes when another window takes focus | Pass |
 | Home, sound output, Bluetooth, Wi-Fi and menu pages | Pass in the dark theme at 125% |
@@ -41,7 +41,12 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 | Built-in screen brightness: slider, wheel, ten fast drags, and a change made outside the app | Pass (build 26300) |
 | Battery tray icon at 100%, in the real tray; 40 redraws leak no handles | Pass (build 26300) |
 | Panels open and close above the home controls, which stay put | Pass (build 26300) |
-| "Add device" opens Windows' Add a device window, in front | Pass (build 26300) |
+| "Add device" opens the Windows 11 Add a device window: Settings closed, already on the Bluetooth page, on another page, pressed twice, and TrayHub exited meanwhile | Pass, closed without pairing (build 26300). Takes about 1.5 s; Settings shows for one frame at most |
+| Live levels: output and microphone bars move and change colour with a rising tone; zero after stopping | Pass (build 26300). Orange and red not seen on screen, as the tone was quiet |
+| Windows' microphone icon while the levels show | Did not appear (build 26300) |
+| Headset microphone left alone, so music keeps its quality | Not run: no headset on |
+| CPU while the flyout is open, with levels moving | About 9% of one core, one 6 s reading |
+| Compact layout of every panel at 125% | Pass, by eye (build 26300) |
 | Wi-Fi icon with fewer bars on a weak signal | Not run: the signal here is strong |
 | Battery icon changing as the real battery drains, and on unplugging | Not run: needs the charger unplugged |
 | Brightness with the lid closed, on battery, or on an external monitor | Not run; external monitors are not supported yet |
@@ -50,7 +55,7 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 | Volume changes made elsewhere arrive live, output and input | Pass |
 | Time from open request to first frame callback | 4 to 38 ms over 13 openings in the release build (target 150). Not measured on the screen itself |
 | CPU while hidden | 47 ms in 30 s, about 0.2% of one core |
-| Private memory | **Over target:** 99 to 111 MB (target 90) |
+| Private memory | **Over target:** 99 to 115 MB (target 90) |
 | Default device switching (spike) | Partial: all roles switch. Within 8 s another program switched output back; inputs held |
 | Trace two headsets to their filters | Pass: 3 of 3 endpoints each |
 | Headset connect | Inconclusive: requests accepted, no link in 15 s. The headsets may have been off |
@@ -72,9 +77,12 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 - `GlassBackdrop` is frosted glass with an adjustable strength, set in the right-click menu: 30 to 100%, 80% by default. Only the background is see-through; text and controls stay solid.
 - Opening is a glide up from zero height and closing is a glide down to zero. Changing between the home controls and the right-click menu starts afresh, as their widths differ.
 - The window is see-through, as tall as the screen allows, and never resizes while open. Only `Panel` inside it changes height. Resizing the window itself made the controls jump by up to 70 pixels, because Windows moves the edge before the app redraws. `Screens.SetShape` cuts the window to the panel so clicks elsewhere pass through.
-- The home controls stay at the bottom of the one window, 300 dips wide. The Bluetooth and Wi-Fi buttons are icons only, and only open and close their panels; on and off is the switch in the panel's title bar. New features go in as further buttons.
+- The home controls stay at the bottom of the one window, 260 dips wide. The Bluetooth and Wi-Fi buttons are icons only, and only open and close their panels; on and off is the switch in the panel's title bar. New features go in as further buttons.
 - The Wi-Fi icon's solid arcs follow `GetSignalBars`, read every two seconds while open. It needs no location permission.
-- "Add device" starts `DevicePairingWizard.exe`. Microsoft documents no link to that window, so it falls back to Bluetooth settings.
+- "Add device" opens the Windows 11 window, not `DevicePairingWizard.exe`, which the user rejected as old-fashioned. That window belongs to Settings and closes with it, and there is no link to it. So `AddDeviceWindow` opens Settings invisibly, presses its button through UI Automation, and closes Settings when the window goes. A Settings window the user already had open is used as it is and left open. If anything fails, Settings shows at the Bluetooth page. A Windows update could rename the button (`SystemSettings_Device_Discovery_Button`).
+- Rows are one line. Connect and disconnect are one link button: blue means connected, as on the Bluetooth and Wi-Fi buttons. Devices that cannot be disconnected have a cog.
+- The live levels replace the blue part of the sound sliders (`LevelBar`). The colours span the part up to the handle. Windows measures before the volume setting, so the level is scaled to the handle. The scale is -60 to 0 dB.
+- A microphone has no level unless something listens, so `SoundService` opens it while the flyout is open and never reads the sound. It leaves headset and Bluetooth microphones alone, as opening one drops music to call quality.
 - The hidden network form was removed at the user's request. `ConnectNewAsync` still supports it.
 
 - Brightness uses Windows' `\\.\LCD` interface, not WMI, and sets the plugged-in and battery levels together. Windows can lose changes that come close together, so `BrightnessService` spaces them out and checks the result.

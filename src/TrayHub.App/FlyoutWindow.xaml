@@ -11,7 +11,7 @@
         <local:ClearBackdrop />
     </Window.SystemBackdrop>
 
-    <Grid x:Name="Root" KeyDown="OnKeyDown">
+    <Grid x:Name="Root" KeyDown="OnKeyDown" KeyboardAcceleratorPlacementMode="Hidden">
         <Grid.KeyboardAccelerators>
             <KeyboardAccelerator Key="Left" Modifiers="Menu" Invoked="OnBackAccelerator" />
         </Grid.KeyboardAccelerators>
@@ -33,7 +33,7 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
         <StackPanel x:Name="Top" SizeChanged="OnPartSizeChanged">
-            <Grid x:Name="Header" Visibility="{x:Bind Model.HasHeader, Mode=OneWay}" Padding="20,8,16,0" MinHeight="44" ColumnSpacing="8">
+            <Grid x:Name="Header" Visibility="{x:Bind Model.HasHeader, Mode=OneWay}" Padding="12,4,8,0" MinHeight="36" ColumnSpacing="4">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
@@ -44,15 +44,15 @@
                 <ToggleSwitch Grid.Column="1" MinWidth="0" OnContent="" OffContent="" Visibility="{x:Bind Model.ShowsWifi, Mode=OneWay}"
                               IsOn="{x:Bind Model.Wifi.IsOn, Mode=OneWay}" IsEnabled="{x:Bind Model.Wifi.CanToggle, Mode=OneWay}"
                               Toggled="OnWifiSwitch" AutomationProperties.Name="Wi-Fi" />
-                <StackPanel Orientation="Horizontal" Spacing="4">
+                <StackPanel Orientation="Horizontal" Spacing="0">
                     <TextBlock Text="{x:Bind Model.Title, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}"
                                VerticalAlignment="Center" Margin="0,0,8,0" AutomationProperties.HeadingLevel="Level1" />
                     <StackPanel Orientation="Horizontal" Visibility="{x:Bind Model.ShowsWifi, Mode=OneWay}">
-                        <Button Style="{StaticResource IconButtonStyle}" Width="36" MinHeight="36" Click="OnWifiSettings"
+                        <Button Style="{StaticResource IconButtonStyle}" MinHeight="32" Click="OnWifiSettings"
                                 AutomationProperties.Name="Wi-Fi settings" ToolTipService.ToolTip="Wi-Fi settings">
                             <FontIcon Style="{StaticResource GlyphStyle}" Glyph="&#xE713;" />
                         </Button>
-                        <Button Style="{StaticResource IconButtonStyle}" Width="36" MinHeight="36" Click="OnWifiScan" IsEnabled="{x:Bind Model.Wifi.IsOn, Mode=OneWay}"
+                        <Button Style="{StaticResource IconButtonStyle}" MinHeight="32" Click="OnWifiScan" IsEnabled="{x:Bind Model.Wifi.IsOn, Mode=OneWay}"
                                 AutomationProperties.Name="Scan again" ToolTipService.ToolTip="Scan again">
                             <FontIcon Style="{StaticResource GlyphStyle}" Glyph="&#xE72C;" />
                         </Button>
@@ -60,7 +60,7 @@
                 </StackPanel>
             </Grid>
             <InfoBar IsOpen="{x:Bind Model.HasMessage, Mode=OneWay}" Message="{x:Bind Model.Message, Mode=OneWay}"
-                     Severity="Warning" Margin="12,8,12,0" CloseButtonClick="OnMessageClosed">
+                     Severity="Warning" Margin="8,4,8,0" CloseButtonClick="OnMessageClosed">
                 <InfoBar.ActionButton>
                     <Button Content="Open settings" Click="OnMessageSettings" Visibility="{x:Bind Model.MessageHasSettings, Mode=OneWay}" />
                 </InfoBar.ActionButton>
