@@ -407,6 +407,24 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
 
     public void RequestExit() => ExitRequested?.Invoke();
 
+    /// <summary>The window sets this whenever Windows reports a change.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ThemeGlyph), nameof(ThemeLabel))]
+    public partial bool IsLight { get; set; }
+
+    public string ThemeGlyph => IsLight ? Glyphs.Sun : Glyphs.Moon;
+
+    public string ThemeLabel => IsLight ? "Switch to dark mode" : "Switch to light mode";
+
+    public async Task ToggleThemeAsync()
+    {
+        OperationResult result = await SystemTheme.SetLightAsync(!SystemTheme.IsLight);
+        if (!result.Succeeded)
+        {
+            Report(result);
+        }
+    }
+
     /// <summary>The user is choosing a device, which overrules anything a connecting headset would change.</summary>
     public void NotePick(SoundDirection direction) => Interlocked.Increment(ref direction == SoundDirection.Output ? ref _outputPicks : ref _inputPicks);
 

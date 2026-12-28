@@ -159,6 +159,7 @@ public sealed partial class FlyoutWindow : Window
     public void ApplyTheme()
     {
         bool contrast = new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast;
+        Model.IsLight = SystemTheme.IsLight;
         Root.RequestedTheme = contrast ? ElementTheme.Default : SystemTheme.IsLight ? ElementTheme.Light : ElementTheme.Dark;
         Glass.Set(Model.Opacity / 100, SystemTheme.IsLight, contrast);
         if (_isOpen)

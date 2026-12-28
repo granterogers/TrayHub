@@ -21,6 +21,7 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="40" />
             </Grid.ColumnDefinitions>
             <Button Grid.Column="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Height="40" Padding="0"
                     Style="{x:Bind vm:Say.TileStyle(Model.Bluetooth.IsOn), Mode=OneWay}" Click="OnBluetooth"
@@ -46,6 +47,10 @@
                         <Border CornerRadius="1.5" Background="{ThemeResource AccentFillColorDefaultBrush}" Visibility="{x:Bind vm:Say.ShowUnless(Model.Wifi.IsOn), Mode=OneWay}" />
                     </Grid>
                 </Grid>
+            </Button>
+            <Button Grid.Column="2" HorizontalAlignment="Stretch" Height="40" Padding="0" Click="OnTheme"
+                    AutomationProperties.Name="{x:Bind Model.ThemeLabel, Mode=OneWay}" ToolTipService.ToolTip="{x:Bind Model.ThemeLabel, Mode=OneWay}">
+                <FontIcon Style="{StaticResource GlyphStyle}" FontSize="18" Glyph="{x:Bind Model.ThemeGlyph, Mode=OneWay}" />
             </Button>
         </Grid>
         <HyperlinkButton Content="Sign in to network" Click="OnSignIn" Visibility="{x:Bind Model.Wifi.NeedsSignIn, Mode=OneWay}" />

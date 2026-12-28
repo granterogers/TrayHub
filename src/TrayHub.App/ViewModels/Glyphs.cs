@@ -17,6 +17,9 @@ public static class Glyphs
     public const string MicrophoneOff = "\uEC54";
     public const string Link = "\uE71B";
     public const string Settings = "\uE713";
+    // Microsoft names these Brightness and QuietHours: a sun and a moon.
+    public const string Sun = "\uE706";
+    public const string Moon = "\uE708";
     public const string ChevronUp = "\uE70E";
     public const string ChevronDown = "\uE70D";
 
