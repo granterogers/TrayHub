@@ -47,6 +47,8 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 | Headset microphone left alone, so music keeps its quality | Not run: no headset on |
 | CPU while the flyout is open, four readings each in an unseen test window | Average of one core (this PC has 20): old level bars 6%, current ones 3%, levels off 4%. Readings vary by a few percent, so the current ones cost too little to see |
 | Real memory in use while closed | 16 to 26 MB after ten seconds, was 163 MB (build 26300) |
+| Installer: install, start, upgrade, uninstall | Pass on GitHub's Windows Server 2025 machine (build 26100). Not yet run on a Windows 11 PC |
+| One-line install and winget install of the published release | Pass on the same kind of machine. SmartScreen's question was turned off for winget there |
 | Wi-Fi network renamed, saved, and its real name restored; blue panel titles; about 10% more vertical space | Pass, by a test copy in an unseen window (build 26300) |
 | Sound pages: gear at the top right, a pencil beside each device, tick to finish; Bluetooth: plus for Add device | Pass for pencil and tick, pressed by a test copy in an unseen window (build 26300). The gear and plus were seen but not pressed |
 | "Live sound levels" switch and matching slider lines | Pass, from pictures of an unseen window (build 26300). The switch itself was not clicked |
@@ -90,6 +92,10 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 - Ten seconds after closing, `SpareMemory` hands unused memory back to Windows. This lowers real memory in use, not private bytes, which stay near 100 MB: that is mostly WinUI and the graphics driver.
 - Running on the Intel graphics chip instead of the NVIDIA one saved only about 7 MB, so Windows' per-app graphics setting was left alone.
 - Solid background instead of glass made no measurable difference to TrayHub's own CPU use, so it has no switch beyond the opacity slider.
+- Releases are built, tested and published by GitHub (`release.yml`) for each version tag, using Inno Setup. The installer is per-user and unsigned.
+- The installer starts TrayHub through Explorer. As a child of the installer it made winget and `Start-Process -Wait` wait until TrayHub closed.
+- Windows 11 has no confirmed official way to hide its network, volume and battery icons. The Windhawk mod that does it runs inside `explorer.exe`, finds unnamed functions through Microsoft's debug symbols, and is GPL v3, so none of its code can go in this MIT project. The README points to it instead.
+- After a release, update the version and hash in `winget/`, run the "Check install" workflow, then submit them to `microsoft/winget-pkgs`.
 - "Also use for calls" is gone, at the user's request. Picking a device always moves the calls default too, for that direction only. The headset rule changes the output and never the microphone.
 - Wi-Fi names are stored in `settings.json` under `wifi:` plus the SSID. The list is not re-sorted while a name is being typed.
 - A microphone has no level unless something listens, so `SoundService` opens it while the flyout is open and never reads the sound. It leaves headset and Bluetooth microphones alone, as opening one drops music to call quality.

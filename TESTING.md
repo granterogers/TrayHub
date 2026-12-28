@@ -29,6 +29,7 @@ Build first: `dotnet build TrayHub.slnx`
 | LE connection | `dotnet run --project spikes/Ble -- probe <tag> --go` | Tries one LE device that is not connected |
 
 ## Manual checklist
+- [ ] Installer on a Windows 11 PC, including the SmartScreen warning on a downloaded copy
 - [ ] Click, second click, Esc and right-click with a real mouse and keyboard
 - [ ] Restart Explorer: the icon comes back
 - [ ] Narrator
