@@ -36,7 +36,7 @@ internal sealed class Tween
     }
 
     /// <summary>Quick at first, then gentle.</summary>
-    public static double EaseOut(double t) => 1 - Math.Pow(1 - t, 2);
+    public static double EaseOut(double t) => 1 - Math.Pow(1 - t, 3);
 
     /// <summary>Gentle at both ends.</summary>
     public static double EaseInOut(double t) => t < 0.5 ? 4 * t * t * t : 1 - Math.Pow(2 - 2 * t, 3) / 2;

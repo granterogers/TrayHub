@@ -77,6 +77,7 @@ public sealed class SettingsAndLogTests : IDisposable
         string path = Path.Combine(_folder, "settings.json");
         File.WriteAllText(path, """{"AlsoUseForCalls":false}""");
         AppSettings old = AppSettings.Load(path);
+        Assert.Equal(80, old.Opacity);
         Assert.False(old.Hides("a"));
         old.WithHidden("a", true).WithHidden("b", true).WithHidden("A", true).Save(path);
         AppSettings saved = AppSettings.Load(path);

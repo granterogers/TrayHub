@@ -22,8 +22,7 @@
         </Grid.RowDefinitions>
         <SystemBackdropElement Grid.RowSpan="2" CornerRadius="8">
             <SystemBackdropElement.SystemBackdrop>
-                <!-- Falls back to a solid colour by itself when Windows transparency is off. -->
-                <DesktopAcrylicBackdrop />
+                <local:GlassBackdrop x:Name="Glass" />
             </SystemBackdropElement.SystemBackdrop>
         </SystemBackdropElement>
 

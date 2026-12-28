@@ -21,7 +21,8 @@ public sealed partial class FlyoutWindow : Window
 {
     private static readonly TimeSpan ReopenGuard = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan FadeIn = TimeSpan.FromMilliseconds(180);
-    private static readonly TimeSpan FadeOut = TimeSpan.FromMilliseconds(140);
+    private static readonly TimeSpan RollUp = TimeSpan.FromMilliseconds(320);
+    private static readonly TimeSpan RollDown = TimeSpan.FromMilliseconds(260);
     private static readonly TimeSpan Glide = TimeSpan.FromMilliseconds(300);
     private static readonly TimeSpan PanelFadeIn = TimeSpan.FromMilliseconds(320);
     private static readonly TimeSpan PanelFadeOut = TimeSpan.FromMilliseconds(180);
@@ -104,9 +105,10 @@ public sealed partial class FlyoutWindow : Window
     {
         long started = Stopwatch.GetTimestamp();
         _closedByIconClick = 0;
-        if (_isClosing)
+        if (_isClosing || (_isOpen && Model.IsMenu != (page == FlyoutPage.Menu)))
         {
-            // Reopened while still fading away, so finish closing first.
+            // Still rolling away, or changing to or from the menu, which has its own width. Start afresh.
+            _isOpen = false;
             FinishClosing();
         }
 
@@ -117,6 +119,15 @@ public sealed partial class FlyoutWindow : Window
         if (!_isOpen)
         {
             _isOpen = true;
+            if (_uiSettings.AnimationsEnabled)
+            {
+                // Start with nothing showing, then roll up to full height.
+                SetHeight(0, Screens.At(_anchor).Scale);
+                _targetHeight = 0;
+                Root.UpdateLayout();
+                Fit();
+            }
+
             EventHandler<object>? firstFrame = null;
             firstFrame = (_, _) =>
             {
@@ -139,6 +150,7 @@ public sealed partial class FlyoutWindow : Window
     {
         bool contrast = new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast;
         Root.RequestedTheme = contrast ? ElementTheme.Default : SystemTheme.IsLight ? ElementTheme.Light : ElementTheme.Dark;
+        Glass.Set(Model.Opacity / 100, SystemTheme.IsLight, contrast);
         if (_isOpen)
         {
             Fit();
@@ -151,13 +163,29 @@ public sealed partial class FlyoutWindow : Window
         {
             _isOpen = false;
             _isClosing = true;
-            Fade(0, FadeOut, FinishClosing);
+            if (!_uiSettings.AnimationsEnabled)
+            {
+                FinishClosing();
+                return;
+            }
+
+            // Roll back down, fading only near the end so that the movement is seen.
+            _windowFade.Stop();
+            double scale = Screens.At(_anchor).Scale;
+            int height = _height;
+            double opacity = _opacity;
+            _resize.Start(RollDown, t =>
+            {
+                SetHeight((int)Math.Round(height * (1 - Tween.EaseInOut(t))), scale);
+                SetOpacity(opacity * (1 - Math.Pow(t, 4)));
+            }, FinishClosing);
         }
     }
 
     private void FinishClosing()
     {
         _windowFade.Stop();
+        _resize.Stop();
         _isClosing = false;
         AppWindow.Hide();
         SetOpacity(1);
@@ -200,6 +228,10 @@ public sealed partial class FlyoutWindow : Window
         if (e.PropertyName == nameof(FlyoutViewModel.Page))
         {
             ShowPage(Model.Page, animate: _isOpen && _uiSettings.AnimationsEnabled);
+        }
+        else if (e.PropertyName == nameof(FlyoutViewModel.Opacity))
+        {
+            ApplyTheme();
         }
     }
 
@@ -281,6 +313,11 @@ public sealed partial class FlyoutWindow : Window
     /// </summary>
     private void Fit()
     {
+        if (_isClosing)
+        {
+            return;
+        }
+
         ScreenInfo screen = Screens.At(_anchor);
         double width = Model.IsMenu ? FlyoutPlacement.MenuWidthDips : FlyoutPlacement.WidthDips;
         PixelRect room = FlyoutPlacement.Place(screen.Monitor, screen.Work, screen.Scale, width, screen.Monitor.Height);
@@ -309,7 +346,12 @@ public sealed partial class FlyoutWindow : Window
             _targetHeight = target;
             int from = _height;
             Shape(Math.Max(from, target));
-            _resize.Start(Glide, t => SetHeight((int)Math.Round(from + (target - from) * Tween.EaseInOut(t)), screen.Scale), () => Shape(target));
+            bool rolling = from == 0;
+            _resize.Start(rolling ? RollUp : Glide, t =>
+            {
+                double eased = rolling ? Tween.EaseOut(t) : Tween.EaseInOut(t);
+                SetHeight((int)Math.Round(from + (target - from) * eased), screen.Scale);
+            }, () => Shape(target));
         }
 
         void Shape(int height) => Screens.SetShape(_handle, new PixelRect(0, fromTop ? 0 : room.Height - height, room.Width, height));

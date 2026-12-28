@@ -18,6 +18,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
     private readonly DispatcherQueueTimer _liveCheck;
     private int _liveChecks;
     private bool _isOpen;
+    private bool _opacityUnsaved;
     private readonly AutoOutputRule _autoOutput = new();
     private SettingsPage _messageSettings;
     private OperationResult? _missed;
@@ -148,6 +149,34 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         }
     }
 
+    /// <summary>How solid the background is, as a percentage. Saved on closing, as a drag changes it many times.</summary>
+    public double Opacity
+    {
+        get => Math.Clamp(Settings.Opacity, AppSettings.LowestOpacity, 100);
+        set
+        {
+            int percent = (int)Math.Round(value);
+            if (percent != Settings.Opacity)
+            {
+                Settings = Settings with { Opacity = percent };
+                _opacityUnsaved = true;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(OpacityText));
+            }
+        }
+    }
+
+    public string OpacityText => $"{Opacity:F0}%";
+
+    private void SaveOpacity()
+    {
+        if (_opacityUnsaved)
+        {
+            _opacityUnsaved = false;
+            Settings.Save(AppSettings.DefaultPath);
+        }
+    }
+
     public bool IsHidden(string id) => Settings.Hides(id);
 
     public void SetHidden(string id, bool hidden)
@@ -200,6 +229,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
 
     public void Dispose()
     {
+        SaveOpacity();
         _sound.Dispose();
         _bluetooth.Dispose();
         _wifi.Dispose();
@@ -229,6 +259,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
     public void Closed()
     {
         _isOpen = false;
+        SaveOpacity();
         _liveCheck.Stop();
         ClearMessage();
         Wifi.Collapse();

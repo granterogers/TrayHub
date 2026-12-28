@@ -4,10 +4,16 @@ namespace TrayHub.Core;
 
 /// <param name="Hidden">Devices left out of the lists. Hidden ones are stored, not shown ones, so new devices appear by themselves.</param>
 /// <param name="AutoOutput">Bluetooth devices that take over the sound output when they connect.</param>
+/// <param name="Opacity">How solid the flyout's background is, as a percentage.</param>
 /// <param name="Names">The user's own device names, by device ID.</param>
 public sealed record AppSettings(bool AlsoUseForCalls = true, IReadOnlyList<string>? Hidden = null, IReadOnlyDictionary<string, string>? Names = null, bool StrongestWifi = false,
-    IReadOnlyList<string>? AutoOutput = null)
+    IReadOnlyList<string>? AutoOutput = null, int Opacity = AppSettings.DefaultOpacity)
 {
+    public const int DefaultOpacity = 80;
+
+    // Any clearer and the text is hard to read over a busy window.
+    public const int LowestOpacity = 30;
+
     public static string DefaultPath => Path.Combine(Log.AppFolder, "settings.json");
 
     public bool Hides(string id) => Hidden?.Contains(id, StringComparer.OrdinalIgnoreCase) ?? false;

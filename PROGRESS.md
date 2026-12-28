@@ -30,7 +30,10 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 | Compare networks for auto-switching (`LiveCheck strongest`), tick box saves | Pass |
 | CPU while hidden with auto-switching on | 188 ms in 65 s, about 0.3% of one core; 112 MB private |
 | Move to another network and back (`LiveCheck strongest --go`) | Not run |
-| Whole flyout fades in over 180 ms, out over 140 ms | Built, times not filmed |
+| Flyout and right-click menu roll up from the bottom on opening | Pass, filmed (build 26300) |
+| Flyout rolls down on closing, with or without a panel open | Pass, filmed (build 26300) |
+| Background opacity slider changes the glass, and is saved on closing | Pass (build 26300) |
+| Text still readable at low opacity over a bright window | Not run |
 | Panels glide and fade when opened, closed, swapped or reversed part-way: controls still in every filmed frame | Pass (build 26300) |
 | Clicks above the panel reach the window behind | Pass (build 26300) |
 | Panel glide with the taskbar at the top, transparency off, or animations off | Not run |
@@ -66,6 +69,8 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 - CsWin32 is no longer used. The definitions it had generated are now source files in each project's `Interop` folder. Do not add the package back.
 
 - A chosen headset takes the sound output when its "Headphones" output appears, once per connection. Its "Headset" (hands-free) output and all microphones are ignored. A failure, such as another app switching back, shows when the flyout next opens.
+- `GlassBackdrop` is frosted glass with an adjustable strength, set in the right-click menu: 30 to 100%, 80% by default. Only the background is see-through; text and controls stay solid.
+- Opening is a glide up from zero height and closing is a glide down to zero. Changing between the home controls and the right-click menu starts afresh, as their widths differ.
 - The window is see-through, as tall as the screen allows, and never resizes while open. Only `Panel` inside it changes height. Resizing the window itself made the controls jump by up to 70 pixels, because Windows moves the edge before the app redraws. `Screens.SetShape` cuts the window to the panel so clicks elsewhere pass through.
 - The home controls stay at the bottom of the one window, 300 dips wide. The Bluetooth and Wi-Fi buttons are icons only, and only open and close their panels; on and off is the switch in the panel's title bar. New features go in as further buttons.
 - The Wi-Fi icon's solid arcs follow `GetSignalBars`, read every two seconds while open. It needs no location permission.
