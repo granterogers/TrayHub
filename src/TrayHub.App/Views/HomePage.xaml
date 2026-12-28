@@ -4,71 +4,34 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:vm="using:TrayHub.App.ViewModels">
     <StackPanel Padding="12" Spacing="4">
-        <StackPanel.Resources>
-            <Style x:Key="TileStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
-                <Setter Property="HorizontalAlignment" Value="Stretch" />
-                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                <Setter Property="Padding" Value="0" />
-            </Style>
-            <Style x:Key="IconButtonStyle" TargetType="Button" BasedOn="{StaticResource RowButtonStyle}">
-                <Setter Property="Width" Value="40" />
-                <Setter Property="MinHeight" Value="40" />
-                <Setter Property="Padding" Value="0" />
-                <Setter Property="HorizontalContentAlignment" Value="Center" />
-            </Style>
-        </StackPanel.Resources>
-
-        <!-- Each tile opens its panel above, and closes it again. The accent icon means it is on. Add new ones as further rows. -->
-        <Grid ColumnSpacing="8" RowSpacing="8" Margin="0,0,0,4">
+        <!-- Each button opens its panel above, and closes it again. Blue means on, and the bar means open. Add new ones as further columns. -->
+        <Grid ColumnSpacing="8" Margin="0,0,0,4">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
-            <Button Grid.Column="0" Style="{StaticResource TileStyle}" Click="OnBluetooth"
-                    AutomationProperties.Name="{x:Bind vm:Say.Tile('Bluetooth', Model.Bluetooth.Summary, Model.IsBluetoothOpen), Mode=OneWay}"
-                    ToolTipService.ToolTip="{x:Bind Model.Bluetooth.Summary, Mode=OneWay}">
+            <Button Grid.Column="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Height="44" Padding="0"
+                    Style="{x:Bind vm:Say.TileStyle(Model.Bluetooth.IsOn), Mode=OneWay}" Click="OnBluetooth"
+                    AutomationProperties.Name="{x:Bind vm:Say.Tile(Model.Bluetooth.Description, Model.IsBluetoothOpen), Mode=OneWay}"
+                    ToolTipService.ToolTip="{x:Bind Model.Bluetooth.Description, Mode=OneWay}">
                 <Grid>
-                    <Border BorderThickness="1" CornerRadius="4" BorderBrush="{ThemeResource AccentFillColorDefaultBrush}" Visibility="{x:Bind Model.IsBluetoothOpen, Mode=OneWay}" />
-                    <Grid Padding="6" ColumnSpacing="8">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="32" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <Border Height="32" CornerRadius="4" Background="{ThemeResource AccentFillColorDefaultBrush}" Visibility="{x:Bind Model.Bluetooth.IsOn, Mode=OneWay}">
-                            <FontIcon Style="{StaticResource GlyphStyle}" Glyph="&#xE702;" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
-                        </Border>
-                        <Border Height="32" CornerRadius="4" Background="{ThemeResource SubtleFillColorSecondaryBrush}" Visibility="{x:Bind vm:Say.ShowUnless(Model.Bluetooth.IsOn), Mode=OneWay}">
-                            <FontIcon Style="{StaticResource GlyphStyle}" Glyph="&#xE702;" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        </Border>
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                            <TextBlock Text="Bluetooth" Style="{StaticResource NameTextStyle}" />
-                            <TextBlock Text="{x:Bind Model.Bluetooth.Summary, Mode=OneWay}" Style="{StaticResource DetailTextStyle}"
-                                       TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
-                        </StackPanel>
+                    <FontIcon Style="{StaticResource GlyphStyle}" FontSize="20" Glyph="&#xE702;" />
+                    <Grid Width="20" Height="3" Margin="0,0,0,4" VerticalAlignment="Bottom" Visibility="{x:Bind Model.IsBluetoothOpen, Mode=OneWay}">
+                        <Border CornerRadius="1.5" Background="{ThemeResource TextOnAccentFillColorPrimaryBrush}" Visibility="{x:Bind Model.Bluetooth.IsOn, Mode=OneWay}" />
+                        <Border CornerRadius="1.5" Background="{ThemeResource AccentFillColorDefaultBrush}" Visibility="{x:Bind vm:Say.ShowUnless(Model.Bluetooth.IsOn), Mode=OneWay}" />
                     </Grid>
                 </Grid>
             </Button>
-            <Button Grid.Column="1" Style="{StaticResource TileStyle}" Click="OnWifi"
-                    AutomationProperties.Name="{x:Bind vm:Say.Tile('Wi-Fi', Model.Wifi.Summary, Model.IsWifiOpen), Mode=OneWay}"
-                    ToolTipService.ToolTip="{x:Bind Model.Wifi.Summary, Mode=OneWay}">
+            <Button Grid.Column="1" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Height="44" Padding="0"
+                    Style="{x:Bind vm:Say.TileStyle(Model.Wifi.IsOn), Mode=OneWay}" Click="OnWifi"
+                    AutomationProperties.Name="{x:Bind vm:Say.Tile(Model.Wifi.Description, Model.IsWifiOpen), Mode=OneWay}"
+                    ToolTipService.ToolTip="{x:Bind Model.Wifi.Description, Mode=OneWay}">
                 <Grid>
-                    <Border BorderThickness="1" CornerRadius="4" BorderBrush="{ThemeResource AccentFillColorDefaultBrush}" Visibility="{x:Bind Model.IsWifiOpen, Mode=OneWay}" />
-                    <Grid Padding="6" ColumnSpacing="8">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="32" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <Border Height="32" CornerRadius="4" Background="{ThemeResource AccentFillColorDefaultBrush}" Visibility="{x:Bind Model.Wifi.IsOn, Mode=OneWay}">
-                            <FontIcon Style="{StaticResource GlyphStyle}" Glyph="&#xE701;" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
-                        </Border>
-                        <Border Height="32" CornerRadius="4" Background="{ThemeResource SubtleFillColorSecondaryBrush}" Visibility="{x:Bind vm:Say.ShowUnless(Model.Wifi.IsOn), Mode=OneWay}">
-                            <FontIcon Style="{StaticResource GlyphStyle}" Glyph="&#xE701;" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        </Border>
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                            <TextBlock Text="Wi-Fi" Style="{StaticResource NameTextStyle}" />
-                            <TextBlock Text="{x:Bind Model.Wifi.Summary, Mode=OneWay}" Style="{StaticResource DetailTextStyle}"
-                                       TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
-                        </StackPanel>
+                    <FontIcon Style="{StaticResource GlyphStyle}" FontSize="20" Glyph="&#xE701;" Opacity="0.3" />
+                    <FontIcon Style="{StaticResource GlyphStyle}" FontSize="20" Glyph="{x:Bind Model.Wifi.SignalGlyph, Mode=OneWay}" />
+                    <Grid Width="20" Height="3" Margin="0,0,0,4" VerticalAlignment="Bottom" Visibility="{x:Bind Model.IsWifiOpen, Mode=OneWay}">
+                        <Border CornerRadius="1.5" Background="{ThemeResource TextOnAccentFillColorPrimaryBrush}" Visibility="{x:Bind Model.Wifi.IsOn, Mode=OneWay}" />
+                        <Border CornerRadius="1.5" Background="{ThemeResource AccentFillColorDefaultBrush}" Visibility="{x:Bind vm:Say.ShowUnless(Model.Wifi.IsOn), Mode=OneWay}" />
                     </Grid>
                 </Grid>
             </Button>

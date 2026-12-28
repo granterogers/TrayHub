@@ -12,7 +12,7 @@ public readonly record struct PixelRect(int X, int Y, int Width, int Height)
 
 public static class FlyoutPlacement
 {
-    public const int WidthDips = 360;
+    public const int WidthDips = 300;
     public const int MenuWidthDips = 220;
     private const int MarginDips = 8;
 

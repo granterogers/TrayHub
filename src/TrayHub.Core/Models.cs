@@ -41,7 +41,9 @@ public sealed record WifiNetwork(string Ssid, string? Profile, WifiSecurity Secu
 
 public enum WifiListStatus { NotScanned, Scanning, Ready, LocationDenied, Failed }
 
-public sealed record WifiState(RadioStatus Radio, string? CurrentName, bool NeedsSignIn, WifiListStatus ListStatus, IReadOnlyList<WifiNetwork> Networks)
+/// <param name="SignalBars">0 to 5, as Windows shows for the current network, or null when not connected.</param>
+public sealed record WifiState(RadioStatus Radio, string? CurrentName, bool NeedsSignIn, WifiListStatus ListStatus, IReadOnlyList<WifiNetwork> Networks,
+    int? SignalBars = null)
 {
     public static readonly WifiState Empty = new(RadioStatus.Missing, null, false, WifiListStatus.NotScanned, []);
 }

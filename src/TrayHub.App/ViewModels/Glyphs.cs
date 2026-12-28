@@ -30,6 +30,9 @@ public static class Glyphs
         _ => Bluetooth,
     };
 
+    /// <summary>For the 0 to 5 bars that Windows reports for the current network.</summary>
+    public static string ForBars(int bars) => ForSignal(bars * 20);
+
     public static string ForSignal(int? quality) => quality switch
     {
         null or >= 75 => Wifi,

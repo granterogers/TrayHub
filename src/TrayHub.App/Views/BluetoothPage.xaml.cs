@@ -42,5 +42,5 @@ public sealed partial class BluetoothPage : UserControl
         Model.Bluetooth.Update();
     }
 
-    private void OnSettings(object sender, RoutedEventArgs e) => Model.OpenSettings(SettingsPage.Bluetooth);
+    private void OnAddDevice(object sender, RoutedEventArgs e) => Model.AddDevice();
 }

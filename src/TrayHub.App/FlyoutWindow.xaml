@@ -31,8 +31,20 @@
                 <ToggleSwitch Grid.Column="1" MinWidth="0" OnContent="" OffContent="" Visibility="{x:Bind Model.IsWifiOpen, Mode=OneWay}"
                               IsOn="{x:Bind Model.Wifi.IsOn, Mode=OneWay}" IsEnabled="{x:Bind Model.Wifi.CanToggle, Mode=OneWay}"
                               Toggled="OnWifiSwitch" AutomationProperties.Name="Wi-Fi" />
-                <TextBlock Text="{x:Bind Model.Title, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}"
-                           VerticalAlignment="Center" AutomationProperties.HeadingLevel="Level1" />
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                    <TextBlock Text="{x:Bind Model.Title, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}"
+                               VerticalAlignment="Center" Margin="0,0,8,0" AutomationProperties.HeadingLevel="Level1" />
+                    <StackPanel Orientation="Horizontal" Visibility="{x:Bind Model.IsWifiOpen, Mode=OneWay}">
+                        <Button Style="{StaticResource IconButtonStyle}" Width="36" MinHeight="36" Click="OnWifiSettings"
+                                AutomationProperties.Name="Wi-Fi settings" ToolTipService.ToolTip="Wi-Fi settings">
+                            <FontIcon Style="{StaticResource GlyphStyle}" Glyph="&#xE713;" />
+                        </Button>
+                        <Button Style="{StaticResource IconButtonStyle}" Width="36" MinHeight="36" Click="OnWifiScan" IsEnabled="{x:Bind Model.Wifi.IsOn, Mode=OneWay}"
+                                AutomationProperties.Name="Scan again" ToolTipService.ToolTip="Scan again">
+                            <FontIcon Style="{StaticResource GlyphStyle}" Glyph="&#xE72C;" />
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
             </Grid>
             <InfoBar IsOpen="{x:Bind Model.HasMessage, Mode=OneWay}" Message="{x:Bind Model.Message, Mode=OneWay}"
                      Severity="Warning" Margin="12,8,12,0" CloseButtonClick="OnMessageClosed">

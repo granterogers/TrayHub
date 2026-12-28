@@ -35,6 +35,8 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 | Built-in screen brightness: slider, wheel, ten fast drags, and a change made outside the app | Pass (build 26300) |
 | Battery tray icon at 100%, in the real tray; 40 redraws leak no handles | Pass (build 26300) |
 | Panels open and close above the home controls, which stay put | Pass (build 26300) |
+| "Add device" opens Windows' Add a device window, in front | Pass (build 26300) |
+| Wi-Fi icon with fewer bars on a weak signal | Not run: the signal here is strong |
 | Battery icon changing as the real battery drains, and on unplugging | Not run: needs the charger unplugged |
 | Brightness with the lid closed, on battery, or on an external monitor | Not run; external monitors are not supported yet |
 | "Play sound here when it connects" tick box saves | Pass |
@@ -61,11 +63,14 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 - CsWin32 is no longer used. The definitions it had generated are now source files in each project's `Interop` folder. Do not add the package back.
 
 - A chosen headset takes the sound output when its "Headphones" output appears, once per connection. Its "Headset" (hands-free) output and all microphones are ignored. A failure, such as another app switching back, shows when the flyout next opens.
-- The home controls stay at the bottom of the one window. Clicking a tile, or the arrow left of a mute button, opens that panel above them and clicking again closes it. The Bluetooth and Wi-Fi switches are in the panel's title bar. New features go in as further tiles.
+- The home controls stay at the bottom of the one window, 300 dips wide. The Bluetooth and Wi-Fi buttons are icons only, and only open and close their panels; on and off is the switch in the panel's title bar. New features go in as further buttons.
+- The Wi-Fi icon's solid arcs follow `GetSignalBars`, read every two seconds while open. It needs no location permission.
+- "Add device" starts `DevicePairingWizard.exe`. Microsoft documents no link to that window, so it falls back to Bluetooth settings.
+- The hidden network form was removed at the user's request. `ConnectNewAsync` still supports it.
 
 - Brightness uses Windows' `\\.\LCD` interface, not WMI, and sets the plugged-in and battery levels together. Windows can lose changes that come close together, so `BrightnessService` spaces them out and checks the result.
 
-- The tray icon is drawn in code by `BatteryIcon`: a battery with three terminals for Bluetooth, Wi-Fi and sound, and a bolt when plugged in. Windows reports level changes, so nothing polls. At 10% or less on battery the whole icon is red. PCs without a battery keep the old .ico files.
+- The tray icon is drawn in code by `BatteryIcon`: a fat shaded cylinder, no outline, with a bolt when plugged in. The user rejected thin lines and white outlines. Windows reports level changes, so nothing polls. At 10% or less on battery it is all red. PCs without a battery keep the old .ico files.
 
 ## Findings
 - Building `TrayHub.slnx` puts the tests in `bin/x64`, but `dotnet test --project` runs `bin`. Never add `--no-build`, or old tests run.

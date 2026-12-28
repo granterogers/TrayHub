@@ -35,6 +35,9 @@ public interface IWifiService : IStateService<WifiState>
 {
     Task<OperationResult> SetRadioAsync(bool on);
 
+    /// <summary>Reads the current network and its signal again. This never scans.</summary>
+    void Refresh();
+
     /// <summary>Scans for networks. This may show the Windows location prompt, so call it only from the Wi-Fi menu.</summary>
     Task ScanAsync();
 

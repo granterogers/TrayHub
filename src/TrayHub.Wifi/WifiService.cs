@@ -460,6 +460,8 @@ public sealed class WifiService : IWifiService
             : [];
     }
 
+    public void Refresh() => _worker.Post(Publish);
+
     private void Publish()
     {
         RadioStatus radio = !_hasAdapter && _radio is null ? RadioStatus.Missing : _radio?.State switch
@@ -471,6 +473,7 @@ public sealed class WifiService : IWifiService
 
         string? name = null;
         bool signIn = false;
+        int? bars = null;
         try
         {
             // This does not trigger the location prompt, unlike asking wlanapi for the current connection.
@@ -482,6 +485,9 @@ public sealed class WifiService : IWifiService
                 {
                     name = p.WlanConnectionProfileDetails.GetConnectedSsid() is { Length: > 0 } ssid ? ssid : p.ProfileName;
                     signIn = level == NetworkConnectivityLevel.ConstrainedInternetAccess;
+
+                    // Source: https://learn.microsoft.com/en-us/uwp/api/windows.networking.connectivity.connectionprofile.getsignalbars
+                    bars = p.GetSignalBars();
                     break;
                 }
             }
@@ -491,7 +497,7 @@ public sealed class WifiService : IWifiService
             Log.Error(Area, "Could not read the current network", ex);
         }
 
-        State = new WifiState(radio, name, signIn, _listStatus, radio == RadioStatus.On ? _networks : []);
+        State = new WifiState(radio, name, signIn, _listStatus, radio == RadioStatus.On ? _networks : [], bars);
         Changed?.Invoke();
     }
 

@@ -57,42 +57,7 @@ public sealed partial class WifiPage : UserControl
 
     private async void OnConfirmForget(object sender, RoutedEventArgs e) => await Model.Wifi.ForgetAsync(Row(sender));
 
-    private void OnHiddenOpen(object sender, RoutedEventArgs e)
-    {
-        Model.Wifi.Collapse();
-        Model.Wifi.IsHiddenFormOpen = true;
-        HiddenName.Focus(FocusState.Programmatic);
-    }
-
-    private void OnHiddenCancel(object sender, RoutedEventArgs e)
-    {
-        HiddenPassword.Password = "";
-        Model.Wifi.IsHiddenFormOpen = false;
-    }
-
-    private void OnHiddenSecurity(object sender, SelectionChangedEventArgs e)
-    {
-        // This also fires while the page loads, before the password box exists.
-        if (HiddenPassword is not null)
-        {
-            HiddenPassword.Visibility = HiddenSecurity.SelectedIndex == 2 ? Visibility.Collapsed : Visibility.Visible;
-        }
-    }
-
-    private async void OnHiddenConnect(object sender, RoutedEventArgs e)
-    {
-        WifiSecurity security = HiddenSecurity.SelectedIndex switch { 0 => WifiSecurity.Wpa2Personal, 1 => WifiSecurity.Wpa3Personal, _ => WifiSecurity.Open };
-        if (await Model.Wifi.ConnectHiddenAsync(HiddenName.Text, security, HiddenPassword.Password))
-        {
-            HiddenName.Text = HiddenPassword.Password = "";
-        }
-    }
-
-    private void OnRescan(object sender, RoutedEventArgs e) => Model.Wifi.Rescan();
-
     private void OnSignIn(object sender, RoutedEventArgs e) => Model.Wifi.SignIn();
 
     private void OnLocation(object sender, RoutedEventArgs e) => Model.OpenSettings(SettingsPage.Location);
-
-    private void OnSettings(object sender, RoutedEventArgs e) => Model.OpenSettings(SettingsPage.Wifi);
 }

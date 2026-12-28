@@ -62,7 +62,11 @@ public sealed partial class BluetoothViewModel(FlyoutViewModel flyout, IBluetoot
     public ObservableCollection<BluetoothRow> Devices { get; } = [];
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Description))]
     public partial string Summary { get; private set; } = "";
+
+    /// <summary>For the hover text and Narrator, as the button is only an icon.</summary>
+    public string Description => $"Bluetooth: {Summary}";
 
     [ObservableProperty]
     public partial bool IsOn { get; private set; }

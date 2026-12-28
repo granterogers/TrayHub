@@ -50,6 +50,6 @@
                    Visibility="{x:Bind vm:Say.ShowIfAny(Model.Bluetooth.EmptyText), Mode=OneWay}" />
         <Border Height="1" Margin="8" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
         <HyperlinkButton Content="{x:Bind Model.Bluetooth.ChooseLabel, Mode=OneWay}" Click="OnChoose" />
-        <HyperlinkButton Content="Add device" Click="OnSettings" />
+        <HyperlinkButton Content="Add device" Click="OnAddDevice" />
     </StackPanel>
 </UserControl>

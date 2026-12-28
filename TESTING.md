@@ -38,7 +38,7 @@ Build first: `dotnet build TrayHub.slnx`
 - [ ] USB audio
 - [ ] HDMI audio
 - [ ] Wrong Wi-Fi password
-- [ ] Hidden network
+- [ ] Wi-Fi icon loses bars further from the router
 - [ ] Captive portal
 - [ ] Airplane mode
 - [ ] Bluetooth and Wi-Fi switches in the panel title (Bluetooth drops the mouse, Wi-Fi drops the network)

@@ -15,7 +15,8 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
     private readonly IBluetoothService _bluetooth;
     private readonly IWifiService _wifi;
     private readonly IBrightnessService _brightness;
-    private readonly DispatcherQueueTimer _brightnessCheck;
+    private readonly DispatcherQueueTimer _liveCheck;
+    private int _liveChecks;
     private bool _isOpen;
     private readonly AutoOutputRule _autoOutput = new();
     private SettingsPage _messageSettings;
@@ -38,13 +39,17 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         wifi.Changed += Follow(Wifi.Update);
         brightness.Changed += Follow(Brightness.Update);
 
-        // The brightness keys do not announce themselves here, so look while the flyout is open. A read takes under 1 ms.
-        _brightnessCheck = _dispatcher.CreateTimer();
-        _brightnessCheck.Interval = TimeSpan.FromMilliseconds(500);
-        _brightnessCheck.Tick += (_, _) =>
+        // Neither the brightness keys nor the Wi-Fi signal announce changes here, so look while the flyout is open.
+        _liveCheck = _dispatcher.CreateTimer();
+        _liveCheck.Interval = TimeSpan.FromMilliseconds(500);
+        _liveCheck.Tick += (_, _) =>
         {
             Brightness.Update();
             _brightness.Refresh();
+            if (++_liveChecks % 4 == 0)
+            {
+                _wifi.Refresh();   // Every two seconds.
+            }
         };
     }
 
@@ -187,7 +192,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         _sound.Dispose();
         _bluetooth.Dispose();
         _wifi.Dispose();
-        _brightnessCheck.Stop();
+        _liveCheck.Stop();
         _brightness.Dispose();
     }
 
@@ -199,7 +204,8 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         UpdateAll();
         _bluetooth.RefreshBatteries();
         _brightness.Refresh();
-        _brightnessCheck.Start();
+        _wifi.Refresh();
+        _liveCheck.Start();
         if (_missed is OperationResult missed)
         {
             _missed = null;
@@ -212,7 +218,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
     public void Closed()
     {
         _isOpen = false;
-        _brightnessCheck.Stop();
+        _liveCheck.Stop();
         ClearMessage();
         Wifi.Collapse();
         StopChoosing();
@@ -293,6 +299,19 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         catch (Exception ex)
         {
             Log.Error("App", "Could not open a link", ex);
+        }
+    }
+
+    /// <summary>Opens Windows' own window for pairing, or its settings page if that will not start.</summary>
+    public void AddDevice()
+    {
+        if (AddDeviceWindow.TryOpen())
+        {
+            CloseRequested?.Invoke();
+        }
+        else
+        {
+            OpenSettings(SettingsPage.Bluetooth);
         }
     }
 

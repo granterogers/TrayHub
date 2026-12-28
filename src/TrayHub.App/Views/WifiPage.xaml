@@ -61,31 +61,12 @@
 
         <StackPanel Visibility="{x:Bind Model.Wifi.IsOn, Mode=OneWay}">
             <Border Height="1" Margin="8" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
-            <StackPanel Padding="12,4,12,8" Spacing="8" Visibility="{x:Bind Model.Wifi.IsHiddenFormOpen, Mode=OneWay}">
-                <TextBox x:Name="HiddenName" Header="Network name" MaxLength="32" />
-                <ComboBox x:Name="HiddenSecurity" Header="Security" SelectedIndex="0" HorizontalAlignment="Stretch" SelectionChanged="OnHiddenSecurity">
-                    <ComboBoxItem Content="WPA2 password" />
-                    <ComboBoxItem Content="WPA3 password" />
-                    <ComboBoxItem Content="Open" />
-                </ComboBox>
-                <PasswordBox x:Name="HiddenPassword" Header="Password" />
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <Button Style="{StaticResource AccentButtonStyle}" Content="Connect" Click="OnHiddenConnect"
-                            IsEnabled="{x:Bind vm:Say.Not(Model.Wifi.IsHiddenBusy), Mode=OneWay}" />
-                    <Button Content="Cancel" Click="OnHiddenCancel" />
-                    <ProgressRing Width="20" Height="20" MinWidth="20" MinHeight="20" IsActive="{x:Bind Model.Wifi.IsHiddenBusy, Mode=OneWay}"
-                                  Visibility="{x:Bind Model.Wifi.IsHiddenBusy, Mode=OneWay}" />
-                </StackPanel>
-            </StackPanel>
             <CheckBox Margin="12,0" IsChecked="{x:Bind Model.StrongestWifi, Mode=TwoWay}" AutomationProperties.Name="Switch to the strongest network">
                 <StackPanel>
                     <TextBlock Text="Switch to the strongest network" />
                     <TextBlock Text="Only between networks Windows connects to automatically" Style="{StaticResource DetailTextStyle}" />
                 </StackPanel>
             </CheckBox>
-            <HyperlinkButton Content="Hidden network" Click="OnHiddenOpen" Visibility="{x:Bind vm:Say.ShowUnless(Model.Wifi.IsHiddenFormOpen), Mode=OneWay}" />
-            <HyperlinkButton Content="Scan again" Click="OnRescan" />
         </StackPanel>
-        <HyperlinkButton Content="Wi-Fi settings" Click="OnSettings" />
     </StackPanel>
 </UserControl>

@@ -63,11 +63,13 @@ public sealed partial class WifiViewModel(FlyoutViewModel flyout, IWifiService s
     [ObservableProperty]
     public partial string EmptyText { get; private set; } = "";
 
+    /// <summary>The solid arcs of the icon. Empty when not connected, which leaves only the faint ones.</summary>
     [ObservableProperty]
-    public partial bool IsHiddenFormOpen { get; set; }
+    public partial string SignalGlyph { get; private set; } = "";
 
+    /// <summary>For the hover text and Narrator, as the button is only an icon.</summary>
     [ObservableProperty]
-    public partial bool IsHiddenBusy { get; private set; }
+    public partial string Description { get; private set; } = "Wi-Fi";
 
     public void Update()
     {
@@ -85,6 +87,10 @@ public sealed partial class WifiViewModel(FlyoutViewModel flyout, IWifiService s
             _ => state.CurrentName is null ? "Not connected" : state.NeedsSignIn ? $"{state.CurrentName}, sign-in needed" : state.CurrentName,
         };
 
+        bool connected = IsOn && state.CurrentName is not null;
+        SignalGlyph = connected ? Glyphs.ForBars(state.SignalBars ?? 5) : "";
+        Description = $"Wi-Fi: {Summary}{(connected && state.SignalBars is int bars ? $", {Strength(bars)} signal" : "")}";
+
         ListSync.Apply(Networks, state.Networks, (row, n) => row.Ssid == n.Ssid, n => new WifiRow(n.Ssid), (row, n) => Fill(row, n));
         EmptyText = !IsOn ? $"Wi-Fi: {Summary.ToLowerInvariant()}"
             : Networks.Count > 0 ? ""
@@ -96,6 +102,9 @@ public sealed partial class WifiViewModel(FlyoutViewModel flyout, IWifiService s
             };
         OnPropertyChanged(nameof(IsOn));
     }
+
+    // The same steps as the icon in Glyphs.ForBars.
+    private static string Strength(int bars) => bars switch { >= 4 => "strong", 3 => "good", 2 => "fair", _ => "weak" };
 
     public async Task ToggleRadioAsync()
     {
@@ -122,7 +131,6 @@ public sealed partial class WifiViewModel(FlyoutViewModel flyout, IWifiService s
 
     public void Collapse()
     {
-        IsHiddenFormOpen = false;
         foreach (WifiRow row in Networks)
         {
             row.IsExpanded = row.IsConfirmingForget = false;
@@ -150,21 +158,6 @@ public sealed partial class WifiViewModel(FlyoutViewModel flyout, IWifiService s
         {
             await RunAsync(row, "Forgetting", () => service.ForgetAsync(profile));
         }
-    }
-
-    public async Task<bool> ConnectHiddenAsync(string name, WifiSecurity security, string password)
-    {
-        flyout.ClearMessage();
-        IsHiddenBusy = true;
-        OperationResult result = await service.ConnectNewAsync(name.Trim(), security, password, hidden: true);
-        IsHiddenBusy = false;
-        if (result.Succeeded)
-        {
-            IsHiddenFormOpen = false;
-        }
-
-        flyout.Report(result);
-        return result.Succeeded;
     }
 
     private async Task<bool> RunAsync(WifiRow row, string doing, Func<Task<OperationResult>> work)

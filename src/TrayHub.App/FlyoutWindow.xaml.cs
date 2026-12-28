@@ -293,6 +293,10 @@ public sealed partial class FlyoutWindow : Window
         }
     }
 
+    private void OnWifiSettings(object sender, RoutedEventArgs e) => Model.OpenSettings(SettingsPage.Wifi);
+
+    private void OnWifiScan(object sender, RoutedEventArgs e) => Model.Wifi.Rescan();
+
     // The switches also report changes that came from Windows, which need no action.
     private async void OnBluetoothSwitch(object sender, RoutedEventArgs e)
     {
