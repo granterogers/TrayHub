@@ -1,0 +1,48 @@
+# Installs the published release both ways a user can, on a clean machine. Run it by hand, or push a try-* branch.
+name: Check install
+on:
+  workflow_dispatch:
+  push:
+    branches: ['try-*']
+
+permissions:
+  contents: read
+
+jobs:
+  one-line:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install with the one-line command, in Windows PowerShell
+        shell: powershell
+        run: irm https://raw.githubusercontent.com/granterogers/TrayHub/main/install.ps1 | iex
+      - &running
+        name: Check that it is running and starts with Windows
+        shell: pwsh
+        run: |
+          Start-Sleep 10
+          Get-Process TrayHub | Format-List Path, FileVersion
+          (Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run).TrayHub ?? $(throw 'It does not start with Windows')
+
+  winget:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install with winget, from the files in this repository
+        shell: pwsh
+        run: |
+          winget --version
+          winget settings --enable LocalManifestFiles
+          winget validate --manifest winget
+          winget install --manifest winget --silent --accept-package-agreements --accept-source-agreements --disable-interactivity
+          if ($LASTEXITCODE -ne 0) { throw "winget stopped with code $LASTEXITCODE" }
+      - *running
+      - name: Uninstall with winget
+        shell: pwsh
+        run: |
+          winget uninstall --product-code '{BAB749CC-032D-493E-9339-FA99A85B89E7}_is1' --silent --accept-source-agreements --disable-interactivity
+          if ($LASTEXITCODE -ne 0) { throw "winget stopped with code $LASTEXITCODE" }
+          Start-Sleep 5
+          if (Get-Process TrayHub -ErrorAction SilentlyContinue) { throw 'It is still running' }
