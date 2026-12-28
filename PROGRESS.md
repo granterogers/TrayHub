@@ -58,7 +58,7 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 | Brightness with the lid closed, on battery, or on an external monitor | Not run; external monitors are not supported yet |
 | "Play sound here when it connects" tick box saves | Pass |
 | Light and dark mode button: pressed three times, both ways | Pass on GitHub's Windows Server 2025 machine (build 26100): taskbar, flyout and icon all follow. Not yet pressed on build 26300 |
-| Sound moving to a real headset when it connects | Failed in 1.3.0 (moved back 0.2 s later, no second try). Pass in 1.6.0 (build 26300): output moved and stayed, calls microphone put back, but Windows ignored the first request and the second came 1.1 s later. Now asks again every 0.1 s; not yet timed |
+| Sound moving to a real headset when it connects | Failed in 1.3.0 (moved back 0.2 s later, no second try). Pass in 1.6.0 (build 26300): output moved and stayed, calls microphone put back, but Windows ignored the first request and the second came 1.1 s later. 1.7.0 asks again every 0.1 s: took 0.53 s and stayed |
 | Volume changes made elsewhere arrive live, output and input | Pass |
 | Time from open request to first frame callback | 4 to 38 ms over 13 openings in the release build (target 150). Not measured on the screen itself |
 | CPU while hidden | 47 ms in 30 s, about 0.2% of one core |
