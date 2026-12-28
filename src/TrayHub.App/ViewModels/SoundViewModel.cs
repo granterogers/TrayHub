@@ -25,6 +25,17 @@ public sealed partial class SoundDeviceRow(string id) : ObservableObject
     [ObservableProperty]
     public partial bool IsShown { get; set; }
 
+    /// <summary>What Windows calls the device.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(EditLabel))]
+    public partial string OriginalName { get; set; } = "";
+
+    /// <summary>The name being typed. It is kept when editing ends.</summary>
+    [ObservableProperty]
+    public partial string EditedName { get; set; } = "";
+
+    public string EditLabel => $"Name for {OriginalName}";
+
     public string SpokenName => IsDefault ? $"{Name}, in use" : Name;
 }
 
@@ -59,7 +70,7 @@ public sealed partial class SoundViewModel(FlyoutViewModel flyout, ISoundService
     [NotifyPropertyChangedFor(nameof(ChooseLabel))]
     public partial bool IsChoosing { get; set; }
 
-    public string ChooseLabel => IsChoosing ? "Done" : "Choose what to show";
+    public string ChooseLabel => IsChoosing ? "Done" : "Hide or rename";
 
     [ObservableProperty]
     public partial string EmptyText { get; private set; } = "";
@@ -94,14 +105,26 @@ public sealed partial class SoundViewModel(FlyoutViewModel flyout, ISoundService
         _updating = true;
         SoundChannel channel = service.State[direction];
         HasDevice = channel.Default is not null;
-        DeviceName = channel.Default?.Name ?? $"No sound {(IsOutput ? "output" : "input")}";
+        DeviceName = channel.Default is SoundDevice current ? flyout.NameFor(current.Id, current.Name) : $"No sound {(IsOutput ? "output" : "input")}";
         IsMuted = channel.Muted;
         Glyph = IsOutput ? (IsMuted ? Glyphs.Mute : Glyphs.Volume) : (IsMuted ? Glyphs.MicrophoneOff : Glyphs.Microphone);
         Volume = Math.Round(channel.Volume * 100);
-        SoundDevice[] listed = [.. channel.Devices.Where(d => IsChoosing || !flyout.IsHidden(d.Id))];
+        // While names are being edited the order stays put, so rows do not jump about.
+        SoundDevice[] listed = IsChoosing
+            ? [.. channel.Devices]
+            : [.. channel.Devices.Where(d => !flyout.IsHidden(d.Id)).OrderBy(d => flyout.NameFor(d.Id, d.Name), StringComparer.CurrentCultureIgnoreCase)];
         EmptyText = listed.Length > 0 ? "" : channel.Devices.Count > 0 ? "All devices are hidden" : "No devices";
         ListSync.Apply(Devices, listed, (row, d) => row.Id == d.Id, d => new SoundDeviceRow(d.Id),
-            (row, d) => (row.Name, row.IsDefault, row.IsChoosing, row.IsShown) = (d.Name, d.IsDefault, IsChoosing, !flyout.IsHidden(d.Id)));
+            (row, d) =>
+            {
+                (row.Name, row.OriginalName, row.IsDefault) = (flyout.NameFor(d.Id, d.Name), d.Name, d.IsDefault);
+                if (IsChoosing && !row.IsChoosing)
+                {
+                    row.EditedName = row.Name;
+                }
+
+                (row.IsChoosing, row.IsShown) = (IsChoosing, !flyout.IsHidden(d.Id));
+            });
         OnPropertyChanged(nameof(MuteLabel));
 
         // A toggle button flips itself when clicked, so always restate the real value.
@@ -111,7 +134,18 @@ public sealed partial class SoundViewModel(FlyoutViewModel flyout, ISoundService
 
     public void ToggleMute() => service.SetMuted(direction, !IsMuted);
 
-    partial void OnIsChoosingChanged(bool value) => Update();
+    partial void OnIsChoosingChanged(bool value)
+    {
+        if (!value)
+        {
+            foreach (SoundDeviceRow row in Devices)
+            {
+                flyout.SetName(row.Id, row.OriginalName, row.EditedName);
+            }
+        }
+
+        Update();
+    }
 
     public async Task ChooseAsync(SoundDeviceRow row)
     {
@@ -123,6 +157,6 @@ public sealed partial class SoundViewModel(FlyoutViewModel flyout, ISoundService
         row.IsBusy = true;
         OperationResult result = await service.SetDefaultAsync(direction, row.Id, flyout.AlsoUseForCalls);
         row.IsBusy = false;
-        flyout.Report(result);
+        flyout.Report(result with { Message = result.Message.Replace(row.OriginalName, row.Name) });
     }
 }

@@ -19,11 +19,11 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 
 | Check | Result |
 |---|---|
-| Unit tests | Pass: 45 of 45 |
+| Unit tests | Pass: 48 of 48 |
 | Flyout opens and closes from the icon messages, menu, second launch, Exit | Pass, using simulated icon messages |
 | Closes when another window takes focus | Pass |
 | Home, sound output, Bluetooth, Wi-Fi and menu pages | Pass in the dark theme at 125% |
-| Hide a sound device, restart, bring it back; menu, corner position and no scroll bar | Pass |
+| Hide and rename a sound device, restart, undo both; menu, corner position and no scroll bar | Pass |
 | Volume changes made elsewhere arrive live, output and input | Pass |
 | Time from open request to first frame callback | 4 to 38 ms over 13 openings in the release build (target 150). Not measured on the screen itself |
 | CPU while hidden | 47 ms in 30 s, about 0.2% of one core |
@@ -40,10 +40,11 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 - Wi-Fi calls `wlanapi.dll` directly through CsWin32, not ManagedNativeWifi (MIT). It gives exact error codes and control over which attempt created a profile.
 - The release build is not precompiled (ReadyToRun). It raised memory to 116 MB and the folder from 172 to 217 MB.
 
-- Hidden devices are stored by ID in `settings.json`. New devices show by default. If only hidden devices are connected, the Bluetooth summary says "On".
+- Hidden devices and custom names are stored by ID in `settings.json`; Windows keeps its own names. New devices show by default. If only hidden devices are connected, the Bluetooth summary says "On".
 - The flyout sits in the corner by the clock, 8 dips from the edges, not centred on the icon. It has no scroll bar and may use the full screen height; a longer list still scrolls with the wheel.
 
 ## Findings
+- Building `TrayHub.slnx` puts the tests in `bin/x64`, but `dotnet test --project` runs `bin`. Never add `--no-build`, or old tests run.
 - Memory: garbage collector settings and removing the acrylic background made no real difference.
 - .NET shares one `MMDeviceEnumerator` object per process, so it is created by class ID. Two generated classes for it cannot be cast to each other.
 - In XAML, a function used in `x:Bind` for `Visibility` must return `Visibility`; a `bool` does not compile.

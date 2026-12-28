@@ -3,7 +3,8 @@ using System.Text.Json;
 namespace TrayHub.Core;
 
 /// <param name="Hidden">Devices left out of the lists. Hidden ones are stored, not shown ones, so new devices appear by themselves.</param>
-public sealed record AppSettings(bool AlsoUseForCalls = true, IReadOnlyList<string>? Hidden = null)
+/// <param name="Names">The user's own device names, by device ID.</param>
+public sealed record AppSettings(bool AlsoUseForCalls = true, IReadOnlyList<string>? Hidden = null, IReadOnlyDictionary<string, string>? Names = null)
 {
     public static string DefaultPath => Path.Combine(Log.AppFolder, "settings.json");
 
@@ -13,6 +14,25 @@ public sealed record AppSettings(bool AlsoUseForCalls = true, IReadOnlyList<stri
     {
         IEnumerable<string> others = (Hidden ?? []).Where(h => !h.Equals(id, StringComparison.OrdinalIgnoreCase));
         return this with { Hidden = [.. hidden ? others.Append(id) : others] };
+    }
+
+    public string NameFor(string id, string original) => Names?.GetValueOrDefault(id) ?? original;
+
+    /// <summary>A blank name, or the original one, removes the custom name.</summary>
+    public AppSettings WithName(string id, string original, string name)
+    {
+        Dictionary<string, string> names = new(Names ?? new Dictionary<string, string>());
+        name = name.Trim();
+        if (name.Length == 0 || name == original)
+        {
+            names.Remove(id);
+        }
+        else
+        {
+            names[id] = name;
+        }
+
+        return this with { Names = names };
     }
 
     public static AppSettings Load(string path)

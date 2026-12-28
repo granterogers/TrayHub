@@ -88,6 +88,19 @@ public sealed class SettingsAndLogTests : IDisposable
     }
 
     [Fact]
+    public void Custom_names_are_remembered_until_cleared()
+    {
+        string path = Path.Combine(_folder, "settings.json");
+        new AppSettings(Hidden: ["b"]).WithName("a", "Speakers", "  Desk  ").Save(path);
+        AppSettings saved = AppSettings.Load(path);
+        Assert.Equal("Desk", saved.NameFor("a", "Speakers"));
+        Assert.Equal("Other", saved.NameFor("c", "Other"));
+        Assert.True(saved.Hides("b"));
+        Assert.Equal("Speakers", saved.WithName("a", "Speakers", " ").NameFor("a", "Speakers"));
+        Assert.Empty(saved.WithName("a", "Speakers", "Speakers").Names!);
+    }
+
+    [Fact]
     public void Logs_roll_over_and_stay_small()
     {
         Log.Folder = _folder;

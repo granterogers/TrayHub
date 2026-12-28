@@ -95,6 +95,18 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         Settings.Save(AppSettings.DefaultPath);
     }
 
+    public string NameFor(string id, string original) => Settings.NameFor(id, original);
+
+    public void SetName(string id, string original, string name)
+    {
+        AppSettings changed = Settings.WithName(id, original, name);
+        if (changed.NameFor(id, original) != Settings.NameFor(id, original))
+        {
+            Settings = changed;
+            Settings.Save(AppSettings.DefaultPath);
+        }
+    }
+
     public bool StartsWithWindows
     {
         get => StartWithWindows.IsEnabled;

@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using TrayHub.App.ViewModels;
 using TrayHub.Core;
 
@@ -21,6 +22,15 @@ public sealed partial class SoundPage : UserControl
     private async void OnDevice(object sender, RoutedEventArgs e) => await Sound.ChooseAsync((SoundDeviceRow)((FrameworkElement)sender).DataContext);
 
     private void OnChoose(object sender, RoutedEventArgs e) => Sound.IsChoosing = !Sound.IsChoosing;
+
+    private void OnNameKey(object sender, KeyRoutedEventArgs e)
+    {
+        if (e.Key == Windows.System.VirtualKey.Enter)
+        {
+            e.Handled = true;
+            Sound.IsChoosing = false;
+        }
+    }
 
     private void OnShown(object sender, RoutedEventArgs e)
     {

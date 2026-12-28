@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using TrayHub.App.ViewModels;
 using TrayHub.Core;
 
@@ -18,6 +19,15 @@ public sealed partial class BluetoothPage : UserControl
     private async void OnAction(object sender, RoutedEventArgs e) => await Model.Bluetooth.ActAsync((BluetoothRow)((FrameworkElement)sender).DataContext);
 
     private void OnChoose(object sender, RoutedEventArgs e) => Model.Bluetooth.IsChoosing = !Model.Bluetooth.IsChoosing;
+
+    private void OnNameKey(object sender, KeyRoutedEventArgs e)
+    {
+        if (e.Key == Windows.System.VirtualKey.Enter)
+        {
+            e.Handled = true;
+            Model.Bluetooth.IsChoosing = false;
+        }
+    }
 
     private void OnShown(object sender, RoutedEventArgs e)
     {

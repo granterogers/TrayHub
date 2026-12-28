@@ -4,19 +4,26 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:vm="using:TrayHub.App.ViewModels">
     <StackPanel Padding="8,8,8,12">
-        <TextBlock Text="Untick anything you don't want in this list." Style="{StaticResource DetailTextStyle}" Margin="12,4"
+        <TextBlock Text="Untick a device to hide it, or type a new name. Clear the name to get the original back." Style="{StaticResource DetailTextStyle}" Margin="12,4"
                    Visibility="{x:Bind Model.Bluetooth.IsChoosing, Mode=OneWay}" />
         <ItemsControl ItemsSource="{x:Bind Model.Bluetooth.Devices}" IsTabStop="False">
             <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:BluetoothRow">
                     <Grid>
-                    <CheckBox Margin="12,0" VerticalContentAlignment="Center" MinHeight="52" IsChecked="{x:Bind IsShown, Mode=OneWay}" Click="OnShown" Visibility="{x:Bind IsChoosing, Mode=OneWay}"
-                              AutomationProperties.Name="{x:Bind vm:Say.Row(Name, Detail), Mode=OneWay}">
-                        <StackPanel>
-                            <TextBlock Text="{x:Bind Name, Mode=OneWay}" Style="{StaticResource NameTextStyle}" />
-                            <TextBlock Text="{x:Bind Detail, Mode=OneWay}" Style="{StaticResource DetailTextStyle}" />
+                    <Grid ColumnSpacing="4" Margin="12,4" Visibility="{x:Bind IsChoosing, Mode=OneWay}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <CheckBox MinWidth="28" VerticalAlignment="Top" IsChecked="{x:Bind IsShown, Mode=OneWay}" Click="OnShown"
+                                  AutomationProperties.Name="{x:Bind vm:Say.Row('Show in list', Name), Mode=OneWay}" />
+                        <StackPanel Grid.Column="1">
+                            <TextBox Text="{x:Bind EditedName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="{x:Bind OriginalName, Mode=OneWay}"
+                                     MaxLength="60" KeyDown="OnNameKey" ToolTipService.ToolTip="{x:Bind OriginalName, Mode=OneWay}"
+                                     AutomationProperties.Name="{x:Bind EditLabel, Mode=OneWay}" />
+                            <TextBlock Text="{x:Bind Detail, Mode=OneWay}" Style="{StaticResource DetailTextStyle}" Margin="2,2,0,0" />
                         </StackPanel>
-                    </CheckBox>
+                    </Grid>
                     <Grid ColumnSpacing="12" Padding="12,6" MinHeight="52" Visibility="{x:Bind vm:Say.ShowUnless(IsChoosing), Mode=OneWay}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="20" />

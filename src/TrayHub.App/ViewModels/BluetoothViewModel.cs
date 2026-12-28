@@ -32,6 +32,17 @@ public sealed partial class BluetoothRow(string key) : ObservableObject
     [ObservableProperty]
     public partial bool IsShown { get; set; }
 
+    /// <summary>What Windows calls the device.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(EditLabel))]
+    public partial string OriginalName { get; set; } = "";
+
+    /// <summary>The name being typed. It is kept when editing ends.</summary>
+    [ObservableProperty]
+    public partial string EditedName { get; set; } = "";
+
+    public string EditLabel => $"Name for {OriginalName}";
+
     public bool IsConnected { get; set; }
 
     public bool CanConnect { get; set; }
@@ -60,7 +71,7 @@ public sealed partial class BluetoothViewModel(FlyoutViewModel flyout, IBluetoot
     [NotifyPropertyChangedFor(nameof(ChooseLabel))]
     public partial bool IsChoosing { get; set; }
 
-    public string ChooseLabel => IsChoosing ? "Done" : "Choose what to show";
+    public string ChooseLabel => IsChoosing ? "Done" : "Hide or rename";
 
     public void Update()
     {
@@ -73,14 +84,24 @@ public sealed partial class BluetoothViewModel(FlyoutViewModel flyout, IBluetoot
             RadioStatus.Missing => "Not available on this PC",
             RadioStatus.Blocked => "Turned off by this PC",
             RadioStatus.Off => "Off",
-            _ => connected.Length switch { 0 => state.Devices.Any(d => d.Connected) ? "On" : "Not connected", 1 => connected[0].Name, _ => $"{connected.Length} connected" },
+            _ => connected.Length switch { 0 => state.Devices.Any(d => d.Connected) ? "On" : "Not connected", 1 => flyout.NameFor(connected[0].Key, connected[0].Name), _ => $"{connected.Length} connected" },
         };
 
-        BluetoothItem[] shown = IsOn ? [.. state.Devices.Where(d => IsChoosing || !flyout.IsHidden(d.Key))] : [];
+        // While names are being edited the order stays put, so rows do not jump about.
+        BluetoothItem[] shown = !IsOn ? [] : IsChoosing
+            ? [.. state.Devices]
+            : [.. state.Devices.Where(d => !flyout.IsHidden(d.Key)).OrderByDescending(d => d.Connected).ThenByDescending(d => d.CanConnect)
+                .ThenBy(d => flyout.NameFor(d.Key, d.Name), StringComparer.CurrentCultureIgnoreCase)];
         EmptyText = !IsOn ? $"Bluetooth: {Summary.ToLowerInvariant()}" : shown.Length > 0 ? "" : state.Devices.Count > 0 ? "All devices are hidden" : "No paired devices";
         ListSync.Apply(Devices, shown, (row, d) => row.Key == d.Key, d => new BluetoothRow(d.Key), (row, d) =>
         {
-            (row.Name, row.Glyph, row.IsConnected, row.CanConnect) = (d.Name, Glyphs.For(d.Kind), d.Connected, d.CanConnect);
+            (row.Name, row.OriginalName) = (flyout.NameFor(d.Key, d.Name), d.Name);
+            (row.Glyph, row.IsConnected, row.CanConnect) = (Glyphs.For(d.Kind), d.Connected, d.CanConnect);
+            if (IsChoosing && !row.IsChoosing)
+            {
+                row.EditedName = row.Name;
+            }
+
             (row.IsChoosing, row.IsShown) = (IsChoosing, !flyout.IsHidden(d.Key));
             row.Action = !d.CanConnect ? "Settings" : d.Connected ? "Disconnect" : "Connect";
             if (!row.IsBusy)
@@ -91,7 +112,18 @@ public sealed partial class BluetoothViewModel(FlyoutViewModel flyout, IBluetoot
         OnPropertyChanged(nameof(IsOn));
     }
 
-    partial void OnIsChoosingChanged(bool value) => Update();
+    partial void OnIsChoosingChanged(bool value)
+    {
+        if (!value)
+        {
+            foreach (BluetoothRow row in Devices)
+            {
+                flyout.SetName(row.Key, row.OriginalName, row.EditedName);
+            }
+        }
+
+        Update();
+    }
 
     public async Task ToggleRadioAsync()
     {
@@ -114,7 +146,7 @@ public sealed partial class BluetoothViewModel(FlyoutViewModel flyout, IBluetoot
         OperationResult result = await (connect ? service.ConnectAsync(row.Key) : service.DisconnectAsync(row.Key));
         row.IsBusy = false;
         Update();
-        flyout.Report(result);
+        flyout.Report(result with { Message = result.Message.Replace(row.OriginalName, row.Name) });
     }
 
     private static string Describe(BluetoothItem d) =>
