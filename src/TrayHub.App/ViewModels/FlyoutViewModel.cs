@@ -68,7 +68,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
     public AppSettings Settings { get; private set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Title), nameof(CanGoBack))]
+    [NotifyPropertyChangedFor(nameof(Title), nameof(IsPanelOpen), nameof(IsMenu), nameof(IsBluetoothOpen), nameof(IsWifiOpen), nameof(OutputArrow), nameof(InputArrow))]
     public partial FlyoutPage Page { get; private set; }
 
     [ObservableProperty]
@@ -80,7 +80,19 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
 
     public bool HasMessage => Message.Length > 0;
 
-    public bool CanGoBack => Page is not (FlyoutPage.Home or FlyoutPage.Menu);
+    /// <summary>A panel is open above the home controls.</summary>
+    public bool IsPanelOpen => Page is not (FlyoutPage.Home or FlyoutPage.Menu);
+
+    /// <summary>The right-click menu replaces the home controls.</summary>
+    public bool IsMenu => Page == FlyoutPage.Menu;
+
+    public bool IsBluetoothOpen => Page == FlyoutPage.Bluetooth;
+
+    public bool IsWifiOpen => Page == FlyoutPage.Wifi;
+
+    public string OutputArrow => Page == FlyoutPage.Output ? Glyphs.ChevronDown : Glyphs.ChevronUp;
+
+    public string InputArrow => Page == FlyoutPage.Input ? Glyphs.ChevronDown : Glyphs.ChevronUp;
 
     public string Title => Page switch
     {
@@ -215,6 +227,9 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         Wifi.Update();
         Brightness.Update();
     }
+
+    /// <summary>Opens a panel, or closes it if it is already open.</summary>
+    public void TogglePanel(FlyoutPage page) => GoTo(Page == page ? FlyoutPage.Home : page);
 
     public void GoTo(FlyoutPage page)
     {

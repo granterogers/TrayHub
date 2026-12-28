@@ -15,6 +15,8 @@ public static class Glyphs
     public const string Mute = "\uE74F";
     public const string Microphone = "\uE720";
     public const string MicrophoneOff = "\uEC54";
+    public const string ChevronUp = "\uE70E";
+    public const string ChevronDown = "\uE70D";
 
     public static string For(DeviceKind kind) => kind switch
     {

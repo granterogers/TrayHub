@@ -1,8 +1,8 @@
 namespace TrayHub.Core;
 
 /// <summary>
-/// Draws the tray icon: a battery with three nodes wired to it, for Bluetooth, Wi-Fi and sound.
-/// Laid out on a 16-unit grid, with the battery's edges on whole pixels so it stays sharp at every scaling.
+/// Draws the tray icon: a battery with three terminals, for Bluetooth, Wi-Fi and sound, and a bolt when plugged in.
+/// Laid out on a 16-unit grid, with straight edges on whole pixels so it stays sharp at every scaling.
 /// </summary>
 public static class BatteryIcon
 {
@@ -13,7 +13,7 @@ public static class BatteryIcon
     /// <summary>Returns size x size pixels, top row first, as 0xAARRGGBB without premultiplied alpha.</summary>
     public static uint[] Draw(int size, BatteryState battery, bool lightTaskbar)
     {
-        Layout layout = new(size, Math.Clamp(battery.Percent, 0, 100) / 100.0);
+        Layout layout = new(size, Math.Clamp(battery.Percent, 0, 100) / 100.0, battery.PluggedIn);
         uint fill = Colour(battery.Percent, lightTaskbar);
         uint ink = battery.IsLow ? fill : lightTaskbar ? 0xFF1F1F1F : 0xFFFFFFFF;
         uint[] pixels = new uint[size * size];
@@ -70,72 +70,78 @@ public static class BatteryIcon
 
     private sealed class Layout
     {
-        private readonly double _unit, _left, _top, _right, _bottom, _line, _inset, _fillTop, _nodeX, _nodeRadius;
-        private readonly double[] _nodes;
+        // A lightning bolt around its own centre, in grid units.
+        private static readonly (double X, double Y)[] BoltShape = [(1.2, -5.2), (-3.2, 0.9), (-0.4, 0.9), (-1.2, 5.2), (3.2, -0.9), (0.4, -0.9)];
+        private const double BoltGap = 0.8;   // Clear space around the bolt, so it stands out from any colour.
 
-        public Layout(int size, double level)
+        private readonly double _unit, _size, _studTop, _studWidth, _top, _line, _fillTop;
+        private readonly double[] _studs;
+        private readonly (double X, double Y)[]? _bolt;
+
+        public Layout(int size, double level, bool pluggedIn)
         {
+            _size = size;
             _unit = size / Grid;
-            _line = Math.Max(1, Math.Round(1.1 * _unit));
-            _inset = _line + Math.Max(1, Math.Round(0.6 * _unit));
-            (_left, _top, _right, _bottom) = (0, Math.Round(2 * _unit), Math.Round(9 * _unit), size);
+            _line = Math.Max(1, Math.Round(1.5 * _unit));
+            _top = Math.Round(3 * _unit);
+            _studTop = Math.Round(0.6 * _unit);
+            _studWidth = Math.Round(3 * _unit);
+            double edge = Math.Round(1.6 * _unit);
+            _studs = [edge, Math.Round((size - _studWidth) / 2), size - edge - _studWidth];
 
             // Whole pixels, and never so few that the colour can't be seen.
-            double room = _bottom - _top - 2 * _inset;
-            _fillTop = _bottom - _inset - Math.Clamp(Math.Round(room * level), Math.Max(2, Math.Round(1.5 * _unit)), room);
-
-            double nodeSize = Math.Max(3, Math.Round(3.2 * _unit));
-            _nodeRadius = nodeSize / 2;
-            _nodeX = size - _nodeRadius;
-            double first = _top + _line + _nodeRadius;   // Clear of the rounded corners.
-            double last = _bottom - _line - _nodeRadius;
-            _nodes = [first, Math.Round((first + last) / 2 - _nodeRadius) + _nodeRadius, last];
+            double room = size - _top - 2 * _line;
+            _fillTop = size - _line - Math.Clamp(Math.Round(room * level), Math.Max(2, Math.Round(1.6 * _unit)), room);
+            double middle = (_top + size) / 2;
+            _bolt = pluggedIn ? [.. BoltShape.Select(p => (size / 2.0 + p.X * _unit, middle + p.Y * _unit))] : null;
         }
 
         public Part At(double x, double y)
         {
-            double middle = (_left + _right) / 2;
-            bool cap = y < _top && Box(x, y, middle - 1.8 * _unit, 0, middle + 1.8 * _unit, _top + _unit, 0.6 * _unit) <= 0;
-            if (cap || OnNode(x, y))
+            if (y < _top)
             {
-                return Part.Ink;
+                return y >= _studTop && _studs.Any(s => x >= s && x < s + _studWidth) ? Part.Ink : Part.None;
             }
 
-            double shell = Box(x, y, _left, _top, _right, _bottom, 2 * _unit);
+            double shell = OutsideBox(x, y, 0, _top, _size, _size, 2 * _unit);
             if (shell > 0)
             {
                 return Part.None;
             }
 
-            if (shell > -_line)
+            double bolt = _bolt is null ? double.MaxValue : OutsideShape(x, y, _bolt);
+            if (shell > -_line || bolt <= 0)
             {
                 return Part.Ink;
             }
 
-            bool inside = Box(x, y, _left + _inset, _top + _inset, _right - _inset, _bottom - _inset, 0.5 * _unit) <= 0;
-            return inside && y >= _fillTop ? Part.Fill : Part.None;
-        }
-
-        private bool OnNode(double x, double y)
-        {
-            foreach (double node in _nodes)
-            {
-                bool wire = x >= _right - _line && x <= _nodeX && Math.Abs(y - node) <= _line / 2;
-                if (wire || Math.Pow(x - _nodeX, 2) + Math.Pow(y - node, 2) <= _nodeRadius * _nodeRadius)
-                {
-                    return true;
-                }
-            }
-
-            return false;
+            return y >= _fillTop && bolt > BoltGap * _unit ? Part.Fill : Part.None;
         }
 
         // Distance outside a rounded rectangle; negative inside.
-        private static double Box(double x, double y, double left, double top, double right, double bottom, double radius)
+        private static double OutsideBox(double x, double y, double left, double top, double right, double bottom, double radius)
         {
             double dx = Math.Abs(x - (left + right) / 2) - (right - left) / 2 + radius;
             double dy = Math.Abs(y - (top + bottom) / 2) - (bottom - top) / 2 + radius;
             return Math.Sqrt(Math.Pow(Math.Max(dx, 0), 2) + Math.Pow(Math.Max(dy, 0), 2)) + Math.Min(Math.Max(dx, dy), 0) - radius;
+        }
+
+        // Distance outside a polygon; negative inside.
+        private static double OutsideShape(double x, double y, (double X, double Y)[] shape)
+        {
+            double nearest = double.MaxValue;
+            bool inside = false;
+            (double X, double Y) b = shape[^1];
+            foreach ((double X, double Y) a in shape)
+            {
+                (double dx, double dy) = (b.X - a.X, b.Y - a.Y);
+                double along = Math.Clamp(((x - a.X) * dx + (y - a.Y) * dy) / (dx * dx + dy * dy), 0, 1);
+                nearest = Math.Min(nearest, Math.Sqrt(Math.Pow(x - a.X - along * dx, 2) + Math.Pow(y - a.Y - along * dy, 2)));
+                inside ^= a.Y > y != b.Y > y && x < dx * (y - a.Y) / dy + a.X;
+                b = a;
+            }
+
+            return inside ? -nearest : nearest;
         }
     }
 }

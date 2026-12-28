@@ -41,7 +41,8 @@ Build first: `dotnet build TrayHub.slnx`
 - [ ] Hidden network
 - [ ] Captive portal
 - [ ] Airplane mode
-- [ ] Battery icon: unplug and plug in (hover text changes), and watch the level fall
+- [ ] Bluetooth and Wi-Fi switches in the panel title (Bluetooth drops the mouse, Wi-Fi drops the network)
+- [ ] Battery icon: unplug and plug in (the bolt and hover text change), and watch the level fall
 - [ ] Multiple monitors
 - [ ] Brightness: keyboard keys move the slider while the flyout is open; the slider goes away with the lid closed and an external monitor in use
 - [ ] Scaling from 100% to 225%, and 200% text size

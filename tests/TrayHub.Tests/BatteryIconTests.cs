@@ -33,6 +33,17 @@ public class BatteryIconTests
         }
     }
 
+    [Theory]
+    [InlineData(5)]
+    [InlineData(100)]
+    public void Shows_a_bolt_only_when_plugged_in(int percent)
+    {
+        // The middle of the battery is the middle of the bolt.
+        uint Middle(bool pluggedIn) => BatteryIcon.Draw(20, new BatteryState(percent, pluggedIn), false)[12 * 20 + 10];
+        Assert.Equal(0xFFFFFFFF, Middle(true));
+        Assert.NotEqual(0xFFFFFFFF, Middle(false));
+    }
+
     [Fact]
     public void Turns_wholly_red_only_when_low_and_unplugged()
     {

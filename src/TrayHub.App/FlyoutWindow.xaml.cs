@@ -53,7 +53,7 @@ public sealed partial class FlyoutWindow : Window
         model.CloseRequested += Hide;
         model.Announced += Announce;
         ApplyTheme();
-        ShowPage(FlyoutPage.Home, animate: false);
+        Home.Content = new HomePage(model);
     }
 
     public FlyoutViewModel Model { get; }
@@ -211,15 +211,18 @@ public sealed partial class FlyoutWindow : Window
         if (e.PropertyName == nameof(FlyoutViewModel.Page))
         {
             ShowPage(Model.Page, animate: _isOpen);
-            if (_isOpen)
-            {
-                FocusFirst();
-            }
         }
     }
 
+    /// <summary>Shows a panel above the home controls, or nothing there for the home page itself.</summary>
     private void ShowPage(FlyoutPage page, bool animate)
     {
+        if (page == FlyoutPage.Home)
+        {
+            Body.Content = null;
+            return;
+        }
+
         if (!_pages.TryGetValue(page, out UserControl? view))
         {
             _pages[page] = view = page switch
@@ -228,14 +231,13 @@ public sealed partial class FlyoutWindow : Window
                 FlyoutPage.Wifi => new WifiPage(Model),
                 FlyoutPage.Output => new SoundPage(Model, Model.Output),
                 FlyoutPage.Input => new SoundPage(Model, Model.Input),
-                FlyoutPage.Menu => new MenuPage(Model),
-                _ => new HomePage(Model),
+                _ => new MenuPage(Model),
             };
         }
 
-        // Slide like Quick Settings, unless animations are turned off in Windows.
+        // Rise out of the home controls, unless animations are turned off in Windows.
         Body.ContentTransitions = animate && _uiSettings.AnimationsEnabled
-            ? [new ContentThemeTransition { HorizontalOffset = page == FlyoutPage.Home ? -40 : 40, VerticalOffset = 0 }]
+            ? [new ContentThemeTransition { HorizontalOffset = 0, VerticalOffset = 40 }]
             : [];
         Body.Content = view;
     }
@@ -249,7 +251,7 @@ public sealed partial class FlyoutWindow : Window
 
         // The window has a thin border. Without allowing for it the content is always slightly too tall.
         double border = (AppWindow.Size.Height - AppWindow.ClientSize.Height) / screen.Scale;
-        double height = Math.Max(Top.ActualHeight + Body.ActualHeight + border, 80);
+        double height = Math.Max(Top.ActualHeight + Body.ActualHeight + (Model.IsMenu ? 0 : Base.ActualHeight) + border, 80);
         PixelRect place = FlyoutPlacement.Place(screen.Monitor, screen.Work, screen.Scale, width, height);
         if (AppWindow.Position.X != place.X || AppWindow.Position.Y != place.Y || AppWindow.Size.Width != place.Width || AppWindow.Size.Height != place.Height)
         {
@@ -259,13 +261,19 @@ public sealed partial class FlyoutWindow : Window
 
     private void FocusFirst() => DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
     {
-        // Prefer the page's own first control to the back button.
-        DependencyObject? target = Body.Content is DependencyObject page ? FocusManager.FindFirstFocusableElement(page) : null;
-        (target as Control ?? BackButton).Focus(FocusState.Programmatic);
+        DependencyObject first = Model.IsMenu ? Body : Home;
+        (FocusManager.FindFirstFocusableElement(first) as Control)?.Focus(FocusState.Programmatic);
     });
 
-    private void Announce(string text) => FrameworkElementAutomationPeer.CreatePeerForElement(BackButton)?.RaiseNotificationEvent(
-        AutomationNotificationKind.ActionCompleted, AutomationNotificationProcessing.ImportantMostRecent, text, "TrayHub.Status");
+    private void Announce(string text)
+    {
+        // Narrator accepts this from any control that is on show.
+        if (FocusManager.FindFirstFocusableElement(Home) is UIElement speaker)
+        {
+            FrameworkElementAutomationPeer.CreatePeerForElement(speaker)?.RaiseNotificationEvent(
+                AutomationNotificationKind.ActionCompleted, AutomationNotificationProcessing.ImportantMostRecent, text, "TrayHub.Status");
+        }
+    }
 
     private void OnKeyDown(object sender, KeyRoutedEventArgs e)
     {
@@ -278,14 +286,29 @@ public sealed partial class FlyoutWindow : Window
 
     private void OnBackAccelerator(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
-        if (Model.CanGoBack)
+        if (Model.IsPanelOpen)
         {
             args.Handled = true;
             Model.GoTo(FlyoutPage.Home);
         }
     }
 
-    private void OnBack(object sender, RoutedEventArgs e) => Model.GoTo(FlyoutPage.Home);
+    // The switches also report changes that came from Windows, which need no action.
+    private async void OnBluetoothSwitch(object sender, RoutedEventArgs e)
+    {
+        if (((ToggleSwitch)sender).IsOn != Model.Bluetooth.IsOn)
+        {
+            await Model.Bluetooth.ToggleRadioAsync();
+        }
+    }
+
+    private async void OnWifiSwitch(object sender, RoutedEventArgs e)
+    {
+        if (((ToggleSwitch)sender).IsOn != Model.Wifi.IsOn)
+        {
+            await Model.Wifi.ToggleRadioAsync();
+        }
+    }
 
     private void OnMessageClosed(InfoBar sender, object args) => Model.ClearMessage();
 

@@ -15,17 +15,13 @@ public sealed partial class HomePage : UserControl
 
     public FlyoutViewModel Model { get; }
 
-    private void OnBluetooth(object sender, RoutedEventArgs e) => Model.GoTo(FlyoutPage.Bluetooth);
+    private void OnBluetooth(object sender, RoutedEventArgs e) => Model.TogglePanel(FlyoutPage.Bluetooth);
 
-    private void OnWifi(object sender, RoutedEventArgs e) => Model.GoTo(FlyoutPage.Wifi);
+    private void OnWifi(object sender, RoutedEventArgs e) => Model.TogglePanel(FlyoutPage.Wifi);
 
-    private void OnOutput(object sender, RoutedEventArgs e) => Model.GoTo(FlyoutPage.Output);
+    private void OnOutput(object sender, RoutedEventArgs e) => Model.TogglePanel(FlyoutPage.Output);
 
-    private void OnInput(object sender, RoutedEventArgs e) => Model.GoTo(FlyoutPage.Input);
-
-    private async void OnBluetoothToggle(object sender, RoutedEventArgs e) => await Model.Bluetooth.ToggleRadioAsync();
-
-    private async void OnWifiToggle(object sender, RoutedEventArgs e) => await Model.Wifi.ToggleRadioAsync();
+    private void OnInput(object sender, RoutedEventArgs e) => Model.TogglePanel(FlyoutPage.Input);
 
     private void OnSignIn(object sender, RoutedEventArgs e) => Model.Wifi.SignIn();
 

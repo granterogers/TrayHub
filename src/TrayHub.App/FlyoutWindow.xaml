@@ -2,6 +2,7 @@
     x:Class="TrayHub.App.FlyoutWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:TrayHub.App.ViewModels"
     Title="TrayHub">
     <Window.SystemBackdrop>
         <!-- Falls back to a solid colour by itself when Windows transparency is off. -->
@@ -12,22 +13,25 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
         <Grid.KeyboardAccelerators>
             <KeyboardAccelerator Key="Left" Modifiers="Menu" Invoked="OnBackAccelerator" />
         </Grid.KeyboardAccelerators>
 
         <StackPanel x:Name="Top" SizeChanged="OnPartSizeChanged">
-            <Grid Visibility="{x:Bind Model.CanGoBack, Mode=OneWay}" Padding="8,8,16,0" ColumnSpacing="8">
+            <Grid Visibility="{x:Bind Model.IsPanelOpen, Mode=OneWay}" Padding="20,8,16,0" MinHeight="44" ColumnSpacing="8">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <Button x:Name="BackButton" Style="{StaticResource RowButtonStyle}" MinHeight="40" MinWidth="40" Padding="0"
-                        HorizontalContentAlignment="Center" Click="OnBack" AutomationProperties.Name="Back">
-                    <FontIcon Style="{StaticResource GlyphStyle}" Glyph="&#xE72B;" />
-                </Button>
-                <TextBlock Grid.Column="1" Text="{x:Bind Model.Title, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}"
+                <ToggleSwitch Grid.Column="1" MinWidth="0" OnContent="" OffContent="" Visibility="{x:Bind Model.IsBluetoothOpen, Mode=OneWay}"
+                              IsOn="{x:Bind Model.Bluetooth.IsOn, Mode=OneWay}" IsEnabled="{x:Bind Model.Bluetooth.CanToggle, Mode=OneWay}"
+                              Toggled="OnBluetoothSwitch" AutomationProperties.Name="Bluetooth" />
+                <ToggleSwitch Grid.Column="1" MinWidth="0" OnContent="" OffContent="" Visibility="{x:Bind Model.IsWifiOpen, Mode=OneWay}"
+                              IsOn="{x:Bind Model.Wifi.IsOn, Mode=OneWay}" IsEnabled="{x:Bind Model.Wifi.CanToggle, Mode=OneWay}"
+                              Toggled="OnWifiSwitch" AutomationProperties.Name="Wi-Fi" />
+                <TextBlock Text="{x:Bind Model.Title, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}"
                            VerticalAlignment="Center" AutomationProperties.HeadingLevel="Level1" />
             </Grid>
             <InfoBar IsOpen="{x:Bind Model.HasMessage, Mode=OneWay}" Message="{x:Bind Model.Message, Mode=OneWay}"
@@ -41,5 +45,11 @@
         <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Hidden">
             <ContentControl x:Name="Body" HorizontalContentAlignment="Stretch" VerticalAlignment="Top" IsTabStop="False" SizeChanged="OnPartSizeChanged" />
         </ScrollViewer>
+
+        <!-- Always at the bottom, so these controls stay put while a panel opens above them. -->
+        <StackPanel x:Name="Base" Grid.Row="2" SizeChanged="OnPartSizeChanged" Visibility="{x:Bind vm:Say.ShowUnless(Model.IsMenu), Mode=OneWay}">
+            <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" Visibility="{x:Bind Model.IsPanelOpen, Mode=OneWay}" />
+            <ContentControl x:Name="Home" HorizontalContentAlignment="Stretch" IsTabStop="False" />
+        </StackPanel>
     </Grid>
 </Window>
