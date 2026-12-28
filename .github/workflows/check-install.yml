@@ -33,6 +33,8 @@ jobs:
       - name: Install with winget, from the files in this repository
         shell: pwsh
         run: |
+          # The installer isn't signed, so SmartScreen asks about it when winget reads local files. Nobody can answer on this machine.
+          $env:SEE_MASK_NOZONECHECKS = '1'
           winget --version
           winget settings --enable LocalManifestFiles
           winget validate --manifest winget
