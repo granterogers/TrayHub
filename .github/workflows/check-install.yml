@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v7
       - name: Install with the one-line command, in Windows PowerShell
         shell: powershell
-        run: irm https://raw.githubusercontent.com/granterogers/TrayHub/main/install.ps1 | iex
+        run: irm https://raw.githubusercontent.com/granterogers/TrayHub/${{ github.sha }}/install.ps1 | iex
       - &running
         name: Check that it is running and starts with Windows
         shell: pwsh

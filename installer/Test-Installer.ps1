@@ -15,9 +15,10 @@ function Assert($ok, $what) {
     "ok: $what"
 }
 function Invoke-Quiet($file) {
-    $p = Start-Process $file -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-' -PassThru
-    Assert $p.WaitForExit(180000) "$(Split-Path $file -Leaf) finished"
-    Assert ($p.ExitCode -eq 0) "$(Split-Path $file -Leaf) succeeded"
+    # -Wait also waits for everything the installer started, as winget does, so this catches a launch that would hang them.
+    $job = Start-Job { (Start-Process $using:file -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-' -PassThru -Wait).ExitCode }
+    Assert (Wait-Job $job -Timeout 90) "$(Split-Path $file -Leaf) finished, with nothing left to wait for"
+    Assert ((Receive-Job $job) -eq 0) "$(Split-Path $file -Leaf) succeeded"
 }
 function Get-Startup { (Get-ItemProperty $run -ErrorAction SilentlyContinue).TrayHub }
 

@@ -50,7 +50,9 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: 
 ; Closes a copy running from another folder, as only one can run at a time.
 Filename: "{app}\TrayHub.exe"; Parameters: "--exit"; Flags: runhidden waituntilterminated
 Filename: "{app}\TrayHub.exe"; Description: "Start TrayHub now"; Flags: nowait postinstall skipifsilent
-Filename: "{app}\TrayHub.exe"; Flags: nowait; Check: WizardSilent
+; Through Explorer, so that TrayHub is not a child of the installer. Otherwise winget, and "Start-Process -Wait",
+; go on waiting until TrayHub closes.
+Filename: "{win}\explorer.exe"; Parameters: """{app}\TrayHub.exe"""; Flags: nowait; Check: WizardSilent
 
 [UninstallRun]
 Filename: "{app}\TrayHub.exe"; Parameters: "--exit"; Flags: runhidden waituntilterminated; RunOnceId: "CloseTrayHub"

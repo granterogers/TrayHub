@@ -19,7 +19,9 @@
         if (-not $expected -or (Get-FileHash $setup -Algorithm SHA256).Hash -ne $expected) { throw 'The download does not match the published file, so it was not run.' }
 
         Write-Host 'Installing...'
-        $process = Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-' -PassThru -Wait
+        $process = Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-' -PassThru
+        $process.Handle | Out-Null   # Keeps the exit code available. Not -Wait, which would also wait for TrayHub itself to close.
+        $process.WaitForExit()
         if ($process.ExitCode -ne 0) { throw "The installer stopped with code $($process.ExitCode)." }
         Write-Host "$($release.name) is installed and running. Look for the battery icon by the clock."
     }
