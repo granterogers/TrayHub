@@ -20,5 +20,14 @@ public sealed partial class SoundPage : UserControl
 
     private async void OnDevice(object sender, RoutedEventArgs e) => await Sound.ChooseAsync((SoundDeviceRow)((FrameworkElement)sender).DataContext);
 
+    private void OnChoose(object sender, RoutedEventArgs e) => Sound.IsChoosing = !Sound.IsChoosing;
+
+    private void OnShown(object sender, RoutedEventArgs e)
+    {
+        CheckBox box = (CheckBox)sender;
+        Model.SetHidden(((SoundDeviceRow)box.DataContext).Id, box.IsChecked != true);
+        Sound.Update();
+    }
+
     private void OnSettings(object sender, RoutedEventArgs e) => Model.OpenSettings(SettingsPage.Sound);
 }

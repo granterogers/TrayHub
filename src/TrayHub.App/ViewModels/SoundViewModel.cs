@@ -18,6 +18,13 @@ public sealed partial class SoundDeviceRow(string id) : ObservableObject
     [ObservableProperty]
     public partial bool IsBusy { get; set; }
 
+    /// <summary>The list is being edited, so the row is a tick box.</summary>
+    [ObservableProperty]
+    public partial bool IsChoosing { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsShown { get; set; }
+
     public string SpokenName => IsDefault ? $"{Name}, in use" : Name;
 }
 
@@ -46,6 +53,16 @@ public sealed partial class SoundViewModel(FlyoutViewModel flyout, ISoundService
 
     [ObservableProperty]
     public partial string Glyph { get; private set; } = Glyphs.Volume;
+
+    /// <summary>Choosing which devices the list includes.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ChooseLabel))]
+    public partial bool IsChoosing { get; set; }
+
+    public string ChooseLabel => IsChoosing ? "Done" : "Choose what to show";
+
+    [ObservableProperty]
+    public partial string EmptyText { get; private set; } = "";
 
     public string MuteLabel => $"{(IsMuted ? "Unmute" : "Mute")} sound {(IsOutput ? "output" : "input")}";
 
@@ -81,8 +98,10 @@ public sealed partial class SoundViewModel(FlyoutViewModel flyout, ISoundService
         IsMuted = channel.Muted;
         Glyph = IsOutput ? (IsMuted ? Glyphs.Mute : Glyphs.Volume) : (IsMuted ? Glyphs.MicrophoneOff : Glyphs.Microphone);
         Volume = Math.Round(channel.Volume * 100);
-        ListSync.Apply(Devices, channel.Devices, (row, d) => row.Id == d.Id, d => new SoundDeviceRow(d.Id),
-            (row, d) => (row.Name, row.IsDefault) = (d.Name, d.IsDefault));
+        SoundDevice[] listed = [.. channel.Devices.Where(d => IsChoosing || !flyout.IsHidden(d.Id))];
+        EmptyText = listed.Length > 0 ? "" : channel.Devices.Count > 0 ? "All devices are hidden" : "No devices";
+        ListSync.Apply(Devices, listed, (row, d) => row.Id == d.Id, d => new SoundDeviceRow(d.Id),
+            (row, d) => (row.Name, row.IsDefault, row.IsChoosing, row.IsShown) = (d.Name, d.IsDefault, IsChoosing, !flyout.IsHidden(d.Id)));
         OnPropertyChanged(nameof(MuteLabel));
 
         // A toggle button flips itself when clicked, so always restate the real value.
@@ -91,6 +110,8 @@ public sealed partial class SoundViewModel(FlyoutViewModel flyout, ISoundService
     }
 
     public void ToggleMute() => service.SetMuted(direction, !IsMuted);
+
+    partial void OnIsChoosingChanged(bool value) => Update();
 
     public async Task ChooseAsync(SoundDeviceRow row)
     {

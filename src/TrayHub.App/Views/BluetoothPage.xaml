@@ -4,10 +4,20 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:vm="using:TrayHub.App.ViewModels">
     <StackPanel Padding="8,8,8,12">
+        <TextBlock Text="Untick anything you don't want in this list." Style="{StaticResource DetailTextStyle}" Margin="12,4"
+                   Visibility="{x:Bind Model.Bluetooth.IsChoosing, Mode=OneWay}" />
         <ItemsControl ItemsSource="{x:Bind Model.Bluetooth.Devices}" IsTabStop="False">
             <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:BluetoothRow">
-                    <Grid ColumnSpacing="12" Padding="12,6" MinHeight="52">
+                    <Grid>
+                    <CheckBox Margin="12,0" VerticalContentAlignment="Center" MinHeight="52" IsChecked="{x:Bind IsShown, Mode=OneWay}" Click="OnShown" Visibility="{x:Bind IsChoosing, Mode=OneWay}"
+                              AutomationProperties.Name="{x:Bind vm:Say.Row(Name, Detail), Mode=OneWay}">
+                        <StackPanel>
+                            <TextBlock Text="{x:Bind Name, Mode=OneWay}" Style="{StaticResource NameTextStyle}" />
+                            <TextBlock Text="{x:Bind Detail, Mode=OneWay}" Style="{StaticResource DetailTextStyle}" />
+                        </StackPanel>
+                    </CheckBox>
+                    <Grid ColumnSpacing="12" Padding="12,6" MinHeight="52" Visibility="{x:Bind vm:Say.ShowUnless(IsChoosing), Mode=OneWay}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="20" />
                             <ColumnDefinition Width="*" />
@@ -23,12 +33,14 @@
                         <ProgressRing Grid.Column="2" Width="20" Height="20" MinWidth="20" MinHeight="20" Margin="0,0,12,0"
                                       IsActive="{x:Bind IsBusy, Mode=OneWay}" Visibility="{x:Bind IsBusy, Mode=OneWay}" />
                     </Grid>
+                    </Grid>
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>
         <TextBlock Text="{x:Bind Model.Bluetooth.EmptyText, Mode=OneWay}" Style="{StaticResource DetailTextStyle}" Margin="12"
                    Visibility="{x:Bind vm:Say.ShowIfAny(Model.Bluetooth.EmptyText), Mode=OneWay}" />
         <Border Height="1" Margin="8" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+        <HyperlinkButton Content="{x:Bind Model.Bluetooth.ChooseLabel, Mode=OneWay}" Click="OnChoose" />
         <HyperlinkButton Content="Add device" Click="OnSettings" />
     </StackPanel>
 </UserControl>

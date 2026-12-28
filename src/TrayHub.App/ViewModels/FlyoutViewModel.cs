@@ -87,6 +87,14 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         }
     }
 
+    public bool IsHidden(string id) => Settings.Hides(id);
+
+    public void SetHidden(string id, bool hidden)
+    {
+        Settings = Settings.WithHidden(id, hidden);
+        Settings.Save(AppSettings.DefaultPath);
+    }
+
     public bool StartsWithWindows
     {
         get => StartWithWindows.IsEnabled;
@@ -129,6 +137,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         _isOpen = false;
         ClearMessage();
         Wifi.Collapse();
+        StopChoosing();
         Page = FlyoutPage.Home;
     }
 
@@ -144,6 +153,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
     {
         ClearMessage();
         Wifi.Collapse();
+        StopChoosing();
         Page = page;
         if (page == FlyoutPage.Wifi)
         {
@@ -151,6 +161,8 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
             _ = _wifi.ScanAsync();
         }
     }
+
+    private void StopChoosing() => Output.IsChoosing = Input.IsChoosing = Bluetooth.IsChoosing = false;
 
     /// <summary>Failures show in the flyout; successes are visible in the rows, so they are only spoken.</summary>
     public void Report(OperationResult result)

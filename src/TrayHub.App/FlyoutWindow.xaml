@@ -38,7 +38,7 @@
             </InfoBar>
         </StackPanel>
 
-        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
+        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Hidden">
             <ContentControl x:Name="Body" HorizontalContentAlignment="Stretch" VerticalAlignment="Top" IsTabStop="False" SizeChanged="OnPartSizeChanged" />
         </ScrollViewer>
     </Grid>

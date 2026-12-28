@@ -72,6 +72,22 @@ public sealed class SettingsAndLogTests : IDisposable
     }
 
     [Fact]
+    public void Hidden_devices_are_remembered_and_can_be_brought_back()
+    {
+        string path = Path.Combine(_folder, "settings.json");
+        File.WriteAllText(path, """{"AlsoUseForCalls":false}""");
+        AppSettings old = AppSettings.Load(path);
+        Assert.False(old.Hides("a"));
+        old.WithHidden("a", true).WithHidden("b", true).WithHidden("A", true).Save(path);
+        AppSettings saved = AppSettings.Load(path);
+        Assert.True(saved.Hides("a") && saved.Hides("b") && !saved.AlsoUseForCalls);
+        Assert.Equal(2, saved.Hidden!.Count);
+        saved.WithHidden("a", false).Save(path);
+        Assert.False(AppSettings.Load(path).Hides("a"));
+        Assert.True(AppSettings.Load(path).Hides("b"));
+    }
+
+    [Fact]
     public void Logs_roll_over_and_stay_small()
     {
         Log.Folder = _folder;

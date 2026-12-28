@@ -25,6 +25,13 @@ public sealed partial class BluetoothRow(string key) : ObservableObject
     [ObservableProperty]
     public partial bool IsBusy { get; set; }
 
+    /// <summary>The list is being edited, so the row is a tick box.</summary>
+    [ObservableProperty]
+    public partial bool IsChoosing { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsShown { get; set; }
+
     public bool IsConnected { get; set; }
 
     public bool CanConnect { get; set; }
@@ -48,25 +55,33 @@ public sealed partial class BluetoothViewModel(FlyoutViewModel flyout, IBluetoot
     [ObservableProperty]
     public partial string EmptyText { get; private set; } = "";
 
+    /// <summary>Choosing which devices the list includes.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ChooseLabel))]
+    public partial bool IsChoosing { get; set; }
+
+    public string ChooseLabel => IsChoosing ? "Done" : "Choose what to show";
+
     public void Update()
     {
         BluetoothState state = service.State;
         IsOn = state.Radio == RadioStatus.On;
         CanToggle = state.Radio is RadioStatus.On or RadioStatus.Off;
-        BluetoothItem[] connected = [.. state.Devices.Where(d => d.Connected)];
+        BluetoothItem[] connected = [.. state.Devices.Where(d => d.Connected && !flyout.IsHidden(d.Key))];
         Summary = state.Radio switch
         {
             RadioStatus.Missing => "Not available on this PC",
             RadioStatus.Blocked => "Turned off by this PC",
             RadioStatus.Off => "Off",
-            _ => connected.Length switch { 0 => "Not connected", 1 => connected[0].Name, _ => $"{connected.Length} connected" },
+            _ => connected.Length switch { 0 => state.Devices.Any(d => d.Connected) ? "On" : "Not connected", 1 => connected[0].Name, _ => $"{connected.Length} connected" },
         };
 
-        IReadOnlyList<BluetoothItem> shown = IsOn ? state.Devices : [];
-        EmptyText = !IsOn ? $"Bluetooth: {Summary.ToLowerInvariant()}" : shown.Count == 0 ? "No paired devices" : "";
+        BluetoothItem[] shown = IsOn ? [.. state.Devices.Where(d => IsChoosing || !flyout.IsHidden(d.Key))] : [];
+        EmptyText = !IsOn ? $"Bluetooth: {Summary.ToLowerInvariant()}" : shown.Length > 0 ? "" : state.Devices.Count > 0 ? "All devices are hidden" : "No paired devices";
         ListSync.Apply(Devices, shown, (row, d) => row.Key == d.Key, d => new BluetoothRow(d.Key), (row, d) =>
         {
             (row.Name, row.Glyph, row.IsConnected, row.CanConnect) = (d.Name, Glyphs.For(d.Kind), d.Connected, d.CanConnect);
+            (row.IsChoosing, row.IsShown) = (IsChoosing, !flyout.IsHidden(d.Key));
             row.Action = !d.CanConnect ? "Settings" : d.Connected ? "Disconnect" : "Connect";
             if (!row.IsBusy)
             {
@@ -75,6 +90,8 @@ public sealed partial class BluetoothViewModel(FlyoutViewModel flyout, IBluetoot
         });
         OnPropertyChanged(nameof(IsOn));
     }
+
+    partial void OnIsChoosingChanged(bool value) => Update();
 
     public async Task ToggleRadioAsync()
     {

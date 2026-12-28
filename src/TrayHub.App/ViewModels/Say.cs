@@ -13,5 +13,7 @@ public static class Say
 
     public static Visibility ShowUnless(bool value) => value ? Visibility.Collapsed : Visibility.Visible;
 
+    public static string OnOff(string name, bool on) => $"{name}, {(on ? "on" : "off")}";
+
     public static bool Not(bool value) => !value;
 }

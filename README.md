@@ -6,6 +6,7 @@ One Windows 11 tray flyout for Bluetooth, Wi-Fi, sound output and sound input.
 Run `dist\TrayHub\TrayHub.exe`. Nothing needs installing, but keep the whole folder together.
 
 - **Click the icon** to open or close the flyout. Esc or a click elsewhere also closes it.
+- **Hide devices:** on the Bluetooth or a sound page, click "Choose what to show" and untick them. Tick them again to bring them back.
 - **Right-click** for Windows settings, "Start with Windows" and Exit.
 - If the icon is hidden, open the `^` menu by the clock and drag it onto the taskbar.
 

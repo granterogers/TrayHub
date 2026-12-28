@@ -4,10 +4,17 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:vm="using:TrayHub.App.ViewModels">
     <StackPanel Padding="8,8,8,12">
+        <TextBlock Text="Untick anything you don't want in this list." Style="{StaticResource DetailTextStyle}" Margin="12,4"
+                   Visibility="{x:Bind Sound.IsChoosing, Mode=OneWay}" />
         <ItemsControl ItemsSource="{x:Bind Sound.Devices}" IsTabStop="False">
             <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:SoundDeviceRow">
-                    <Button Style="{StaticResource RowButtonStyle}" Click="OnDevice" AutomationProperties.Name="{x:Bind SpokenName, Mode=OneWay}">
+                    <Grid>
+                    <CheckBox Margin="12,0" VerticalContentAlignment="Center" MinHeight="48" IsChecked="{x:Bind IsShown, Mode=OneWay}" Click="OnShown" Visibility="{x:Bind IsChoosing, Mode=OneWay}"
+                              AutomationProperties.Name="{x:Bind Name, Mode=OneWay}">
+                        <TextBlock Text="{x:Bind Name, Mode=OneWay}" TextWrapping="Wrap" />
+                    </CheckBox>
+                    <Button Style="{StaticResource RowButtonStyle}" Click="OnDevice" Visibility="{x:Bind vm:Say.ShowUnless(IsChoosing), Mode=OneWay}" AutomationProperties.Name="{x:Bind SpokenName, Mode=OneWay}">
                         <Grid ColumnSpacing="12">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
@@ -20,13 +27,15 @@
                                           Visibility="{x:Bind IsBusy, Mode=OneWay}" />
                         </Grid>
                     </Button>
+                    </Grid>
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>
-        <TextBlock Text="{x:Bind Sound.DeviceName, Mode=OneWay}" Style="{StaticResource DetailTextStyle}" Margin="12"
-                   Visibility="{x:Bind vm:Say.ShowUnless(Sound.HasDevice), Mode=OneWay}" />
+        <TextBlock Text="{x:Bind Sound.EmptyText, Mode=OneWay}" Style="{StaticResource DetailTextStyle}" Margin="12"
+                   Visibility="{x:Bind vm:Say.ShowIfAny(Sound.EmptyText), Mode=OneWay}" />
         <Border Height="1" Margin="8" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
-        <CheckBox Content="Also use for calls" Margin="12,0" IsChecked="{x:Bind Model.AlsoUseForCalls, Mode=TwoWay}" />
-        <HyperlinkButton Content="Sound settings" Margin="0,4,0,0" Click="OnSettings" />
+        <CheckBox Content="Also use for calls" Margin="12,0" VerticalContentAlignment="Center" IsChecked="{x:Bind Model.AlsoUseForCalls, Mode=TwoWay}" />
+        <HyperlinkButton Content="{x:Bind Sound.ChooseLabel, Mode=OneWay}" Margin="0,4,0,0" Click="OnChoose" />
+        <HyperlinkButton Content="Sound settings" Click="OnSettings" />
     </StackPanel>
 </UserControl>

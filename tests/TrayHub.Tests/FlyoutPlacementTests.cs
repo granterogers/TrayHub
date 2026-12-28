@@ -8,43 +8,42 @@ public class FlyoutPlacementTests
     private static readonly PixelRect Monitor = new(0, 0, 1920, 1200);
     private static readonly PixelRect BottomBar = new(0, 0, 1920, 1140);
 
-    [Fact]
-    public void Sits_above_a_bottom_taskbar_centred_on_the_icon()
+    [Theory]
+    [InlineData(360)]
+    [InlineData(220)]
+    public void Sits_tightly_in_the_bottom_right_corner(double width)
     {
-        PixelRect place = FlyoutPlacement.Place(new(1200, 1150, 32, 40), Monitor, BottomBar, 1.25, 400);
-        Assert.Equal(new PixelRect(1216 - 225, 1140 - 15 - 500, 450, 500), place);
+        PixelRect p = FlyoutPlacement.Place(Monitor, BottomBar, 1.25, width, 400);
+        Assert.Equal((1920 - 10, 1140 - 10), (p.Right, p.Bottom));
+        Assert.Equal(((int)(width * 1.25), 500), (p.Width, p.Height));
     }
 
     [Theory]
-    [InlineData(0, 60, 1920, 1140, 1800, 10)]     // top
-    [InlineData(60, 0, 1860, 1200, 10, 1100)]     // left
-    [InlineData(0, 0, 1860, 1200, 1880, 1100)]    // right
-    [InlineData(0, 0, 1920, 1140, 1900, 1150)]    // bottom
-    [InlineData(0, 0, 1920, 1200, 1900, 1190)]    // auto-hidden
-    public void Stays_inside_the_work_area_on_every_side(int x, int y, int width, int height, int iconX, int iconY)
+    [InlineData(0, 60, 1920, 1140, false, true)]    // taskbar on top
+    [InlineData(60, 0, 1860, 1200, true, false)]    // left
+    [InlineData(0, 0, 1860, 1200, false, false)]    // right
+    [InlineData(0, 0, 1920, 1140, false, false)]    // bottom
+    [InlineData(0, 0, 1920, 1200, false, false)]    // auto-hidden
+    public void Uses_the_corner_by_the_clock_and_never_leaves_the_screen(int x, int y, int width, int height, bool left, bool top)
     {
         PixelRect work = new(x, y, width, height);
         foreach (double scale in (double[])[1, 1.25, 1.5, 1.75, 2, 2.25])
         {
-            PixelRect p = FlyoutPlacement.Place(new(iconX, iconY, 24, 24), Monitor, work, scale, 2000);
-            Assert.True(p.X >= work.X && p.Y >= work.Y && p.Right <= work.Right && p.Bottom <= work.Bottom, $"{scale}: {p}");
-            Assert.True(p.Height <= work.Height * 0.7, $"{scale}: {p}");
+            foreach (double content in (double[])[200, 5000])
+            {
+                PixelRect p = FlyoutPlacement.Place(Monitor, work, scale, 360, content);
+                Assert.True(p.X >= work.X && p.Y >= work.Y && p.Right <= work.Right && p.Bottom <= work.Bottom, $"{scale}: {p}");
+                Assert.Equal((int)Math.Round(8 * scale), left ? p.X - work.X : work.Right - p.Right);
+                Assert.Equal((int)Math.Round(8 * scale), top ? p.Y - work.Y : work.Bottom - p.Bottom);
+            }
         }
     }
 
     [Fact]
-    public void Works_on_a_monitor_left_of_the_main_one()
-    {
-        PixelRect monitor = new(-2560, -200, 2560, 1440);
-        PixelRect work = new(-2560, -200, 2560, 1392);
-        PixelRect p = FlyoutPlacement.Place(new(-60, 1200, 24, 40), monitor, work, 1, 400);
-        Assert.Equal(new PixelRect(-372, 780, 360, 400), p);
-    }
+    public void Content_that_fits_the_screen_is_never_cut_short() =>
+        Assert.Equal(1100, FlyoutPlacement.Place(Monitor, BottomBar, 1, 360, 1100).Height);
 
     [Fact]
-    public void An_icon_in_the_overflow_area_still_gives_a_flyout_above_the_taskbar()
-    {
-        PixelRect p = FlyoutPlacement.Place(new(1500, 900, 40, 40), Monitor, BottomBar, 1, 400);
-        Assert.Equal(1140 - 12, p.Bottom);
-    }
+    public void Works_on_a_monitor_left_of_the_main_one() =>
+        Assert.Equal(new PixelRect(-368, 784, 360, 400), FlyoutPlacement.Place(new(-2560, -200, 2560, 1440), new(-2560, -200, 2560, 1392), 1, 360, 400));
 }

@@ -186,8 +186,12 @@ public sealed partial class FlyoutWindow : Window
     private void Fit()
     {
         ScreenInfo screen = Screens.At(_anchor);
-        double height = Math.Max(Top.ActualHeight + Body.ActualHeight, 80);
-        PixelRect place = FlyoutPlacement.Place(_anchor, screen.Monitor, screen.Work, screen.Scale, height);
+        double width = Model.Page == FlyoutPage.Menu ? FlyoutPlacement.MenuWidthDips : FlyoutPlacement.WidthDips;
+
+        // The window has a thin border. Without allowing for it the content is always slightly too tall.
+        double border = (AppWindow.Size.Height - AppWindow.ClientSize.Height) / screen.Scale;
+        double height = Math.Max(Top.ActualHeight + Body.ActualHeight + border, 80);
+        PixelRect place = FlyoutPlacement.Place(screen.Monitor, screen.Work, screen.Scale, width, height);
         if (AppWindow.Position.X != place.X || AppWindow.Position.Y != place.Y || AppWindow.Size.Width != place.Width || AppWindow.Size.Height != place.Height)
         {
             AppWindow.MoveAndResize(new RectInt32(place.X, place.Y, place.Width, place.Height));

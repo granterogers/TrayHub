@@ -13,30 +13,27 @@ public readonly record struct PixelRect(int X, int Y, int Width, int Height)
 public static class FlyoutPlacement
 {
     public const int WidthDips = 360;
-    private const int MarginDips = 12;
-    private const double MaxShareOfWorkArea = 0.7;
+    public const int MenuWidthDips = 220;
+    private const int MarginDips = 8;
 
-    /// <summary>Places the flyout beside the taskbar, centred on the icon and kept inside the work area.</summary>
-    public static PixelRect Place(PixelRect icon, PixelRect monitor, PixelRect work, double scale, double contentHeightDips)
+    /// <summary>
+    /// Tucks the flyout into the corner of the work area where the clock is: bottom right, or the matching
+    /// corner when the taskbar is on another side. It is as tall as its content, limited only by the screen.
+    /// </summary>
+    public static PixelRect Place(PixelRect monitor, PixelRect work, double scale, double widthDips, double contentHeightDips)
     {
         int margin = Scale(MarginDips, scale);
-        int width = Math.Min(Scale(WidthDips, scale), work.Width - 2 * margin);
-        int height = Math.Min((int)Math.Ceiling(contentHeightDips * scale), (int)(work.Height * MaxShareOfWorkArea));
-        int iconX = icon.X + icon.Width / 2;
-        int iconY = icon.Y + icon.Height / 2;
+        int width = Math.Min(Scale(widthDips, scale), work.Width - 2 * margin);
+        int height = Math.Min((int)Math.Ceiling(contentHeightDips * scale), work.Height - 2 * margin);
 
-        // The taskbar is on whichever side the work area falls short of the monitor. With an
-        // auto-hidden taskbar no side does, so Windows 11's default of the bottom is used.
-        (int x, int y) =
-            work.Y > monitor.Y ? (iconX - width / 2, work.Y + margin)
-            : work.X > monitor.X ? (work.X + margin, iconY - height / 2)
-            : work.Right < monitor.Right ? (work.Right - margin - width, iconY - height / 2)
-            : (iconX - width / 2, work.Bottom - margin - height);
-
-        x = Math.Clamp(x, work.X + margin, Math.Max(work.X + margin, work.Right - margin - width));
-        y = Math.Clamp(y, work.Y + margin, Math.Max(work.Y + margin, work.Bottom - margin - height));
-        return new PixelRect(x, y, width, height);
+        // The taskbar is on whichever side the work area falls short of the monitor.
+        bool taskbarOnTop = work.Y > monitor.Y;
+        bool taskbarOnLeft = !taskbarOnTop && work.X > monitor.X;
+        return new PixelRect(
+            taskbarOnLeft ? work.X + margin : work.Right - margin - width,
+            taskbarOnTop ? work.Y + margin : work.Bottom - margin - height,
+            width, height);
     }
 
-    private static int Scale(int dips, double scale) => (int)Math.Round(dips * scale);
+    private static int Scale(double dips, double scale) => (int)Math.Round(dips * scale);
 }
