@@ -80,44 +80,44 @@
         <Grid Background="Transparent" PointerWheelChanged="OnOutputWheel">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="32" />
-                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <Button Style="{StaticResource IconButtonStyle}" Click="OnOutputMute" IsEnabled="{x:Bind Model.Output.HasDevice, Mode=OneWay}"
+            <Button Style="{StaticResource IconButtonStyle}" Click="OnOutput"
+                    AutomationProperties.Name="{x:Bind Model.Output.OpenLabel, Mode=OneWay}" ToolTipService.ToolTip="{x:Bind Model.Output.DeviceName, Mode=OneWay}">
+                <FontIcon Style="{StaticResource GlyphStyle}" Glyph="&#xE772;" />
+            </Button>
+            <Button Grid.Column="1" Style="{StaticResource IconButtonStyle}" Click="OnOutputMute" IsEnabled="{x:Bind Model.Output.HasDevice, Mode=OneWay}"
                     AutomationProperties.Name="{x:Bind Model.Output.MuteLabel, Mode=OneWay}" ToolTipService.ToolTip="{x:Bind Model.Output.MuteLabel, Mode=OneWay}">
                 <FontIcon Style="{StaticResource GlyphStyle}" Glyph="{x:Bind Model.Output.Glyph, Mode=OneWay}" />
             </Button>
-            <Slider Grid.Column="1" Margin="8,0" VerticalAlignment="Center" Minimum="0" Maximum="100" StepFrequency="1" LargeChange="10"
+            <Slider Grid.Column="2" Margin="8,0" VerticalAlignment="Center" Minimum="0" Maximum="100" StepFrequency="1" LargeChange="10"
                     IsEnabled="{x:Bind Model.Output.HasDevice, Mode=OneWay}" Value="{x:Bind Model.Output.Volume, Mode=TwoWay}"
                     AutomationProperties.Name="{x:Bind Model.Output.VolumeLabel}" />
-            <TextBlock Grid.Column="2" VerticalAlignment="Center" TextAlignment="Right" Text="{x:Bind Model.Output.VolumeText, Mode=OneWay}"
+            <TextBlock Grid.Column="3" VerticalAlignment="Center" TextAlignment="Right" Text="{x:Bind Model.Output.VolumeText, Mode=OneWay}"
                        Margin="0,0,4,0" Style="{StaticResource DetailTextStyle}" AutomationProperties.AccessibilityView="Raw" />
-            <Button Grid.Column="3" Style="{StaticResource IconButtonStyle}" Click="OnOutput"
-                    AutomationProperties.Name="{x:Bind Model.Output.OpenLabel, Mode=OneWay}" ToolTipService.ToolTip="{x:Bind Model.Output.DeviceName, Mode=OneWay}">
-                <FontIcon Style="{StaticResource GlyphStyle}" FontSize="12" Glyph="&#xE76C;" />
-            </Button>
         </Grid>
         <Grid Background="Transparent" PointerWheelChanged="OnInputWheel">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="32" />
-                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <Button Style="{StaticResource IconButtonStyle}" Click="OnInputMute" IsEnabled="{x:Bind Model.Input.HasDevice, Mode=OneWay}"
+            <Button Style="{StaticResource IconButtonStyle}" Click="OnInput"
+                    AutomationProperties.Name="{x:Bind Model.Input.OpenLabel, Mode=OneWay}" ToolTipService.ToolTip="{x:Bind Model.Input.DeviceName, Mode=OneWay}">
+                <FontIcon Style="{StaticResource GlyphStyle}" Glyph="&#xE772;" />
+            </Button>
+            <Button Grid.Column="1" Style="{StaticResource IconButtonStyle}" Click="OnInputMute" IsEnabled="{x:Bind Model.Input.HasDevice, Mode=OneWay}"
                     AutomationProperties.Name="{x:Bind Model.Input.MuteLabel, Mode=OneWay}" ToolTipService.ToolTip="{x:Bind Model.Input.MuteLabel, Mode=OneWay}">
                 <FontIcon Style="{StaticResource GlyphStyle}" Glyph="{x:Bind Model.Input.Glyph, Mode=OneWay}" />
             </Button>
-            <Slider Grid.Column="1" Margin="8,0" VerticalAlignment="Center" Minimum="0" Maximum="100" StepFrequency="1" LargeChange="10"
+            <Slider Grid.Column="2" Margin="8,0" VerticalAlignment="Center" Minimum="0" Maximum="100" StepFrequency="1" LargeChange="10"
                     IsEnabled="{x:Bind Model.Input.HasDevice, Mode=OneWay}" Value="{x:Bind Model.Input.Volume, Mode=TwoWay}"
                     AutomationProperties.Name="{x:Bind Model.Input.VolumeLabel}" />
-            <TextBlock Grid.Column="2" VerticalAlignment="Center" TextAlignment="Right" Text="{x:Bind Model.Input.VolumeText, Mode=OneWay}"
+            <TextBlock Grid.Column="3" VerticalAlignment="Center" TextAlignment="Right" Text="{x:Bind Model.Input.VolumeText, Mode=OneWay}"
                        Margin="0,0,4,0" Style="{StaticResource DetailTextStyle}" AutomationProperties.AccessibilityView="Raw" />
-            <Button Grid.Column="3" Style="{StaticResource IconButtonStyle}" Click="OnInput"
-                    AutomationProperties.Name="{x:Bind Model.Input.OpenLabel, Mode=OneWay}" ToolTipService.ToolTip="{x:Bind Model.Input.DeviceName, Mode=OneWay}">
-                <FontIcon Style="{StaticResource GlyphStyle}" FontSize="12" Glyph="&#xE76C;" />
-            </Button>
         </Grid>
     </StackPanel>
 </UserControl>
