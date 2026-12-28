@@ -36,6 +36,7 @@ Build first: `dotnet build TrayHub.slnx`
 - [ ] Headset
 - [ ] Headset ticked "Play sound here when it connects": output moves, microphone does not; choosing other speakers afterwards sticks
 - [ ] Open the flyout while music plays on a Bluetooth headset: the sound quality must not change
+- [ ] Right-click menu: turn "Live sound levels" off and on
 - [ ] Add a device: pair something real
 - [ ] Bluetooth speaker
 - [ ] USB audio

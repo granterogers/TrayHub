@@ -8,7 +8,7 @@
     <Grid>
         <Border CornerRadius="3" Background="{ThemeResource ControlStrongFillColorDefaultBrush}" Opacity="0.45" />
         <Canvas>
-            <Border x:Name="Set" Height="6" CornerRadius="3" Background="{ThemeResource AccentFillColorDefaultBrush}" Opacity="0.35" />
+            <Border x:Name="Set" Height="6" CornerRadius="3" Background="{ThemeResource AccentFillColorDefaultBrush}" Opacity="1" />
             <Border x:Name="Live" Height="6" CornerRadius="3">
                 <Border.Background>
                     <LinearGradientBrush x:Name="Colours" MappingMode="Absolute" StartPoint="0,0">

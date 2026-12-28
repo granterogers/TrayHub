@@ -11,6 +11,7 @@ using TrayHub.App.Views;
 using TrayHub.Core;
 using TrayHub.Shell;
 using Windows.Graphics;
+using DispatcherQueueTimer = Microsoft.UI.Dispatching.DispatcherQueueTimer;
 using DispatcherQueuePriority = Microsoft.UI.Dispatching.DispatcherQueuePriority;
 using VirtualKey = Windows.System.VirtualKey;
 
@@ -27,6 +28,8 @@ public sealed partial class FlyoutWindow : Window
     private static readonly TimeSpan PanelFadeIn = TimeSpan.FromMilliseconds(320);
     private static readonly TimeSpan PanelFadeOut = TimeSpan.FromMilliseconds(180);
     private static readonly TimeSpan PanelSwap = TimeSpan.FromMilliseconds(110);
+    private static readonly TimeSpan IdleTime = TimeSpan.FromSeconds(10);
+    private readonly DispatcherQueueTimer _idle;
     private readonly TrayIcon _tray;
     private readonly nint _handle;
     private readonly Windows.UI.ViewManagement.UISettings _uiSettings = new();
@@ -57,6 +60,11 @@ public sealed partial class FlyoutWindow : Window
         AppWindow.IsShownInSwitchers = false;
         Screens.MakeClear(_handle);
 
+        _idle = DispatcherQueue.CreateTimer();
+        _idle.Interval = IdleTime;
+        _idle.IsRepeating = false;
+        _idle.Tick += (_, _) => _ = Task.Run(SpareMemory.GiveBack);
+
         Activated += OnActivated;
         model.PropertyChanged += OnModelChanged;
         model.CloseRequested += Hide;
@@ -83,6 +91,7 @@ public sealed partial class FlyoutWindow : Window
             }
 
             Screens.SetCloaked(_handle, false);
+            _idle.Start();
         });
     }
 
@@ -104,6 +113,7 @@ public sealed partial class FlyoutWindow : Window
     public void Open(FlyoutPage page)
     {
         long started = Stopwatch.GetTimestamp();
+        _idle.Stop();
         _closedByIconClick = 0;
         if (_isClosing || (_isOpen && Model.IsMenu != (page == FlyoutPage.Menu)))
         {
@@ -191,6 +201,7 @@ public sealed partial class FlyoutWindow : Window
         SetOpacity(1);
         Model.Closed();
         ShowPage(FlyoutPage.Home, animate: false);   // In case a panel was still gliding shut.
+        _idle.Start();
     }
 
     /// <summary>Fades from the current opacity, or jumps there when animations are turned off in Windows.</summary>

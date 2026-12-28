@@ -8,6 +8,10 @@
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
             </ResourceDictionary.MergedDictionaries>
 
+            <!-- Every slider line is as thick as the live levels in LevelBar. -->
+            <x:Double x:Key="SliderTrackThemeHeight">6</x:Double>
+            <CornerRadius x:Key="SliderTrackCornerRadius">3</CornerRadius>
+
             <!-- A full-width row that looks like the ones in Quick Settings. -->
             <Style x:Key="RowButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
                 <Setter Property="HorizontalAlignment" Value="Stretch" />

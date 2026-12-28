@@ -61,6 +61,44 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         _levelTimer.Tick += (_, _) => ShowLevels();
     }
 
+    /// <summary>The live levels are the only part that works the whole time the flyout is open, so they can be turned off.</summary>
+    public bool LiveLevels
+    {
+        get => Settings.LiveLevels;
+        set
+        {
+            if (value != Settings.LiveLevels)
+            {
+                Settings = Settings with { LiveLevels = value };
+                Settings.Save(AppSettings.DefaultPath);
+                MeasureLevels(value && _isOpen);
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    private void MeasureLevels(bool on)
+    {
+        if (on == _levelTimer.IsRunning)
+        {
+            return;
+        }
+
+        if (on)
+        {
+            _levelsShown = Stopwatch.GetTimestamp();
+            _sound.StartMetering(MayListen);
+            _levelTimer.Start();
+        }
+        else
+        {
+            _levelTimer.Stop();
+            _sound.StopMetering();
+            Output.ClearLevel();
+            Input.ClearLevel();
+        }
+    }
+
     private void ShowLevels()
     {
         TimeSpan passed = Stopwatch.GetElapsedTime(_levelsShown);
@@ -268,9 +306,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         _brightness.Refresh();
         _wifi.Refresh();
         _liveCheck.Start();
-        _levelsShown = Stopwatch.GetTimestamp();
-        _sound.StartMetering(MayListen);
-        _levelTimer.Start();
+        MeasureLevels(Settings.LiveLevels);
         if (_missed is OperationResult missed)
         {
             _missed = null;
@@ -285,8 +321,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         _isOpen = false;
         SaveOpacity();
         _liveCheck.Stop();
-        _levelTimer.Stop();
-        _sound.StopMetering();
+        MeasureLevels(false);
         ClearMessage();
         Wifi.Collapse();
         StopChoosing();

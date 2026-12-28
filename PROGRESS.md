@@ -22,7 +22,7 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 
 | Check | Result |
 |---|---|
-| Unit tests | Pass: 84 of 84 |
+| Unit tests | Pass: 85 of 85 |
 | Flyout opens and closes from the icon messages, menu, second launch, Exit | Pass, using simulated icon messages |
 | Closes when another window takes focus | Pass |
 | Home, sound output, Bluetooth, Wi-Fi and menu pages | Pass in the dark theme at 125% |
@@ -45,7 +45,9 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 | Live levels: output and microphone bars move and change colour with a rising tone; zero after stopping | Pass (build 26300). Orange and red not seen on screen, as the tone was quiet |
 | Windows' microphone icon while the levels show | Did not appear (build 26300) |
 | Headset microphone left alone, so music keeps its quality | Not run: no headset on |
-| CPU while the flyout is open, with levels moving | About 9% of one core, one 6 s reading |
+| CPU while the flyout is open, four readings each in an unseen test window | Average of one core (this PC has 20): old level bars 6%, current ones 3%, levels off 4%. Readings vary by a few percent, so the current ones cost too little to see |
+| Real memory in use while closed | 16 to 18 MB after ten seconds, was 163 MB (build 26300) |
+| "Live sound levels" switch and matching slider lines | Pass, from pictures of an unseen window (build 26300). The switch itself was not clicked |
 | Compact layout of every panel at 125% | Pass, by eye (build 26300) |
 | Wi-Fi icon with fewer bars on a weak signal | Not run: the signal here is strong |
 | Battery icon changing as the real battery drains, and on unplugging | Not run: needs the charger unplugged |
@@ -82,6 +84,10 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 - "Add device" opens the Windows 11 window, not `DevicePairingWizard.exe`, which the user rejected as old-fashioned. That window belongs to Settings and closes with it, and there is no link to it. So `AddDeviceWindow` opens Settings invisibly, presses its button through UI Automation, and closes Settings when the window goes. A Settings window the user already had open is used as it is and left open. If anything fails, Settings shows at the Bluetooth page. A Windows update could rename the button (`SystemSettings_Device_Discovery_Button`).
 - Rows are one line. Connect and disconnect are one link button: blue means connected, as on the Bluetooth and Wi-Fi buttons. Devices that cannot be disconnected have a cog.
 - The live levels replace the blue part of the sound sliders (`LevelBar`). The colours span the part up to the handle. Windows measures before the volume setting, so the level is scaled to the handle. The scale is -60 to 0 dB.
+- `LevelBar` draws the line for all three home sliders, so they always match. It moves a clip, not a width, so the page is not laid out 30 times a second.
+- Ten seconds after closing, `SpareMemory` hands unused memory back to Windows. This lowers real memory in use, not private bytes, which stay near 100 MB: that is mostly WinUI and the graphics driver.
+- Running on the Intel graphics chip instead of the NVIDIA one saved only about 7 MB, so Windows' per-app graphics setting was left alone.
+- Solid background instead of glass made no measurable difference to TrayHub's own CPU use, so it has no switch beyond the opacity slider.
 - A microphone has no level unless something listens, so `SoundService` opens it while the flyout is open and never reads the sound. It leaves headset and Bluetooth microphones alone, as opening one drops music to call quality.
 - The hidden network form was removed at the user's request. `ConnectNewAsync` still supports it.
 

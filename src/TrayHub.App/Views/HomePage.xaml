@@ -5,6 +5,17 @@
     xmlns:local="using:TrayHub.App.Views"
     xmlns:vm="using:TrayHub.App.ViewModels">
     <StackPanel Padding="8,8,8,4">
+        <!-- The sliders here draw no line of their own: a LevelBar behind each one does. -->
+        <StackPanel.Resources>
+            <SolidColorBrush x:Key="SliderTrackFill" Color="Transparent" />
+            <SolidColorBrush x:Key="SliderTrackFillPointerOver" Color="Transparent" />
+            <SolidColorBrush x:Key="SliderTrackFillPressed" Color="Transparent" />
+            <SolidColorBrush x:Key="SliderTrackFillDisabled" Color="Transparent" />
+            <SolidColorBrush x:Key="SliderTrackValueFill" Color="Transparent" />
+            <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="Transparent" />
+            <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="Transparent" />
+            <SolidColorBrush x:Key="SliderTrackValueFillDisabled" Color="Transparent" />
+        </StackPanel.Resources>
         <!-- Each button opens its panel above, and closes it again. Blue means on, and the bar means open. Add new ones as further columns. -->
         <Grid ColumnSpacing="6" Margin="0,0,0,4">
             <Grid.ColumnDefinitions>
@@ -54,21 +65,10 @@
                     AutomationProperties.Name="{x:Bind Model.Output.MuteLabel, Mode=OneWay}" ToolTipService.ToolTip="{x:Bind Model.Output.MuteLabel, Mode=OneWay}">
                 <FontIcon Style="{StaticResource GlyphStyle}" Glyph="{x:Bind Model.Output.Glyph, Mode=OneWay}" />
             </Button>
-            <local:LevelBar Grid.Column="2" Margin="4,0" Volume="{x:Bind Model.Output.Volume, Mode=OneWay}" Level="{x:Bind Model.Output.Level, Mode=OneWay}" />
+            <local:LevelBar Grid.Column="2" Margin="4,0" Volume="{x:Bind Model.Output.Volume, Mode=OneWay}" Level="{x:Bind Model.Output.Level, Mode=OneWay}" IsLive="{x:Bind Model.LiveLevels, Mode=OneWay}" />
             <Slider Grid.Column="2" Margin="4,0" VerticalAlignment="Center" Minimum="0" Maximum="100" StepFrequency="1" LargeChange="10"
                     IsEnabled="{x:Bind Model.Output.HasDevice, Mode=OneWay}" Value="{x:Bind Model.Output.Volume, Mode=TwoWay}"
-                    AutomationProperties.Name="{x:Bind Model.Output.VolumeLabel}">
-                <Slider.Resources>
-                <SolidColorBrush x:Key="SliderTrackFill" Color="Transparent" />
-                <SolidColorBrush x:Key="SliderTrackFillPointerOver" Color="Transparent" />
-                <SolidColorBrush x:Key="SliderTrackFillPressed" Color="Transparent" />
-                <SolidColorBrush x:Key="SliderTrackFillDisabled" Color="Transparent" />
-                <SolidColorBrush x:Key="SliderTrackValueFill" Color="Transparent" />
-                <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="Transparent" />
-                <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="Transparent" />
-                <SolidColorBrush x:Key="SliderTrackValueFillDisabled" Color="Transparent" />
-                </Slider.Resources>
-            </Slider>
+                    AutomationProperties.Name="{x:Bind Model.Output.VolumeLabel}" />
             <TextBlock Grid.Column="3" VerticalAlignment="Center" TextAlignment="Right" Text="{x:Bind Model.Output.VolumeText, Mode=OneWay}"
                        Margin="0,0,4,0" Style="{StaticResource DetailTextStyle}" AutomationProperties.AccessibilityView="Raw" />
         </Grid>
@@ -87,21 +87,10 @@
                     AutomationProperties.Name="{x:Bind Model.Input.MuteLabel, Mode=OneWay}" ToolTipService.ToolTip="{x:Bind Model.Input.MuteLabel, Mode=OneWay}">
                 <FontIcon Style="{StaticResource GlyphStyle}" Glyph="{x:Bind Model.Input.Glyph, Mode=OneWay}" />
             </Button>
-            <local:LevelBar Grid.Column="2" Margin="4,0" Volume="{x:Bind Model.Input.Volume, Mode=OneWay}" Level="{x:Bind Model.Input.Level, Mode=OneWay}" />
+            <local:LevelBar Grid.Column="2" Margin="4,0" Volume="{x:Bind Model.Input.Volume, Mode=OneWay}" Level="{x:Bind Model.Input.Level, Mode=OneWay}" IsLive="{x:Bind Model.LiveLevels, Mode=OneWay}" />
             <Slider Grid.Column="2" Margin="4,0" VerticalAlignment="Center" Minimum="0" Maximum="100" StepFrequency="1" LargeChange="10"
                     IsEnabled="{x:Bind Model.Input.HasDevice, Mode=OneWay}" Value="{x:Bind Model.Input.Volume, Mode=TwoWay}"
-                    AutomationProperties.Name="{x:Bind Model.Input.VolumeLabel}">
-                <Slider.Resources>
-                <SolidColorBrush x:Key="SliderTrackFill" Color="Transparent" />
-                <SolidColorBrush x:Key="SliderTrackFillPointerOver" Color="Transparent" />
-                <SolidColorBrush x:Key="SliderTrackFillPressed" Color="Transparent" />
-                <SolidColorBrush x:Key="SliderTrackFillDisabled" Color="Transparent" />
-                <SolidColorBrush x:Key="SliderTrackValueFill" Color="Transparent" />
-                <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="Transparent" />
-                <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="Transparent" />
-                <SolidColorBrush x:Key="SliderTrackValueFillDisabled" Color="Transparent" />
-                </Slider.Resources>
-            </Slider>
+                    AutomationProperties.Name="{x:Bind Model.Input.VolumeLabel}" />
             <TextBlock Grid.Column="3" VerticalAlignment="Center" TextAlignment="Right" Text="{x:Bind Model.Input.VolumeText, Mode=OneWay}"
                        Margin="0,0,4,0" Style="{StaticResource DetailTextStyle}" AutomationProperties.AccessibilityView="Raw" />
         </Grid>
@@ -115,6 +104,7 @@
                 <ColumnDefinition Width="28" />
             </Grid.ColumnDefinitions>
             <FontIcon Grid.Column="1" MinHeight="32" Style="{StaticResource GlyphStyle}" Glyph="&#xE706;" ToolTipService.ToolTip="Screen brightness" />
+            <local:LevelBar Grid.Column="2" Margin="4,0" Volume="{x:Bind Model.Brightness.Level, Mode=OneWay}" />
             <Slider Grid.Column="2" Margin="4,0" VerticalAlignment="Center" Minimum="0" Maximum="100" StepFrequency="1" LargeChange="10"
                     Value="{x:Bind Model.Brightness.Level, Mode=TwoWay}" AutomationProperties.Name="Screen brightness" />
             <TextBlock Grid.Column="3" VerticalAlignment="Center" TextAlignment="Right" Text="{x:Bind Model.Brightness.LevelText, Mode=OneWay}"

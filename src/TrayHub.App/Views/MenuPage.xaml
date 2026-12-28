@@ -56,6 +56,19 @@
             <TextBlock Grid.Column="2" MinWidth="32" VerticalAlignment="Center" TextAlignment="Right" Text="{x:Bind Model.OpacityText, Mode=OneWay}"
                        Style="{StaticResource DetailTextStyle}" AutomationProperties.AccessibilityView="Raw" />
         </Grid>
+        <Button Click="OnLevels" AutomationProperties.Name="{x:Bind vm:Say.OnOff('Live sound levels', Model.LiveLevels), Mode=OneWay}"
+                ToolTipService.ToolTip="Moving bars that show how loud the sound and microphone are. Turning them off uses less power, and leaves the microphone alone.">
+            <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <FontIcon Style="{StaticResource GlyphStyle}" FontSize="14" Glyph="&#xE9E9;" />
+                <TextBlock Grid.Column="1" Text="Live sound levels" Style="{StaticResource NameTextStyle}" />
+                <FontIcon Grid.Column="2" Style="{StaticResource GlyphStyle}" FontSize="12" Glyph="&#xE73E;" Visibility="{x:Bind Model.LiveLevels, Mode=OneWay}" />
+            </Grid>
+        </Button>
         <Button Click="OnStart" AutomationProperties.Name="{x:Bind vm:Say.OnOff('Start with Windows', Model.StartsWithWindows), Mode=OneWay}">
             <Grid ColumnSpacing="12">
                 <Grid.ColumnDefinitions>

@@ -83,10 +83,12 @@ public sealed partial class SoundViewModel(FlyoutViewModel flyout, ISoundService
     [ObservableProperty]
     public partial double Level { get; private set; }
 
+    public void ClearLevel() => Level = 0;
+
     public void ShowLevel(float peak, TimeSpan passed)
     {
         double next = LevelMeter.Next(Level, LevelMeter.Scale(peak), passed);
-        if (next == 0 || Math.Abs(next - Level) > 0.004)
+        if ((next == 0 && Level != 0) || Math.Abs(next - Level) > 0.004)
         {
             Level = next;
         }
