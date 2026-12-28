@@ -25,8 +25,10 @@ public sealed unsafe class TrayIcon : IDisposable
     private readonly Func<bool, string> _iconPath;
     private HWND _window;
     private HICON _icon;
+    private BatteryState? _battery = Power.Read();
+    private readonly nint[] _powerNotices;
 
-    /// <param name="iconPath">Returns the .ico path; the argument is true when the taskbar is light.</param>
+    /// <param name="iconPath">For a PC without a battery. Returns the .ico path; the argument is true when the taskbar is light.</param>
     public TrayIcon(string tip, Func<bool, string> iconPath)
     {
         _tip = tip;
@@ -60,6 +62,15 @@ public sealed unsafe class TrayIcon : IDisposable
         }
 
         Add();
+        _powerNotices =
+        [
+            Power.RegisterPowerSettingNotification((nint)_window.Value, Power.GUID_BATTERY_PERCENTAGE_REMAINING, Power.DEVICE_NOTIFY_WINDOW_HANDLE),
+            Power.RegisterPowerSettingNotification((nint)_window.Value, Power.GUID_ACDC_POWER_SOURCE, Power.DEVICE_NOTIFY_WINDOW_HANDLE),
+        ];
+        if (_powerNotices.Contains(0))
+        {
+            Log.Info("Shell", "Windows will not report battery changes, so the icon may be out of date");
+        }
     }
 
     public event Action? Clicked;
@@ -103,6 +114,11 @@ public sealed unsafe class TrayIcon : IDisposable
             return;
         }
 
+        foreach (nint notice in _powerNotices.Where(n => n != 0))
+        {
+            Power.UnregisterPowerSettingNotification(notice);
+        }
+
         NOTIFYICONDATAW data = new() { cbSize = (uint)sizeof(NOTIFYICONDATAW), hWnd = _window, uID = IconId };
         PInvoke.Shell_NotifyIcon(NOTIFY_ICON_MESSAGE.NIM_DELETE, data);
         PInvoke.DestroyWindow(_window);
@@ -130,8 +146,13 @@ public sealed unsafe class TrayIcon : IDisposable
     private NOTIFYICONDATAW Describe()
     {
         int size = PInvoke.GetSystemMetricsForDpi(SYSTEM_METRICS_INDEX.SM_CXSMICON, Screens.TaskbarDpi());
-        fixed (char* path = _iconPath(SystemTheme.IsLight))
+        if (_battery is BatteryState battery)
         {
+            _icon = IconMaker.Create(BatteryIcon.Draw(size, battery, SystemTheme.IsLight), size);
+        }
+        else
+        {
+            fixed (char* path = _iconPath(SystemTheme.IsLight))
             _icon = new HICON(PInvoke.LoadImage(HINSTANCE.Null, path, GDI_IMAGE_TYPE.IMAGE_ICON, size, size, IMAGE_FLAGS.LR_LOADFROMFILE).Value);
         }
 
@@ -143,7 +164,7 @@ public sealed unsafe class TrayIcon : IDisposable
             uFlags = NOTIFY_ICON_DATA_FLAGS.NIF_MESSAGE | NOTIFY_ICON_DATA_FLAGS.NIF_ICON | NOTIFY_ICON_DATA_FLAGS.NIF_TIP | NOTIFY_ICON_DATA_FLAGS.NIF_SHOWTIP,
             uCallbackMessage = IconMessage,
             hIcon = _icon,
-            szTip = _tip,
+            szTip = _battery is null ? _tip : $"{_tip}, {_battery.Description}",
         };
     }
 
@@ -178,6 +199,15 @@ public sealed unsafe class TrayIcon : IDisposable
             {
                 Log.Info("Shell", "The taskbar restarted, so the icon is being added again");
                 Add();
+            }
+            else if (message == Power.WM_POWERBROADCAST && wParam.Value == Power.PBT_POWERSETTINGCHANGE)
+            {
+                BatteryState? now = Power.Read();
+                if (now != _battery)
+                {
+                    _battery = now;
+                    RefreshIcon();
+                }
             }
             else if (message is PInvoke.WM_SETTINGCHANGE or PInvoke.WM_DISPLAYCHANGE)
             {

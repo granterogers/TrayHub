@@ -22,7 +22,7 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 
 | Check | Result |
 |---|---|
-| Unit tests | Pass: 69 of 69 |
+| Unit tests | Pass: 76 of 76 |
 | Flyout opens and closes from the icon messages, menu, second launch, Exit | Pass, using simulated icon messages |
 | Closes when another window takes focus | Pass |
 | Home, sound output, Bluetooth, Wi-Fi and menu pages | Pass in the dark theme at 125% |
@@ -33,6 +33,8 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 | Fade in about 150 ms, out about 100 ms, and reopening part-way | Pass |
 | Mouse wheel over output and input levels, up and down | Pass |
 | Built-in screen brightness: slider, wheel, ten fast drags, and a change made outside the app | Pass (build 26300) |
+| Battery tray icon at 100%, in the real tray; 40 redraws leak no handles | Pass (build 26300) |
+| Battery icon changing as the real battery drains, and on unplugging | Not run: needs the charger unplugged |
 | Brightness with the lid closed, on battery, or on an external monitor | Not run; external monitors are not supported yet |
 | "Play sound here when it connects" tick box saves | Pass |
 | Sound moving to a real headset when it connects | Not run: no headset on |
@@ -61,6 +63,8 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 - The home page is two-column tiles (icon toggles, the rest opens the page), then one line per level. The button left of mute opens the device list. New features go in as further tiles.
 
 - Brightness uses Windows' `\\.\LCD` interface, not WMI, and sets the plugged-in and battery levels together. Windows can lose changes that come close together, so `BrightnessService` spaces them out and checks the result.
+
+- The tray icon is drawn in code by `BatteryIcon`: a battery with three nodes for Bluetooth, Wi-Fi and sound. Windows reports level changes, so nothing polls. At 10% or less on battery the whole icon is red. PCs without a battery keep the old .ico files.
 
 ## Findings
 - Building `TrayHub.slnx` puts the tests in `bin/x64`, but `dotnet test --project` runs `bin`. Never add `--no-build`, or old tests run.
