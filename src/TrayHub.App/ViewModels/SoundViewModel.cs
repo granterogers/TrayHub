@@ -186,7 +186,7 @@ public sealed partial class SoundViewModel(FlyoutViewModel flyout, ISoundService
         }
 
         row.IsBusy = true;
-        OperationResult result = await service.SetDefaultAsync(direction, row.Id, flyout.AlsoUseForCalls);
+        OperationResult result = await service.SetDefaultAsync(direction, row.Id);
         row.IsBusy = false;
         flyout.Report(result with { Message = result.Message.Replace(row.OriginalName, row.Name) });
     }

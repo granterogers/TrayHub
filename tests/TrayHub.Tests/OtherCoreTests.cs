@@ -63,25 +63,25 @@ public sealed class SettingsAndLogTests : IDisposable
     public void Settings_round_trip_and_survive_a_damaged_file()
     {
         string path = Path.Combine(_folder, "sub", "settings.json");
-        Assert.True(AppSettings.Load(path).AlsoUseForCalls);
-        new AppSettings(false).Save(path);
-        Assert.False(AppSettings.Load(path).AlsoUseForCalls);
+        Assert.False(AppSettings.Load(path).StrongestWifi);
+        new AppSettings(StrongestWifi: true).Save(path);
+        Assert.True(AppSettings.Load(path).StrongestWifi);
         Log.Folder = _folder;
         File.WriteAllText(path, "{ not json");
-        Assert.True(AppSettings.Load(path).AlsoUseForCalls);
+        Assert.False(AppSettings.Load(path).StrongestWifi);
     }
 
     [Fact]
     public void Hidden_devices_are_remembered_and_can_be_brought_back()
     {
         string path = Path.Combine(_folder, "settings.json");
-        File.WriteAllText(path, """{"AlsoUseForCalls":false}""");
+        File.WriteAllText(path, """{"AlsoUseForCalls":false}""");   // A setting that has since gone.
         AppSettings old = AppSettings.Load(path);
         Assert.Equal(80, old.Opacity);
         Assert.False(old.Hides("a"));
         old.WithHidden("a", true).WithHidden("b", true).WithHidden("A", true).Save(path);
         AppSettings saved = AppSettings.Load(path);
-        Assert.True(saved.Hides("a") && saved.Hides("b") && !saved.AlsoUseForCalls);
+        Assert.True(saved.Hides("a") && saved.Hides("b"));
         Assert.Equal(2, saved.Hidden!.Count);
         saved.WithHidden("a", false).Save(path);
         Assert.False(AppSettings.Load(path).Hides("a"));

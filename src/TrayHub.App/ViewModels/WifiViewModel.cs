@@ -11,6 +11,23 @@ public sealed partial class WifiRow(string ssid) : ObservableObject
     public WifiNetwork Network { get; set; } = null!;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Hover))]
+    public partial string Name { get; set; } = ssid;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsActions))]
+    public partial bool IsRenaming { get; set; }
+
+    /// <summary>The name being typed. It is kept when renaming ends.</summary>
+    [ObservableProperty]
+    public partial string EditedName { get; set; } = "";
+
+    /// <summary>A renamed network still says what it is really called.</summary>
+    public string Hover => Say.Row(Name == Ssid ? Ssid : $"{Name} ({Ssid})", Status);
+
+    public bool ShowsActions => !IsRenaming && !IsConfirmingForget;
+
+    [ObservableProperty]
     public partial string Glyph { get; set; } = Glyphs.Wifi;
 
     /// <summary>The one word that fits on the row.</summary>
@@ -19,6 +36,7 @@ public sealed partial class WifiRow(string ssid) : ObservableObject
 
     /// <summary>The whole state, for the hover text and Narrator.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Hover))]
     public partial string Status { get; set; } = "";
 
     [ObservableProperty]
@@ -37,6 +55,7 @@ public sealed partial class WifiRow(string ssid) : ObservableObject
     public partial bool IsExpanded { get; set; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsActions))]
     public partial bool IsConfirmingForget { get; set; }
 
     [ObservableProperty]
@@ -90,19 +109,26 @@ public sealed partial class WifiViewModel(FlyoutViewModel flyout, IWifiService s
         NeedsSignIn = IsOn && state.NeedsSignIn;
         IsScanning = IsOn && state.ListStatus == WifiListStatus.Scanning;
         IsLocationDenied = IsOn && state.ListStatus == WifiListStatus.LocationDenied;
+        string? current = state.CurrentName is string name ? NameFor(name) : null;
         Summary = state.Radio switch
         {
             RadioStatus.Missing => "Not available on this PC",
             RadioStatus.Blocked => "Turned off by this PC",
             RadioStatus.Off => "Off",
-            _ => state.CurrentName is null ? "Not connected" : state.NeedsSignIn ? $"{state.CurrentName}, sign-in needed" : state.CurrentName,
+            _ => current is null ? "Not connected" : state.NeedsSignIn ? $"{current}, sign-in needed" : current,
         };
 
         bool connected = IsOn && state.CurrentName is not null;
         SignalGlyph = connected ? Glyphs.ForBars(state.SignalBars ?? 5) : "";
         Description = $"Wi-Fi: {Summary}{(connected && state.SignalBars is int bars ? $", {Strength(bars)} signal" : "")}";
 
-        ListSync.Apply(Networks, state.Networks, (row, n) => row.Ssid == n.Ssid, n => new WifiRow(n.Ssid), (row, n) => Fill(row, n));
+
+        // The strongest come first, so the list would move about under someone typing a name.
+        if (!Networks.Any(r => r.IsRenaming))
+        {
+            ListSync.Apply(Networks, state.Networks, (row, n) => row.Ssid == n.Ssid, n => new WifiRow(n.Ssid), Fill);
+        }
+
         EmptyText = !IsOn ? $"Wi-Fi: {Summary.ToLowerInvariant()}"
             : Networks.Count > 0 ? ""
             : state.ListStatus switch
@@ -142,11 +168,31 @@ public sealed partial class WifiViewModel(FlyoutViewModel flyout, IWifiService s
 
     public void Collapse()
     {
-        foreach (WifiRow row in Networks)
+        foreach (WifiRow row in Networks.ToArray())
         {
+            FinishRename(row);
             row.IsExpanded = row.IsConfirmingForget = false;
         }
     }
+
+    public void Rename(WifiRow row)
+    {
+        row.EditedName = row.Name;
+        row.IsRenaming = true;
+    }
+
+    /// <summary>A blank name brings the real one back. Only TrayHub uses these names; Windows keeps its own.</summary>
+    public void FinishRename(WifiRow row)
+    {
+        if (row.IsRenaming)
+        {
+            flyout.SetName(AppSettings.WifiKey(row.Ssid), row.Ssid, row.EditedName);
+            row.IsRenaming = false;
+            Update();
+        }
+    }
+
+    private string NameFor(string ssid) => flyout.NameFor(AppSettings.WifiKey(ssid), ssid);
 
     public async Task<bool> ActAsync(WifiRow row, string password)
     {
@@ -184,16 +230,17 @@ public sealed partial class WifiViewModel(FlyoutViewModel flyout, IWifiService s
         }
 
         Update();
-        flyout.Report(result);
+        flyout.Report(result with { Message = result.Message.Replace(row.Ssid, row.Name) });
         return result.Succeeded;
     }
 
     /// <summary>Work and older networks need set-up that Windows' own list already does well.</summary>
     private static bool IsHandedOff(WifiNetwork n) => n.Profile is null && (n.Security is WifiSecurity.Enterprise or WifiSecurity.Unsupported);
 
-    private static void Fill(WifiRow row, WifiNetwork n)
+    private void Fill(WifiRow row, WifiNetwork n)
     {
         row.Network = n;
+        row.Name = NameFor(n.Ssid);
         row.Glyph = Glyphs.ForSignal(n.Quality);
         bool open = n.Security is WifiSecurity.Open or WifiSecurity.EnhancedOpen;
         row.IsSecured = !open && n.Quality is not null;

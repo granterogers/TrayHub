@@ -51,6 +51,29 @@ public sealed partial class WifiPage : UserControl
         }
     }
 
+    private void OnRename(object sender, RoutedEventArgs e)
+    {
+        Grid actions = (Grid)((FrameworkElement)sender).Parent;
+        TextBox box = ((StackPanel)actions.Parent).Children.OfType<Grid>().SelectMany(g => g.Children).OfType<TextBox>().First();
+        Model.Wifi.Rename(Row(sender));
+        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+        {
+            box.Focus(FocusState.Programmatic);
+            box.SelectAll();
+        });
+    }
+
+    private void OnRenamed(object sender, RoutedEventArgs e) => Model.Wifi.FinishRename(Row(sender));
+
+    private void OnNameKey(object sender, KeyRoutedEventArgs e)
+    {
+        if (e.Key == VirtualKey.Enter)
+        {
+            e.Handled = true;
+            Model.Wifi.FinishRename(Row(sender));
+        }
+    }
+
     private void OnForget(object sender, RoutedEventArgs e) => Row(sender).IsConfirmingForget = true;
 
     private void OnKeep(object sender, RoutedEventArgs e) => Row(sender).IsConfirmingForget = false;

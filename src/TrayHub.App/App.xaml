@@ -19,17 +19,17 @@
                 <Setter Property="Background" Value="{ThemeResource SubtleFillColorTransparentBrush}" />
                 <Setter Property="BorderThickness" Value="0" />
                 <Setter Property="Padding" Value="8,4" />
-                <Setter Property="MinHeight" Value="36" />
+                <Setter Property="MinHeight" Value="40" />
             </Style>
             <Style x:Key="IconButtonStyle" TargetType="Button" BasedOn="{StaticResource RowButtonStyle}">
                 <Setter Property="Width" Value="32" />
-                <Setter Property="MinHeight" Value="32" />
+                <Setter Property="MinHeight" Value="36" />
                 <Setter Property="Padding" Value="0" />
                 <Setter Property="HorizontalContentAlignment" Value="Center" />
             </Style>
             <!-- The connect button at the end of a row. Its colours come from the page, as blue means connected. -->
             <x:Double x:Key="RowActionWidth">36</x:Double>
-            <x:Double x:Key="RowActionHeight">28</x:Double>
+            <x:Double x:Key="RowActionHeight">30</x:Double>
             <Style x:Key="GlyphStyle" TargetType="FontIcon">
                 <Setter Property="FontSize" Value="16" />
                 <Setter Property="AutomationProperties.AccessibilityView" Value="Raw" />
@@ -37,6 +37,13 @@
             <Style x:Key="DetailTextStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextBlockStyle}">
                 <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
                 <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+            <!-- The name of the open panel. Bigger, bold and blue, so that it cannot be taken for a row. -->
+            <Style x:Key="PanelTitleStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyStrongTextBlockStyle}">
+                <Setter Property="FontSize" Value="18" />
+                <Setter Property="LineHeight" Value="24" />
+                <Setter Property="FontWeight" Value="Bold" />
+                <Setter Property="Foreground" Value="{ThemeResource AccentTextFillColorPrimaryBrush}" />
             </Style>
             <Style x:Key="NameTextStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyTextBlockStyle}">
                 <Setter Property="TextWrapping" Value="NoWrap" />

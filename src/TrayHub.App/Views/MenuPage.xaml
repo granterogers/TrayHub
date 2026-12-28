@@ -6,7 +6,7 @@
     <StackPanel Padding="4">
         <StackPanel.Resources>
             <Style TargetType="Button" BasedOn="{StaticResource RowButtonStyle}">
-                <Setter Property="MinHeight" Value="30" />
+                <Setter Property="MinHeight" Value="34" />
                 <Setter Property="Padding" Value="8,2" />
             </Style>
         </StackPanel.Resources>
@@ -43,8 +43,8 @@
                 <TextBlock Grid.Column="1" Text="Sound settings" Style="{StaticResource NameTextStyle}" />
             </Grid>
         </Button>
-        <Border Height="1" Margin="0,3" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
-        <Grid ColumnSpacing="12" Padding="8,0" MinHeight="30" ToolTipService.ToolTip="How solid the background is">
+        <Border Height="1" Margin="0,4" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+        <Grid ColumnSpacing="12" Padding="8,0" MinHeight="34" ToolTipService.ToolTip="How solid the background is">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="16" />
                 <ColumnDefinition Width="*" />
@@ -81,7 +81,7 @@
                 <FontIcon Grid.Column="2" Style="{StaticResource GlyphStyle}" FontSize="12" Glyph="&#xE73E;" Visibility="{x:Bind Model.StartsWithWindows, Mode=OneWay}" />
             </Grid>
         </Button>
-        <Border Height="1" Margin="0,3" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+        <Border Height="1" Margin="0,4" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
         <Button Click="OnExit" AutomationProperties.Name="Exit">
             <Grid ColumnSpacing="12">
                 <Grid.ColumnDefinitions>

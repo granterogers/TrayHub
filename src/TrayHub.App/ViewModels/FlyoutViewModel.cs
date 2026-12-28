@@ -180,20 +180,6 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         _ => "TrayHub",
     };
 
-    public bool AlsoUseForCalls
-    {
-        get => Settings.AlsoUseForCalls;
-        set
-        {
-            if (value != Settings.AlsoUseForCalls)
-            {
-                Settings = Settings with { AlsoUseForCalls = value };
-                Settings.Save(AppSettings.DefaultPath);
-                OnPropertyChanged();
-            }
-        }
-    }
-
     public bool StrongestWifi
     {
         get => Settings.StrongestWifi;
@@ -430,7 +416,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
             async Task SwitchAsync()
             {
                 Log.Info("App", "A chosen headset connected, so the sound output is moving to it");
-                OperationResult result = await _sound.SetDefaultAsync(SoundDirection.Output, headset.Id, settings.AlsoUseForCalls);
+                OperationResult result = await _sound.SetDefaultAsync(SoundDirection.Output, headset.Id);
                 if (!result.Succeeded)
                 {
                     result = result with { Message = result.Message.Replace(headset.Name, settings.NameFor(headset.Id, headset.Name)) };

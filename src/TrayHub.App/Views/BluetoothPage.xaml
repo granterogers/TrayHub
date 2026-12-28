@@ -10,7 +10,7 @@
             <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:BluetoothRow">
                     <Grid>
-                    <Grid ColumnSpacing="4" Margin="8,2" Visibility="{x:Bind IsChoosing, Mode=OneWay}">
+                    <Grid ColumnSpacing="4" Margin="8,3" Visibility="{x:Bind IsChoosing, Mode=OneWay}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
@@ -25,7 +25,7 @@
                                       Visibility="{x:Bind PlaysSound, Mode=OneWay}" AutomationProperties.Name="{x:Bind vm:Say.Row('Play sound here when it connects', Name), Mode=OneWay}" />
                         </StackPanel>
                     </Grid>
-                    <Grid ColumnSpacing="8" Padding="8,2" MinHeight="36" Background="Transparent" ToolTipService.ToolTip="{x:Bind vm:Say.Row(Name, Status), Mode=OneWay}" Visibility="{x:Bind vm:Say.ShowUnless(IsChoosing), Mode=OneWay}">
+                    <Grid ColumnSpacing="8" Padding="8,2" MinHeight="40" Background="Transparent" ToolTipService.ToolTip="{x:Bind vm:Say.Row(Name, Status), Mode=OneWay}" Visibility="{x:Bind vm:Say.ShowUnless(IsChoosing), Mode=OneWay}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="20" />
                             <ColumnDefinition Width="*" />
@@ -52,7 +52,7 @@
         </ItemsControl>
         <TextBlock Text="{x:Bind Model.Bluetooth.EmptyText, Mode=OneWay}" Style="{StaticResource DetailTextStyle}" Margin="8"
                    Visibility="{x:Bind vm:Say.ShowIfAny(Model.Bluetooth.EmptyText), Mode=OneWay}" />
-        <Border Height="1" Margin="8,4" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+        <Border Height="1" Margin="8,6" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
         <Grid>
             <HyperlinkButton Padding="8,4" Content="{x:Bind Model.Bluetooth.ChooseLabel, Mode=OneWay}" Click="OnChoose" />
             <Button HorizontalAlignment="Right" Margin="0,0,10,0" Style="{StaticResource IconButtonStyle}" Click="OnAddDevice"

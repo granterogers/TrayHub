@@ -27,7 +27,7 @@ public interface ISoundService : IStateService<SoundState>
 
     void StopMetering();
 
-    Task<OperationResult> SetDefaultAsync(SoundDirection direction, string deviceId, bool alsoForCalls);
+    Task<OperationResult> SetDefaultAsync(SoundDirection direction, string deviceId);
 }
 
 public interface IBluetoothService : IStateService<BluetoothState>

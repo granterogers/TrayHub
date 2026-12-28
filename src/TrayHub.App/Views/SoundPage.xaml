@@ -10,7 +10,7 @@
             <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:SoundDeviceRow">
                     <Grid>
-                        <Grid ColumnSpacing="4" Margin="8,2" Visibility="{x:Bind IsChoosing, Mode=OneWay}">
+                        <Grid ColumnSpacing="4" Margin="8,3" Visibility="{x:Bind IsChoosing, Mode=OneWay}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
@@ -57,7 +57,5 @@
         <TextBlock Text="{x:Bind Sound.EmptyText, Mode=OneWay}" Style="{StaticResource DetailTextStyle}" Margin="8"
                    Visibility="{x:Bind vm:Say.ShowIfAny(Sound.EmptyText), Mode=OneWay}" />
         <HyperlinkButton Padding="8,4" Content="Show hidden devices" Click="OnShowHidden" Visibility="{x:Bind Sound.AllHidden, Mode=OneWay}" />
-        <Border Height="1" Margin="8,4" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
-        <CheckBox Content="Also use for calls" Margin="8,0" IsChecked="{x:Bind Model.AlsoUseForCalls, Mode=TwoWay}" />
     </StackPanel>
 </UserControl>

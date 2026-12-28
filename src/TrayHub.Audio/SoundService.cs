@@ -108,9 +108,11 @@ public sealed class SoundService : ISoundService, IMMNotificationClient
         }
     }
 
-    public async Task<OperationResult> SetDefaultAsync(SoundDirection direction, string deviceId, bool alsoForCalls)
+    public async Task<OperationResult> SetDefaultAsync(SoundDirection direction, string deviceId)
     {
-        ERole[] roles = alsoForCalls ? [ERole.eConsole, ERole.eMultimedia, ERole.eCommunications] : [ERole.eConsole, ERole.eMultimedia];
+        // Windows keeps a separate default for calls. Moving it too means a call plays where everything else does.
+        // Output and input stay independent: this only ever changes the direction asked for.
+        ERole[] roles = [ERole.eConsole, ERole.eMultimedia, ERole.eCommunications];
         string name = State[direction].Devices.FirstOrDefault(d => d.Id == deviceId)?.Name ?? "that device";
         OperationResult failed = OperationResult.Failure($"Couldn't switch to {name}.", SettingsPage.Sound);
         try

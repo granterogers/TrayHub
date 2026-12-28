@@ -6,8 +6,8 @@ namespace TrayHub.Core;
 /// <param name="AutoOutput">Bluetooth devices that take over the sound output when they connect.</param>
 /// <param name="Opacity">How solid the flyout's background is, as a percentage.</param>
 /// <param name="LiveLevels">Show how loud the sound and microphone are while the flyout is open.</param>
-/// <param name="Names">The user's own device names, by device ID.</param>
-public sealed record AppSettings(bool AlsoUseForCalls = true, IReadOnlyList<string>? Hidden = null, IReadOnlyDictionary<string, string>? Names = null, bool StrongestWifi = false,
+/// <param name="Names">The user's own names, by device ID, or by <see cref="WifiKey"/> for Wi-Fi networks.</param>
+public sealed record AppSettings(IReadOnlyList<string>? Hidden = null, IReadOnlyDictionary<string, string>? Names = null, bool StrongestWifi = false,
     IReadOnlyList<string>? AutoOutput = null, int Opacity = AppSettings.DefaultOpacity, bool LiveLevels = true)
 {
     public const int DefaultOpacity = 80;
@@ -24,6 +24,9 @@ public sealed record AppSettings(bool AlsoUseForCalls = true, IReadOnlyList<stri
     public bool TakesOutput(string id) => AutoOutput?.Contains(id, StringComparer.OrdinalIgnoreCase) ?? false;
 
     public AppSettings WithAutoOutput(string id, bool on) => this with { AutoOutput = Change(AutoOutput, id, on) };
+
+    /// <summary>Keeps network names apart from device IDs.</summary>
+    public static string WifiKey(string ssid) => "wifi:" + ssid;
 
     public string NameFor(string id, string original) => Names?.GetValueOrDefault(id) ?? original;
 

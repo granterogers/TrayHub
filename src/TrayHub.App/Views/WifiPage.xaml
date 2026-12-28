@@ -19,8 +19,8 @@
             <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:WifiRow">
                     <StackPanel>
-                        <Button Style="{StaticResource RowButtonStyle}" Click="OnRow" AutomationProperties.Name="{x:Bind vm:Say.Row(Ssid, Status), Mode=OneWay}"
-                                ToolTipService.ToolTip="{x:Bind vm:Say.Row(Ssid, Status), Mode=OneWay}">
+                        <Button Style="{StaticResource RowButtonStyle}" Click="OnRow" AutomationProperties.Name="{x:Bind Hover, Mode=OneWay}"
+                                ToolTipService.ToolTip="{x:Bind Hover, Mode=OneWay}">
                             <Grid ColumnSpacing="8">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="20" />
@@ -31,15 +31,16 @@
                                 <FontIcon Style="{StaticResource GlyphStyle}" Glyph="{x:Bind Glyph, Mode=OneWay}" Visibility="{x:Bind vm:Say.ShowUnless(IsConnected), Mode=OneWay}" />
                                 <FontIcon Style="{StaticResource GlyphStyle}" Glyph="{x:Bind Glyph, Mode=OneWay}" Visibility="{x:Bind IsConnected, Mode=OneWay}"
                                           Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
-                                <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{x:Bind Ssid}" Style="{StaticResource NameTextStyle}" />
+                                <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{x:Bind Name, Mode=OneWay}" Style="{StaticResource NameTextStyle}" />
                                 <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="{x:Bind Detail, Mode=OneWay}" Style="{StaticResource DetailTextStyle}" />
                                 <FontIcon Grid.Column="3" Style="{StaticResource GlyphStyle}" FontSize="12" Glyph="&#xE72E;" Visibility="{x:Bind IsSecured, Mode=OneWay}" />
                             </Grid>
                         </Button>
                         <StackPanel Padding="36,2,8,6" Spacing="8" Visibility="{x:Bind IsExpanded, Mode=OneWay}">
-                            <Grid ColumnSpacing="4" Visibility="{x:Bind vm:Say.ShowUnless(IsConfirmingForget), Mode=OneWay}">
+                            <Grid ColumnSpacing="4" Visibility="{x:Bind ShowsActions, Mode=OneWay}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
@@ -47,14 +48,30 @@
                                          IsEnabled="{x:Bind vm:Say.Not(IsBusy), Mode=OneWay}" Visibility="{x:Bind NeedsPassword, Mode=OneWay}" />
                                 <Button Grid.Column="1" Width="{StaticResource RowActionWidth}" Height="{StaticResource RowActionHeight}" Padding="0" Click="OnAct"
                                         Style="{x:Bind vm:Say.TileStyle(IsConnected), Mode=OneWay}" ToolTipService.ToolTip="{x:Bind Action, Mode=OneWay}"
-                                        AutomationProperties.Name="{x:Bind vm:Say.Row(Action, Ssid), Mode=OneWay}" Visibility="{x:Bind vm:Say.ShowUnless(IsBusy), Mode=OneWay}">
+                                        AutomationProperties.Name="{x:Bind vm:Say.Row(Action, Name), Mode=OneWay}" Visibility="{x:Bind vm:Say.ShowUnless(IsBusy), Mode=OneWay}">
                                     <FontIcon Style="{StaticResource GlyphStyle}" FontSize="14" Glyph="{x:Bind ActionGlyph, Mode=OneWay}" />
                                 </Button>
                                 <ProgressRing Grid.Column="1" Width="18" Height="18" MinWidth="18" MinHeight="18" Margin="9,0" IsActive="{x:Bind IsBusy, Mode=OneWay}" Visibility="{x:Bind IsBusy, Mode=OneWay}" />
-                                <Button Grid.Column="2" Width="{StaticResource RowActionWidth}" Height="{StaticResource RowActionHeight}" Padding="0" Click="OnForget"
-                                        ToolTipService.ToolTip="Forget" AutomationProperties.Name="{x:Bind vm:Say.Row('Forget', Ssid)}"
+                                <Button Grid.Column="2" Width="{StaticResource RowActionWidth}" Height="{StaticResource RowActionHeight}" Padding="0" Click="OnRename"
+                                        ToolTipService.ToolTip="Rename" AutomationProperties.Name="{x:Bind vm:Say.Row('Rename', Name), Mode=OneWay}"
+                                        IsEnabled="{x:Bind vm:Say.Not(IsBusy), Mode=OneWay}">
+                                    <FontIcon Style="{StaticResource GlyphStyle}" FontSize="14" Glyph="&#xE70F;" />
+                                </Button>
+                                <Button Grid.Column="3" Width="{StaticResource RowActionWidth}" Height="{StaticResource RowActionHeight}" Padding="0" Click="OnForget"
+                                        ToolTipService.ToolTip="Forget" AutomationProperties.Name="{x:Bind vm:Say.Row('Forget', Name), Mode=OneWay}"
                                         Visibility="{x:Bind CanForget, Mode=OneWay}" IsEnabled="{x:Bind vm:Say.Not(IsBusy), Mode=OneWay}">
                                     <FontIcon Style="{StaticResource GlyphStyle}" FontSize="14" Glyph="&#xE74D;" />
+                                </Button>
+                            </Grid>
+                            <Grid ColumnSpacing="4" Visibility="{x:Bind IsRenaming, Mode=OneWay}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox Text="{x:Bind EditedName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="{x:Bind Ssid}" MaxLength="60" KeyDown="OnNameKey"
+                                         ToolTipService.ToolTip="Clear the name to get the original back" AutomationProperties.Name="{x:Bind vm:Say.Row('Name', Ssid)}" />
+                                <Button Grid.Column="1" Style="{StaticResource IconButtonStyle}" Click="OnRenamed" AutomationProperties.Name="Done" ToolTipService.ToolTip="Done">
+                                    <FontIcon Style="{StaticResource GlyphStyle}" FontSize="14" Glyph="&#xE73E;" />
                                 </Button>
                             </Grid>
                             <StackPanel Spacing="8" Visibility="{x:Bind IsConfirmingForget, Mode=OneWay}">
@@ -73,8 +90,14 @@
                    Visibility="{x:Bind vm:Say.ShowIfAny(Model.Wifi.EmptyText), Mode=OneWay}" />
 
         <StackPanel Visibility="{x:Bind Model.Wifi.IsOn, Mode=OneWay}">
-            <Border Height="1" Margin="8,4" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
-            <CheckBox Margin="8,0" ToolTipService.ToolTip="Only between networks Windows connects to automatically" IsChecked="{x:Bind Model.StrongestWifi, Mode=TwoWay}" AutomationProperties.Name="Switch to the strongest network" Content="Switch to the strongest network" />
+            <Border Height="1" Margin="8,6" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+            <CheckBox Margin="8,0" IsChecked="{x:Bind Model.StrongestWifi, Mode=TwoWay}" AutomationProperties.Name="Auto-switch to strongest network, only for auto-connect networks"
+                      ToolTipService.ToolTip="Auto-connect networks are the ones Windows joins by itself">
+                <StackPanel>
+                    <TextBlock Text="Auto-switch to strongest network" TextWrapping="Wrap" />
+                    <TextBlock Text="(only for auto-connect networks)" Style="{StaticResource DetailTextStyle}" />
+                </StackPanel>
+            </CheckBox>
         </StackPanel>
     </StackPanel>
 </UserControl>

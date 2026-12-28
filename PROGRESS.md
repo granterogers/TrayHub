@@ -22,7 +22,7 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 
 | Check | Result |
 |---|---|
-| Unit tests | Pass: 85 of 85 |
+| Unit tests | Pass: 86 of 86 |
 | Flyout opens and closes from the icon messages, menu, second launch, Exit | Pass, using simulated icon messages |
 | Closes when another window takes focus | Pass |
 | Home, sound output, Bluetooth, Wi-Fi and menu pages | Pass in the dark theme at 125% |
@@ -47,6 +47,7 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 | Headset microphone left alone, so music keeps its quality | Not run: no headset on |
 | CPU while the flyout is open, four readings each in an unseen test window | Average of one core (this PC has 20): old level bars 6%, current ones 3%, levels off 4%. Readings vary by a few percent, so the current ones cost too little to see |
 | Real memory in use while closed | 16 to 26 MB after ten seconds, was 163 MB (build 26300) |
+| Wi-Fi network renamed, saved, and its real name restored; blue panel titles; about 10% more vertical space | Pass, by a test copy in an unseen window (build 26300) |
 | Sound pages: gear at the top right, a pencil beside each device, tick to finish; Bluetooth: plus for Add device | Pass for pencil and tick, pressed by a test copy in an unseen window (build 26300). The gear and plus were seen but not pressed |
 | "Live sound levels" switch and matching slider lines | Pass, from pictures of an unseen window (build 26300). The switch itself was not clicked |
 | Compact layout of every panel at 125% | Pass, by eye (build 26300) |
@@ -89,6 +90,8 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 - Ten seconds after closing, `SpareMemory` hands unused memory back to Windows. This lowers real memory in use, not private bytes, which stay near 100 MB: that is mostly WinUI and the graphics driver.
 - Running on the Intel graphics chip instead of the NVIDIA one saved only about 7 MB, so Windows' per-app graphics setting was left alone.
 - Solid background instead of glass made no measurable difference to TrayHub's own CPU use, so it has no switch beyond the opacity slider.
+- "Also use for calls" is gone, at the user's request. Picking a device always moves the calls default too, for that direction only. The headset rule changes the output and never the microphone.
+- Wi-Fi names are stored in `settings.json` under `wifi:` plus the SSID. The list is not re-sorted while a name is being typed.
 - A microphone has no level unless something listens, so `SoundService` opens it while the flyout is open and never reads the sound. It leaves headset and Bluetooth microphones alone, as opening one drops music to call quality.
 - The hidden network form was removed at the user's request. `ConnectNewAsync` still supports it.
 

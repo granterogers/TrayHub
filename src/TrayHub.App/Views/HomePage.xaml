@@ -4,7 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:TrayHub.App.Views"
     xmlns:vm="using:TrayHub.App.ViewModels">
-    <StackPanel Padding="8,8,8,4">
+    <StackPanel Padding="8,10,8,6">
         <!-- The sliders here draw no line of their own: a LevelBar behind each one does. -->
         <StackPanel.Resources>
             <SolidColorBrush x:Key="SliderTrackFill" Color="Transparent" />
@@ -17,12 +17,12 @@
             <SolidColorBrush x:Key="SliderTrackValueFillDisabled" Color="Transparent" />
         </StackPanel.Resources>
         <!-- Each button opens its panel above, and closes it again. Blue means on, and the bar means open. Add new ones as further columns. -->
-        <Grid ColumnSpacing="6" Margin="0,0,0,4">
+        <Grid ColumnSpacing="6" Margin="0,0,0,6">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
-            <Button Grid.Column="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Height="36" Padding="0"
+            <Button Grid.Column="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Height="40" Padding="0"
                     Style="{x:Bind vm:Say.TileStyle(Model.Bluetooth.IsOn), Mode=OneWay}" Click="OnBluetooth"
                     AutomationProperties.Name="{x:Bind vm:Say.Tile(Model.Bluetooth.Description, Model.IsBluetoothOpen), Mode=OneWay}"
                     ToolTipService.ToolTip="{x:Bind Model.Bluetooth.Description, Mode=OneWay}">
@@ -34,7 +34,7 @@
                     </Grid>
                 </Grid>
             </Button>
-            <Button Grid.Column="1" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Height="36" Padding="0"
+            <Button Grid.Column="1" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Height="40" Padding="0"
                     Style="{x:Bind vm:Say.TileStyle(Model.Wifi.IsOn), Mode=OneWay}" Click="OnWifi"
                     AutomationProperties.Name="{x:Bind vm:Say.Tile(Model.Wifi.Description, Model.IsWifiOpen), Mode=OneWay}"
                     ToolTipService.ToolTip="{x:Bind Model.Wifi.Description, Mode=OneWay}">
@@ -103,7 +103,7 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="28" />
             </Grid.ColumnDefinitions>
-            <FontIcon Grid.Column="1" MinHeight="32" Style="{StaticResource GlyphStyle}" Glyph="&#xE706;" ToolTipService.ToolTip="Screen brightness" />
+            <FontIcon Grid.Column="1" MinHeight="36" Style="{StaticResource GlyphStyle}" Glyph="&#xE706;" ToolTipService.ToolTip="Screen brightness" />
             <local:LevelBar Grid.Column="2" Margin="4,0" Volume="{x:Bind Model.Brightness.Level, Mode=OneWay}" />
             <Slider Grid.Column="2" Margin="4,0" VerticalAlignment="Center" Minimum="0" Maximum="100" StepFrequency="1" LargeChange="10"
                     Value="{x:Bind Model.Brightness.Level, Mode=TwoWay}" AutomationProperties.Name="Screen brightness" />
