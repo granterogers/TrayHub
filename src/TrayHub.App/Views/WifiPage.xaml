@@ -74,6 +74,12 @@
                                   Visibility="{x:Bind Model.Wifi.IsHiddenBusy, Mode=OneWay}" />
                 </StackPanel>
             </StackPanel>
+            <CheckBox Margin="12,0" IsChecked="{x:Bind Model.StrongestWifi, Mode=TwoWay}" AutomationProperties.Name="Switch to the strongest network">
+                <StackPanel>
+                    <TextBlock Text="Switch to the strongest network" />
+                    <TextBlock Text="Only between networks Windows connects to automatically" Style="{StaticResource DetailTextStyle}" />
+                </StackPanel>
+            </CheckBox>
             <HyperlinkButton Content="Hidden network" Click="OnHiddenOpen" Visibility="{x:Bind vm:Say.ShowUnless(Model.Wifi.IsHiddenFormOpen), Mode=OneWay}" />
             <HyperlinkButton Content="Scan again" Click="OnRescan" />
         </StackPanel>

@@ -45,4 +45,10 @@ public interface IWifiService : IStateService<WifiState>
     Task<OperationResult> DisconnectAsync();
 
     Task<OperationResult> ForgetAsync(string profile);
+
+    /// <summary>
+    /// While on, scans once a minute and moves to a clearly stronger network, but only between ones Windows
+    /// has saved to connect automatically. This is the only background polling in the app.
+    /// </summary>
+    void SetAutoSwitch(bool on);
 }

@@ -4,6 +4,10 @@
 The whole app is built and runs from `dist\TrayHub\TrayHub.exe`. On 2026-12-28 the user asked for the milestones to be built without stopping between them.
 Next: the hardware checks in `TESTING.md` that need the user, then memory use.
 
+## Blocked: switch to the strongest Wi-Fi network
+On branch `strongest-wifi`. The rule in `WifiSwitchRule.cs` is tested (57 of 57 unit tests). The Wi-Fi service, setting and `LiveCheck strongest` are written but have **never been compiled**.
+`Windows.Win32.winmd`, which CsWin32 needs, is missing from the NuGet cache here, so projects using CsWin32 do not build.
+
 ## Milestones
 | Milestone | Status |
 |---|---|

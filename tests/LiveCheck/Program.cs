@@ -15,6 +15,9 @@ switch (args.FirstOrDefault())
     case "headset" when args.Length > 1:
         await HeadsetAsync(args[1], args.Length > 2 ? int.Parse(args[2]) : 10);
         break;
+    case "strongest":
+        await StrongestAsync(args.Contains("--go"));
+        break;
     case "wifi" when args.Contains("--go"):
         await WifiAsync();
         break;
@@ -22,6 +25,8 @@ switch (args.FirstOrDefault())
         Console.WriteLine("""
             sound [--mute]           Nudge the volume, then restore it. --mute also CUTS SOUND for a moment
             headset <name> [count]   Connect and disconnect a headset repeatedly
+            strongest                Compare the networks auto-switching may use. Changes nothing
+            strongest --go           DROPS WI-FI briefly: moves to the strongest other one, then comes back
             wifi --go                DROPS WI-FI for up to a minute. Checks failure clean-up and reconnecting
             """);
         return 2;
@@ -112,6 +117,35 @@ async Task HeadsetAsync(string name, int count)
     {
         BluetoothItem[] matches = [.. bluetooth.State.Devices.Where(d => d.Name.Contains(name, StringComparison.OrdinalIgnoreCase))];
         return matches.Length == 1 ? matches[0] : null;
+    }
+}
+
+async Task StrongestAsync(bool go)
+{
+    using WifiService wifi = new();
+    wifi.Start();
+    WifiSwitchView? view = await wifi.CompareAsync();
+    Check("on a network Windows connects to automatically", view is not null);
+    if (view is null)
+    {
+        return;
+    }
+
+    Console.WriteLine($"  now    {view.Current.Quality,3}  {view.Current.Ssid}");
+    foreach (WifiSwitchOption o in view.Others.OrderByDescending(o => o.Quality))
+    {
+        Console.WriteLine($"  other  {o.Quality,3}  {o.Ssid}{(o.Secured ? "" : " (open, not used)")}");
+    }
+
+    if (go && view.Others.Where(o => o.Secured).MaxBy(o => o.Quality) is WifiSwitchOption target)
+    {
+        OperationResult there = await wifi.SwitchAsync(view.Current, target);
+        Check($"move to {target.Ssid}", there.Succeeded, there.Message);
+        if (there.Succeeded)
+        {
+            OperationResult back = await wifi.SwitchAsync(target, view.Current);
+            Check($"back to {view.Current.Ssid}", back.Succeeded, back.Message);
+        }
     }
 }
 

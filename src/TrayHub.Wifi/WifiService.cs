@@ -12,10 +12,15 @@ public sealed class WifiService : IWifiService
     private static readonly TimeSpan ConnectLimit = TimeSpan.FromSeconds(30);
     private static readonly TimeSpan ListStaysLive = TimeSpan.FromMinutes(2);
 
+    private static readonly TimeSpan CheckEvery = TimeSpan.FromMinutes(1);
+    private static readonly TimeSpan InternetLimit = TimeSpan.FromSeconds(20);
+
     private readonly SerialWorker _worker = new("Wi-Fi");
     private readonly Lock _waitLock = new();
     private readonly List<Waiter> _waiters = [];
     private readonly SemaphoreSlim _oneAtATime = new(1, 1);
+    private WifiSwitchRule _rule = new();
+    private CancellationTokenSource? _autoSwitch;
     private WlanClient? _wlan;
     private Radio? _radio;
     private bool _hasAdapter;
@@ -107,7 +112,11 @@ public sealed class WifiService : IWifiService
         }
     }
 
-    public Task<OperationResult> ConnectSavedAsync(string profile) => GuardAsync("connect", async () => await ConnectAsync(profile, false));
+    public Task<OperationResult> ConnectSavedAsync(string profile) => GuardAsync("connect", async () =>
+    {
+        await _worker.Run(() => { _rule.ChosenByUser(Now, profile); return true; });
+        return await ConnectAsync(profile, false);
+    });
 
     public Task<OperationResult> ConnectNewAsync(string ssid, WifiSecurity security, string? password, bool hidden) => GuardAsync("connect", async () =>
     {
@@ -116,6 +125,7 @@ public sealed class WifiService : IWifiService
             return OperationResult.Failure(problem, SettingsPage.None);
         }
 
+        await _worker.Run(() => { _rule.ChosenByUser(Now, ssid); return true; });
         string? previous = State.CurrentName;
         string xml = WlanProfileXml.Build(ssid, security, password, hidden);
         uint error = await _worker.Run(() => _wlan!.CreateProfile(xml));
@@ -181,8 +191,75 @@ public sealed class WifiService : IWifiService
         return OperationResult.Success($"{profile} forgotten");
     });
 
+    public void SetAutoSwitch(bool on)
+    {
+        _autoSwitch?.Cancel();
+        _autoSwitch = null;
+        if (on)
+        {
+            _worker.Post(() => _rule = new WifiSwitchRule());
+            _autoSwitch = new CancellationTokenSource();
+            _ = FollowStrongestAsync(_autoSwitch.Token);
+        }
+    }
+
+    /// <summary>Scans, then compares the networks that auto-switching may use. Null when it should leave things alone.</summary>
+    public async Task<WifiSwitchView?> CompareAsync()
+    {
+        using Waiter waiter = WaitFor(e => e.Kind is WlanEventKind.ScanComplete or WlanEventKind.ScanFailed);
+        if (!await _worker.Run(() => Open() && _wlan!.Scan() == 0))
+        {
+            return null;
+        }
+
+        await waiter.ResultWithin(ScanLimit);
+        return await _worker.Run(() =>
+        {
+            if (_wlan!.Networks(out List<WifiNetwork> found) != 0)
+            {
+                return null;
+            }
+
+            WifiNetwork[] saved = [.. Merge(found).Where(n => n.Profile is not null && n.Quality is not null && _wlan.ConnectsAutomatically(n.Profile))];
+            WifiNetwork? current = saved.FirstOrDefault(n => n.Connected);
+            return current is null ? null : new WifiSwitchView(Option(current), [.. saved.Where(n => !n.Connected).Select(Option)]);
+        });
+
+        static WifiSwitchOption Option(WifiNetwork n) =>
+            new(n.Ssid, n.Profile!, n.Quality!.Value, n.Security is not (WifiSecurity.Open or WifiSecurity.EnhancedOpen));
+    }
+
+    /// <summary>Moves to another saved network, and goes back if it fails or has no internet.</summary>
+    public Task<OperationResult> SwitchAsync(WifiSwitchOption from, WifiSwitchOption to) => GuardAsync("switch network", async () =>
+    {
+        bool hadInternet = HasInternet(from.Ssid);
+        OperationResult result = await ConnectAsync(to.Profile, false);
+        if (result.Succeeded && hadInternet)
+        {
+            long end = Environment.TickCount64 + (long)InternetLimit.TotalMilliseconds;
+            while (!HasInternet(to.Ssid) && Environment.TickCount64 < end)
+            {
+                await Task.Delay(500);
+            }
+
+            if (!HasInternet(to.Ssid))
+            {
+                result = OperationResult.Failure($"{to.Ssid} has no internet access.", SettingsPage.Wifi);
+            }
+        }
+
+        if (!result.Succeeded)
+        {
+            OperationResult back = await ConnectAsync(from.Profile, false);
+            Log.Info(Area, back.Succeeded ? "The stronger network did not work, so went back" : "Could not go back; Windows will reconnect by itself");
+        }
+
+        return result;
+    });
+
     public void Dispose()
     {
+        _autoSwitch?.Cancel();
         NetworkInformation.NetworkStatusChanged -= OnNetworkStatusChanged;
         _worker.Post(() =>
         {
@@ -191,6 +268,45 @@ public sealed class WifiService : IWifiService
         });
         _worker.Dispose();
     }
+
+    private static TimeSpan Now => TimeSpan.FromMilliseconds(Environment.TickCount64);
+
+    private async Task FollowStrongestAsync(CancellationToken stop)
+    {
+        using PeriodicTimer timer = new(CheckEvery);
+        try
+        {
+            while (await timer.WaitForNextTickAsync(stop))
+            {
+                try
+                {
+                    WifiSwitchView? view = await CompareAsync();
+                    WifiSwitchOption? target = await _worker.Run(() => _rule.Next(Now, view));
+                    if (view is null || target is null || stop.IsCancellationRequested)
+                    {
+                        continue;
+                    }
+
+                    Log.Info(Area, $"Moving to a stronger network: signal {view.Current.Quality} to {target.Quality}");
+                    OperationResult result = await SwitchAsync(view.Current, target);
+                    await _worker.Run(() => { _rule.Attempted(Now, target.Profile, result.Succeeded); return true; });
+                }
+                catch (Exception ex)
+                {
+                    Log.Error(Area, "Checking for a stronger network failed", ex);
+                }
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Turned off, or the app is closing.
+        }
+    }
+
+    private static bool HasInternet(string ssid) => NetworkInformation.GetConnectionProfiles().Any(p =>
+        p.IsWlanConnectionProfile
+        && p.GetNetworkConnectivityLevel() == NetworkConnectivityLevel.InternetAccess
+        && p.WlanConnectionProfileDetails.GetConnectedSsid() == ssid);
 
     private async Task<OperationResult> ConnectAsync(string profile, bool hidden)
     {
@@ -323,12 +439,15 @@ public sealed class WifiService : IWifiService
             return;
         }
 
-        // Access points sharing a name are one network to the user.
-        _networks = [.. found.Where(n => n.Ssid.Length > 0).GroupBy(n => n.Ssid)
+        _networks = Merge(found);
+    }
+
+    /// <summary>Access points sharing a name are one network to the user.</summary>
+    private static List<WifiNetwork> Merge(List<WifiNetwork> found) =>
+        [.. found.Where(n => n.Ssid.Length > 0).GroupBy(n => n.Ssid)
             .Select(g => g.OrderByDescending(n => n.Connected).ThenByDescending(n => n.Profile is not null).ThenByDescending(n => n.Quality).First()
                 with { Quality = g.Max(n => n.Quality) })
             .OrderByDescending(n => n.Connected).ThenByDescending(n => n.Quality)];
-    }
 
     private void ListFailed(uint error)
     {

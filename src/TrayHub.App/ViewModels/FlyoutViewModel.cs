@@ -87,6 +87,21 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         }
     }
 
+    public bool StrongestWifi
+    {
+        get => Settings.StrongestWifi;
+        set
+        {
+            if (value != Settings.StrongestWifi)
+            {
+                Settings = Settings with { StrongestWifi = value };
+                Settings.Save(AppSettings.DefaultPath);
+                _wifi.SetAutoSwitch(value);
+                OnPropertyChanged();
+            }
+        }
+    }
+
     public bool IsHidden(string id) => Settings.Hides(id);
 
     public void SetHidden(string id, bool hidden)
@@ -125,6 +140,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         _sound.Start();
         _bluetooth.Start();
         _wifi.Start();
+        _wifi.SetAutoSwitch(Settings.StrongestWifi);
     }
 
     public void Dispose()

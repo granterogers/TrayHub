@@ -4,7 +4,7 @@ namespace TrayHub.Core;
 
 /// <param name="Hidden">Devices left out of the lists. Hidden ones are stored, not shown ones, so new devices appear by themselves.</param>
 /// <param name="Names">The user's own device names, by device ID.</param>
-public sealed record AppSettings(bool AlsoUseForCalls = true, IReadOnlyList<string>? Hidden = null, IReadOnlyDictionary<string, string>? Names = null)
+public sealed record AppSettings(bool AlsoUseForCalls = true, IReadOnlyList<string>? Hidden = null, IReadOnlyDictionary<string, string>? Names = null, bool StrongestWifi = false)
 {
     public static string DefaultPath => Path.Combine(Log.AppFolder, "settings.json");
 
