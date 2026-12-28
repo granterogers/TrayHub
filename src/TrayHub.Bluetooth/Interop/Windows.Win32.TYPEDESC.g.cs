@@ -19,25 +19,19 @@ namespace Windows.Win32
 {
 	namespace System.Com
 	{
-		/// <summary>Describes the type of a variable, the return type of a function, or the type of a function parameter.</summary>
-		/// <remarks>If the variable is VT_SAFEARRAY or VT_PTR, the union portion of the TYPEDESC contains a pointer to a TYPEDESC that specifies the element type.</remarks>
 		[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 		internal partial struct TYPEDESC
 		{
 			internal _Anonymous_e__Union Anonymous;
 
-			/// <summary>The variant type.</summary>
 			internal winmdroot.System.Variant.VARENUM vt;
 
-			/// <inheritdoc cref="_Anonymous_e__Union.lptdesc"/>
 			[UnscopedRef]
 			internal unsafe ref winmdroot.System.Com.TYPEDESC* lptdesc => ref this.Anonymous.lptdesc;
 
-			/// <inheritdoc cref="_Anonymous_e__Union.lpadesc"/>
 			[UnscopedRef]
 			internal unsafe ref winmdroot.System.Ole.ARRAYDESC* lpadesc => ref this.Anonymous.lpadesc;
 
-			/// <inheritdoc cref="_Anonymous_e__Union.hreftype"/>
 			[UnscopedRef]
 			internal ref uint hreftype => ref this.Anonymous.hreftype;
 
@@ -45,15 +39,12 @@ namespace Windows.Win32
 			[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 			internal partial struct _Anonymous_e__Union
 			{
-				/// <summary>With VT_PTR, the type pointed to.</summary>
 				[FieldOffset(0)]
 				internal unsafe winmdroot.System.Com.TYPEDESC* lptdesc;
 
-				/// <summary>With VT_CARRAY...</summary>
 				[FieldOffset(0)]
 				internal unsafe winmdroot.System.Ole.ARRAYDESC* lpadesc;
 
-				/// <summary>With VT_USER_DEFINED, this is used to get a TypeInfo for the UDT.</summary>
 				[FieldOffset(0)]
 				internal uint hreftype;
 			}

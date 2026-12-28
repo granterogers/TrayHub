@@ -23,26 +23,13 @@ namespace Windows.Win32
 		{
 			private const int SpanLength = 8;
 
-			/// <summary>The length of the inline array.</summary>
 			internal readonly int Length => SpanLength;
 
 			internal winmdroot.NetworkManagement.WiFi.DOT11_PHY_TYPE _0,_1,_2,_3,_4,_5,_6,_7;
 
-			/// <summary>
-			/// Gets this inline array as a span.
-			/// </summary>
-			/// <remarks>
-			/// ⚠ Important ⚠: When this struct is on the stack, do not let the returned span outlive the stack frame that defines it.
-			/// </remarks>
 			[UnscopedRef]
 			internal unsafe Span<winmdroot.NetworkManagement.WiFi.DOT11_PHY_TYPE> AsSpan() => MemoryMarshal.CreateSpan(ref _0, SpanLength);
 
-			/// <summary>
-			/// Gets this inline array as a span.
-			/// </summary>
-			/// <remarks>
-			/// ⚠ Important ⚠: When this struct is on the stack, do not let the returned span outlive the stack frame that defines it.
-			/// </remarks>
 			[UnscopedRef]
 			internal unsafe readonly ReadOnlySpan<winmdroot.NetworkManagement.WiFi.DOT11_PHY_TYPE> AsReadOnlySpan() => MemoryMarshal.CreateReadOnlySpan(ref Unsafe.AsRef(in _0), SpanLength);
 

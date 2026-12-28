@@ -20,7 +20,6 @@ namespace Windows.Win32
 	[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 	internal static partial class Media_Audio_IControlInterface_Extensions
 	{
-		/// <inheritdoc cref="winmdroot.Media.Audio.IControlInterface.GetName(winmdroot.Foundation.PWSTR*)"/>
 		internal static unsafe void GetName(this winmdroot.Media.Audio.IControlInterface @this, out winmdroot.Foundation.PWSTR ppwstrName)
 		{
 			fixed (winmdroot.Foundation.PWSTR* ppwstrNameLocal = &ppwstrName)
@@ -29,7 +28,6 @@ namespace Windows.Win32
 			}
 		}
 
-		/// <inheritdoc cref="winmdroot.Media.Audio.IControlInterface.GetIID(global::System.Guid*)"/>
 		internal static unsafe void GetIID(this winmdroot.Media.Audio.IControlInterface @this, out global::System.Guid pIID)
 		{
 			fixed (global::System.Guid* pIIDLocal = &pIID)

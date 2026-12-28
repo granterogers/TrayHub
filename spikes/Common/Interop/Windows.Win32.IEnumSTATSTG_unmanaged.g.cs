@@ -24,7 +24,6 @@ namespace Windows.Win32
 		[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 		public unsafe partial struct IEnumSTATSTG_unmanaged
 			:IComIID		{
-			/// <inheritdoc cref="QueryInterface(global::System.Guid*, void**)"/>
 			public unsafe winmdroot.Foundation.HRESULT QueryInterface<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicFields)] T>(out T ppvObject)where T : class
 			{
 				void* __ppv = null;
@@ -57,7 +56,6 @@ namespace Windows.Win32
 				return ((delegate *unmanaged [Stdcall]<IEnumSTATSTG_unmanaged*,uint>)lpVtbl[2])((IEnumSTATSTG_unmanaged*)Unsafe.AsPointer(ref this));
 			}
 
-			/// <inheritdoc cref="Next(uint, winmdroot.System.Com.STATSTG*, uint*)"/>
 			public unsafe void Next(Span<winmdroot.System.Com.STATSTG> rgelt, out uint pceltFetched)
 			{
 				fixed (uint* pceltFetchedLocal = &pceltFetched)
@@ -69,7 +67,6 @@ namespace Windows.Win32
 				}
 			}
 
-			/// <inheritdoc cref="Next(uint, winmdroot.System.Com.STATSTG*, uint*)"/>
 			public unsafe void Next(Span<winmdroot.System.Com.STATSTG> rgelt)
 			{
 				fixed (winmdroot.System.Com.STATSTG* rgeltLocal = rgelt)
@@ -116,8 +113,6 @@ namespace Windows.Win32
 			} 
 			private void** lpVtbl;
 
-			/// <summary>The IID guid for this interface.</summary>
-			/// <value>{0000000d-0000-0000-c000-000000000046}</value>
 			public static readonly Guid IID_Guid = new Guid(0x0000000D, 0x0000, 0x0000, 0xC0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46);
 
 			static ref readonly Guid IComIID.Guid			{

@@ -19,17 +19,11 @@ namespace Windows.Win32
 {
 	namespace System.Com
 	{
-		/// <summary>Represents the bounds of one dimension of the array.</summary>
-		/// <remarks>
-		/// <para><see href="https://learn.microsoft.com/windows/win32/api/oaidl/ns-oaidl-safearraybound">Learn more about this API from learn.microsoft.com</see>.</para>
-		/// </remarks>
 		[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 		public partial struct SAFEARRAYBOUND
 		{
-			/// <summary>The number of elements in the dimension.</summary>
 			public uint cElements;
 
-			/// <summary>The lower bound of the dimension.</summary>
 			public int lLbound;
 		}
 	}

@@ -19,18 +19,12 @@ namespace Windows.Win32
 {
 	namespace Graphics.Dwm
 	{
-		/// <summary>The DWM_WINDOW_CORNER_PREFERENCE enumeration (dwmapi.h) specifies the rounded corner preference for a window.</summary>
-		/// <remarks></remarks>
 		[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 		internal enum DWM_WINDOW_CORNER_PREFERENCE
 		{
-			/// <summary>Let the system decide when to round window corners.</summary>
 			DWMWCP_DEFAULT = 0,
-			/// <summary>Never round window corners.</summary>
 			DWMWCP_DONOTROUND = 1,
-			/// <summary>Round the corners, if appropriate.</summary>
 			DWMWCP_ROUND = 2,
-			/// <summary>Round the corners if appropriate, with a small radius.</summary>
 			DWMWCP_ROUNDSMALL = 3,
 		}
 	}

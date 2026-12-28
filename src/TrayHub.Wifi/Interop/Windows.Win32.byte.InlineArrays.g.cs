@@ -21,33 +21,16 @@ namespace Windows.Win32
 	{
 		private const int SpanLength = 32;
 
-		/// <summary>The length of the inline array.</summary>
 		internal readonly int Length => SpanLength;
 
 		internal unsafe fixed byte Value[SpanLength];
 
-		/// <summary>
-		/// Gets a ref to an individual element of the inline array.
-		/// ⚠ Important ⚠: When this struct is on the stack, do not let the returned reference outlive the stack frame that defines it.
-		/// </summary>
 		[UnscopedRef]
 		internal unsafe ref byte this[int index] => ref Value[index];
 
-		/// <summary>
-		/// Gets this inline array as a span.
-		/// </summary>
-		/// <remarks>
-		/// ⚠ Important ⚠: When this struct is on the stack, do not let the returned span outlive the stack frame that defines it.
-		/// </remarks>
 		[UnscopedRef]
 		internal unsafe Span<byte> AsSpan() => MemoryMarshal.CreateSpan(ref Value[0], SpanLength);
 
-		/// <summary>
-		/// Gets this inline array as a span.
-		/// </summary>
-		/// <remarks>
-		/// ⚠ Important ⚠: When this struct is on the stack, do not let the returned span outlive the stack frame that defines it.
-		/// </remarks>
 		[UnscopedRef]
 		internal unsafe readonly ReadOnlySpan<byte> AsReadOnlySpan() => MemoryMarshal.CreateReadOnlySpan(ref Unsafe.AsRef(in Value[0]), SpanLength);
 

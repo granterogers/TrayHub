@@ -20,7 +20,6 @@ namespace Windows.Win32
 	[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 	internal static partial class Media_KernelStreaming_IKsControl_Extensions
 	{
-		/// <inheritdoc cref="winmdroot.Media.KernelStreaming.IKsControl.KsProperty(winmdroot.Media.KernelStreaming.KSIDENTIFIER*, uint, void*, uint, out uint)"/>
 		internal static unsafe void KsProperty(this winmdroot.Media.KernelStreaming.IKsControl @this, in winmdroot.Media.KernelStreaming.KSIDENTIFIER Property, uint PropertyLength, void* PropertyData, uint DataLength, out uint BytesReturned)
 		{
 			fixed (winmdroot.Media.KernelStreaming.KSIDENTIFIER* PropertyLocal = &Property)
@@ -29,7 +28,6 @@ namespace Windows.Win32
 			}
 		}
 
-		/// <inheritdoc cref="winmdroot.Media.KernelStreaming.IKsControl.KsMethod(winmdroot.Media.KernelStreaming.KSIDENTIFIER*, uint, void*, uint, out uint)"/>
 		internal static unsafe void KsMethod(this winmdroot.Media.KernelStreaming.IKsControl @this, in winmdroot.Media.KernelStreaming.KSIDENTIFIER Method, uint MethodLength, void* MethodData, uint DataLength, out uint BytesReturned)
 		{
 			fixed (winmdroot.Media.KernelStreaming.KSIDENTIFIER* MethodLocal = &Method)
@@ -38,7 +36,6 @@ namespace Windows.Win32
 			}
 		}
 
-		/// <inheritdoc cref="winmdroot.Media.KernelStreaming.IKsControl.KsEvent(winmdroot.Media.KernelStreaming.KSIDENTIFIER*, uint, void*, uint, out uint)"/>
 		internal static unsafe void KsEvent(this winmdroot.Media.KernelStreaming.IKsControl @this, in winmdroot.Media.KernelStreaming.KSIDENTIFIER Event, uint EventLength, void* EventData, uint DataLength, out uint BytesReturned)
 		{
 			fixed (winmdroot.Media.KernelStreaming.KSIDENTIFIER* EventLocal = &Event)

@@ -20,7 +20,6 @@ namespace Windows.Win32
 	[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 	public static partial class Media_Audio_IControlChangeNotify_Extensions
 	{
-		/// <inheritdoc cref="winmdroot.Media.Audio.IControlChangeNotify.OnNotify(uint, global::System.Guid*)"/>
 		public static unsafe void OnNotify(this winmdroot.Media.Audio.IControlChangeNotify @this, uint dwSenderProcessId, [Optional] global::System.Guid? pguidEventContext)
 		{
 			global::System.Guid pguidEventContextLocal = pguidEventContext ?? default(global::System.Guid);

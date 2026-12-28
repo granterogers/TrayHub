@@ -23,7 +23,6 @@ namespace Windows.Win32
 		[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 		internal unsafe partial struct ITypeComp_unmanaged
 			:IComIID		{
-			/// <inheritdoc cref="QueryInterface(global::System.Guid*, void**)"/>
 			internal unsafe winmdroot.Foundation.HRESULT QueryInterface<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicFields)] T>(out T ppvObject)where T : class
 			{
 				void* __ppv = null;
@@ -56,7 +55,6 @@ namespace Windows.Win32
 				return ((delegate *unmanaged [Stdcall]<ITypeComp_unmanaged*,uint>)lpVtbl[2])((ITypeComp_unmanaged*)Unsafe.AsPointer(ref this));
 			}
 
-			/// <inheritdoc cref="Bind(winmdroot.Foundation.PWSTR, uint, ushort, out winmdroot.System.Com.ITypeInfo_unmanaged*, winmdroot.System.Com.DESCKIND*, out winmdroot.System.Com.BINDPTR_unmanaged)"/>
 			[OverloadResolutionPriority(1)]
 			internal unsafe void Bind(winmdroot.Foundation.PWSTR szName, uint lHashVal, ushort wFlags, out winmdroot.System.Com.ITypeInfo_unmanaged* ppTInfo, out winmdroot.System.Com.DESCKIND pDescKind, out winmdroot.System.Com.BINDPTR_unmanaged pBindPtr)
 			{
@@ -90,8 +88,6 @@ namespace Windows.Win32
 			} 
 			private void** lpVtbl;
 
-			/// <summary>The IID guid for this interface.</summary>
-			/// <value>{00020403-0000-0000-c000-000000000046}</value>
 			internal static readonly Guid IID_Guid = new Guid(0x00020403, 0x0000, 0x0000, 0xC0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46);
 
 			static ref readonly Guid IComIID.Guid			{

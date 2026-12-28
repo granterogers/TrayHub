@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Windows.Win32;
 using Windows.Win32.Foundation;
 
@@ -30,6 +31,28 @@ public sealed class SingleInstance : IDisposable
         }
 
         return null;
+    }
+
+    /// <summary>Asks a running copy to close, and waits until it has. True if none is left running.</summary>
+    public static bool AskToExit(TimeSpan limit)
+    {
+        HWND window = PInvoke.FindWindow(TrayIcon.WindowClass, null);
+        if (window.IsNull)
+        {
+            return true;
+        }
+
+        PInvoke.GetWindowThreadProcessId(window, out uint id);
+        try
+        {
+            using Process process = Process.GetProcessById((int)id);
+            PInvoke.PostMessage(window, TrayIcon.ExitMessage, default, default);
+            return process.WaitForExit(limit);
+        }
+        catch (ArgumentException)
+        {
+            return true;   // It closed by itself in between.
+        }
     }
 
     public void Dispose()

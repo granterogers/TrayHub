@@ -23,7 +23,6 @@ namespace Windows.Win32
 		[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 		public unsafe partial struct IRecordInfo_unmanaged
 			:IComIID		{
-			/// <inheritdoc cref="QueryInterface(global::System.Guid*, void**)"/>
 			public unsafe winmdroot.Foundation.HRESULT QueryInterface<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicFields)] T>(out T ppvObject)where T : class
 			{
 				void* __ppv = null;
@@ -71,7 +70,6 @@ namespace Windows.Win32
 				((delegate *unmanaged [Stdcall]<IRecordInfo_unmanaged*,void* ,void* ,winmdroot.Foundation.HRESULT>)lpVtbl[5])((IRecordInfo_unmanaged*)Unsafe.AsPointer(ref this), pvExisting, pvNew).ThrowOnFailure();
 			}
 
-			/// <inheritdoc cref="GetGuid(global::System.Guid*)"/>
 			[OverloadResolutionPriority(1)]
 			public unsafe void GetGuid(out global::System.Guid pguid)
 			{
@@ -86,7 +84,6 @@ namespace Windows.Win32
 				((delegate *unmanaged [Stdcall]<IRecordInfo_unmanaged*,global::System.Guid* ,winmdroot.Foundation.HRESULT>)lpVtbl[6])((IRecordInfo_unmanaged*)Unsafe.AsPointer(ref this), pguid).ThrowOnFailure();
 			}
 
-			/// <inheritdoc cref="GetName(winmdroot.Foundation.BSTR*)"/>
 			[OverloadResolutionPriority(1)]
 			public unsafe void GetName(out global::Windows.Win32.SysFreeStringSafeHandle pbstrName)
 			{
@@ -112,7 +109,6 @@ namespace Windows.Win32
 				((delegate *unmanaged [Stdcall]<IRecordInfo_unmanaged*,out winmdroot.System.Com.ITypeInfo_unmanaged* ,winmdroot.Foundation.HRESULT>)lpVtbl[9])((IRecordInfo_unmanaged*)Unsafe.AsPointer(ref this), out ppTypeInfo).ThrowOnFailure();
 			}
 
-			/// <inheritdoc cref="GetField(void*, winmdroot.Foundation.PCWSTR, out winmdroot.System.Variant.VARIANT_unmanaged)"/>
 			[OverloadResolutionPriority(1)]
 			public unsafe void GetField(void* pvData, string szFieldName, out winmdroot.System.Variant.VARIANT_unmanaged pvarField)
 			{
@@ -127,7 +123,6 @@ namespace Windows.Win32
 				((delegate *unmanaged [Stdcall]<IRecordInfo_unmanaged*,void* ,winmdroot.Foundation.PCWSTR ,out winmdroot.System.Variant.VARIANT_unmanaged ,winmdroot.Foundation.HRESULT>)lpVtbl[10])((IRecordInfo_unmanaged*)Unsafe.AsPointer(ref this), pvData, szFieldName, out pvarField).ThrowOnFailure();
 			}
 
-			/// <inheritdoc cref="GetFieldNoCopy(void*, winmdroot.Foundation.PCWSTR, out winmdroot.System.Variant.VARIANT_unmanaged, void**)"/>
 			[OverloadResolutionPriority(1)]
 			public unsafe void GetFieldNoCopy(void* pvData, string szFieldName, out winmdroot.System.Variant.VARIANT_unmanaged pvarField, out void* ppvDataCArray)
 			{
@@ -145,7 +140,6 @@ namespace Windows.Win32
 				((delegate *unmanaged [Stdcall]<IRecordInfo_unmanaged*,void* ,winmdroot.Foundation.PCWSTR ,out winmdroot.System.Variant.VARIANT_unmanaged ,void** ,winmdroot.Foundation.HRESULT>)lpVtbl[11])((IRecordInfo_unmanaged*)Unsafe.AsPointer(ref this), pvData, szFieldName, out pvarField, ppvDataCArray).ThrowOnFailure();
 			}
 
-			/// <inheritdoc cref="PutField(uint, void*, winmdroot.Foundation.PCWSTR, in winmdroot.System.Variant.VARIANT_unmanaged)"/>
 			[OverloadResolutionPriority(1)]
 			public unsafe void PutField(uint wFlags, void* pvData, string szFieldName, in winmdroot.System.Variant.VARIANT_unmanaged pvarField)
 			{
@@ -160,7 +154,6 @@ namespace Windows.Win32
 				((delegate *unmanaged [Stdcall]<IRecordInfo_unmanaged*,uint ,void* ,winmdroot.Foundation.PCWSTR ,in winmdroot.System.Variant.VARIANT_unmanaged ,winmdroot.Foundation.HRESULT>)lpVtbl[12])((IRecordInfo_unmanaged*)Unsafe.AsPointer(ref this), wFlags, pvData, szFieldName, in pvarField).ThrowOnFailure();
 			}
 
-			/// <inheritdoc cref="PutFieldNoCopy(uint, void*, winmdroot.Foundation.PCWSTR, in winmdroot.System.Variant.VARIANT_unmanaged)"/>
 			[OverloadResolutionPriority(1)]
 			public unsafe void PutFieldNoCopy(uint wFlags, void* pvData, string szFieldName, in winmdroot.System.Variant.VARIANT_unmanaged pvarField)
 			{
@@ -175,7 +168,6 @@ namespace Windows.Win32
 				((delegate *unmanaged [Stdcall]<IRecordInfo_unmanaged*,uint ,void* ,winmdroot.Foundation.PCWSTR ,in winmdroot.System.Variant.VARIANT_unmanaged ,winmdroot.Foundation.HRESULT>)lpVtbl[13])((IRecordInfo_unmanaged*)Unsafe.AsPointer(ref this), wFlags, pvData, szFieldName, in pvarField).ThrowOnFailure();
 			}
 
-			/// <inheritdoc cref="GetFieldNames(ref uint, winmdroot.Foundation.BSTR*)"/>
 			[OverloadResolutionPriority(1)]
 			public unsafe void GetFieldNames(ref uint pcNames, Span<winmdroot.Foundation.BSTR> rgBstrNames)
 			{
@@ -200,7 +192,6 @@ namespace Windows.Win32
 				return ((delegate *unmanaged [Stdcall]<IRecordInfo_unmanaged*,void*>)lpVtbl[16])((IRecordInfo_unmanaged*)Unsafe.AsPointer(ref this));
 			}
 
-			/// <inheritdoc cref="RecordCreateCopy(void*, void**)"/>
 			[OverloadResolutionPriority(1)]
 			public unsafe void RecordCreateCopy(void* pvSource, out void* ppvDest)
 			{
@@ -262,8 +253,6 @@ namespace Windows.Win32
 			} 
 			private void** lpVtbl;
 
-			/// <summary>The IID guid for this interface.</summary>
-			/// <value>{0000002f-0000-0000-c000-000000000046}</value>
 			public static readonly Guid IID_Guid = new Guid(0x0000002F, 0x0000, 0x0000, 0xC0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46);
 
 			static ref readonly Guid IComIID.Guid			{

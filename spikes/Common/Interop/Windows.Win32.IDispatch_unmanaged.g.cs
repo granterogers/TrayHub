@@ -23,7 +23,6 @@ namespace Windows.Win32
 		[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 		public unsafe partial struct IDispatch_unmanaged
 			:IComIID		{
-			/// <inheritdoc cref="QueryInterface(global::System.Guid*, void**)"/>
 			public unsafe winmdroot.Foundation.HRESULT QueryInterface<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicFields)] T>(out T ppvObject)where T : class
 			{
 				void* __ppv = null;
@@ -66,7 +65,6 @@ namespace Windows.Win32
 				((delegate *unmanaged [Stdcall]<IDispatch_unmanaged*,uint ,uint ,out winmdroot.System.Com.ITypeInfo_unmanaged* ,winmdroot.Foundation.HRESULT>)lpVtbl[4])((IDispatch_unmanaged*)Unsafe.AsPointer(ref this), iTInfo, lcid, out ppTInfo).ThrowOnFailure();
 			}
 
-			/// <inheritdoc cref="GetIDsOfNames(global::System.Guid*, winmdroot.Foundation.PWSTR*, uint, uint, out int)"/>
 			public unsafe void GetIDsOfNames(in global::System.Guid riid, ReadOnlySpan<winmdroot.Foundation.PWSTR> rgszNames, uint lcid, out int rgDispId)
 			{
 				fixed (winmdroot.Foundation.PWSTR* rgszNamesLocal = rgszNames)
@@ -83,7 +81,6 @@ namespace Windows.Win32
 				((delegate *unmanaged [Stdcall]<IDispatch_unmanaged*,global::System.Guid* ,winmdroot.Foundation.PWSTR* ,uint ,uint ,out int ,winmdroot.Foundation.HRESULT>)lpVtbl[5])((IDispatch_unmanaged*)Unsafe.AsPointer(ref this), riid, rgszNames, cNames, lcid, out rgDispId).ThrowOnFailure();
 			}
 
-			/// <inheritdoc cref="Invoke(int, global::System.Guid*, uint, winmdroot.System.Com.DISPATCH_FLAGS, in winmdroot.System.Com.DISPPARAMS_unmanaged, out winmdroot.System.Variant.VARIANT_unmanaged, out winmdroot.System.Com.EXCEPINFO_unmanaged, uint*)"/>
 			[OverloadResolutionPriority(1)]
 			public unsafe void Invoke(int dispIdMember, in global::System.Guid riid, uint lcid, winmdroot.System.Com.DISPATCH_FLAGS wFlags, in winmdroot.System.Com.DISPPARAMS_unmanaged pDispParams, out winmdroot.System.Variant.VARIANT_unmanaged pVarResult, out winmdroot.System.Com.EXCEPINFO_unmanaged pExcepInfo, out uint puArgErr)
 			{
@@ -96,7 +93,6 @@ namespace Windows.Win32
 				}
 			}
 
-			/// <inheritdoc cref="Invoke(int, global::System.Guid*, uint, winmdroot.System.Com.DISPATCH_FLAGS, in winmdroot.System.Com.DISPPARAMS_unmanaged, out winmdroot.System.Variant.VARIANT_unmanaged, out winmdroot.System.Com.EXCEPINFO_unmanaged, uint*)"/>
 			public unsafe void Invoke(int dispIdMember, in global::System.Guid riid, uint lcid, winmdroot.System.Com.DISPATCH_FLAGS wFlags, in winmdroot.System.Com.DISPPARAMS_unmanaged pDispParams, out winmdroot.System.Variant.VARIANT_unmanaged pVarResult, out winmdroot.System.Com.EXCEPINFO_unmanaged pExcepInfo)
 			{
 				fixed (global::System.Guid* riidLocal = &riid)
@@ -128,8 +124,6 @@ namespace Windows.Win32
 			} 
 			private void** lpVtbl;
 
-			/// <summary>The IID guid for this interface.</summary>
-			/// <value>{00020400-0000-0000-c000-000000000046}</value>
 			public static readonly Guid IID_Guid = new Guid(0x00020400, 0x0000, 0x0000, 0xC0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46);
 
 			static ref readonly Guid IComIID.Guid			{

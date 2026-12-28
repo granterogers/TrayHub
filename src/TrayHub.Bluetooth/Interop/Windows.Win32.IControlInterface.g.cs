@@ -24,26 +24,8 @@ namespace Windows.Win32
 		[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 		internal interface IControlInterface
 		{
-			/// <summary>The GetName method gets the friendly name for the audio function that the control interface encapsulates.</summary>
-			/// <param name="ppwstrName">Pointer to a string pointer into which the method writes the address of a null-terminated, wide-character string that contains the friendly name. The method allocates the storage for the string. The caller is responsible for freeing the storage, when it is no longer needed, by calling the <b>CoTaskMemFree</b> function. If the <b>GetName</b> call fails,  <i>*ppwstrName</i> is <b>NULL</b>. For information about <b>CoTaskMemFree</b>, see the Windows SDK documentation.</param>
-			/// <returns>
-			/// <para>If the method succeeds, it returns S_OK. If it fails, possible return codes include, but are not limited to, the values shown in the following table. </para>
-			/// <para>This doc was truncated.</para>
-			/// </returns>
-			/// <remarks>As an example of a friendly name, a subunit with an <a href="https://docs.microsoft.com/windows/desktop/api/devicetopology/nn-devicetopology-iaudiopeakmeter">IAudioPeakMeter</a> interface might have the friendly name "peak meter".</remarks>
 			unsafe void GetName(winmdroot.Foundation.PWSTR* ppwstrName);
 
-			/// <summary>The GetIID method gets the interface ID of the function-specific control interface of the part.</summary>
-			/// <param name="pIID">Pointer to a GUID variable into which the method writes the interface ID of the function-specific control interface of the part. For more information, see Remarks.</param>
-			/// <returns>
-			/// <para>If the method succeeds, it returns S_OK. If it fails, possible return codes include, but are not limited to, the values shown in the following table. </para>
-			/// <para>This doc was truncated.</para>
-			/// </returns>
-			/// <remarks>
-			/// <para>An object that represents a part (connector or subunit) has two control interfaces. The first is a generic control interface, <a href="https://docs.microsoft.com/windows/desktop/api/devicetopology/nn-devicetopology-icontrolinterface">IControlInterface</a>, which has methods that are common to all types of controls. The second is a function-specific control interface that has methods that apply to a particular type of control. The <b>GetIID</b> method gets the interface ID of the second control interface. The client can supply this interface ID to the <a href="https://docs.microsoft.com/windows/desktop/api/devicetopology/nf-devicetopology-ipart-activate">IPart::Activate</a> method to create an instance of the part's function-specific interface. The method gets one of the function-specific interface IDs shown in the following table. </para>
-			/// <para>This doc was truncated.</para>
-			/// <para><see href="https://learn.microsoft.com/windows/win32/api/devicetopology/nf-devicetopology-icontrolinterface-getiid#">Read more on learn.microsoft.com</see>.</para>
-			/// </remarks>
 			unsafe void GetIID(global::System.Guid* pIID);
 		}
 	}

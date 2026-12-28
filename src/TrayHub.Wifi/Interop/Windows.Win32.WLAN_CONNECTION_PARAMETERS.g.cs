@@ -19,42 +19,19 @@ namespace Windows.Win32
 {
 	namespace NetworkManagement.WiFi
 	{
-		/// <summary>Specifies the parameters used when using the WlanConnect function.</summary>
-		/// <remarks>
-		/// <para><see href="https://learn.microsoft.com/windows/win32/api/wlanapi/ns-wlanapi-wlan_connection_parameters">Learn more about this API from learn.microsoft.com</see>.</para>
-		/// </remarks>
 		[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 		internal partial struct WLAN_CONNECTION_PARAMETERS
 		{
-			/// <summary>
-			/// <para>A <a href="https://docs.microsoft.com/windows/desktop/api/wlanapi/ne-wlanapi-wlan_connection_mode">WLAN_CONNECTION_MODE</a> value that specifies the mode of connection. <b>Windows XP with SP3 and Wireless LAN API for Windows XP with SP2:  </b>Only the <b>wlan_connection_mode_profile</b>  value is supported.</para>
-			/// <para><see href="https://learn.microsoft.com/windows/win32/api/wlanapi/ns-wlanapi-wlan_connection_parameters#members">Read more on learn.microsoft.com</see>.</para>
-			/// </summary>
 			internal winmdroot.NetworkManagement.WiFi.WLAN_CONNECTION_MODE wlanConnectionMode;
 
-			/// <summary>
-			/// <para>Specifies the profile being used for the connection. If  <b>wlanConnectionMode</b> is set to <b>wlan_connection_mode_profile</b>, then <b>strProfile</b> specifies the name of the profile used for the connection. If <b>wlanConnectionMode</b> is set to <b>wlan_connection_mode_temporary_profile</b>, then <b>strProfile</b> specifies the XML representation of the profile used for the connection. If <b>wlanConnectionMode</b> is set to <b>wlan_connection_mode_discovery_secure</b> or <b>wlan_connection_mode_discovery_unsecure</b>, then <b>strProfile</b> should be set to <b>NULL</b>. <b>Windows XP with SP3 and Wireless LAN API for Windows XP with SP2:  </b>The profile must meet the compatibility criteria described in <a href="https://docs.microsoft.com/windows/desktop/NativeWiFi/wireless-profile-compatibility">Wireless Profile Compatibility</a>.</para>
-			/// <para><see href="https://learn.microsoft.com/windows/win32/api/wlanapi/ns-wlanapi-wlan_connection_parameters#members">Read more on learn.microsoft.com</see>.</para>
-			/// </summary>
 			internal winmdroot.Foundation.PCWSTR strProfile;
 
-			/// <summary>Pointer to a <a href="https://docs.microsoft.com/windows/desktop/NativeWiFi/dot11-ssid">DOT11_SSID</a> structure that specifies the SSID of the network to connect to.  This parameter is optional. When set to <b>NULL</b>, all SSIDs in the profile will be tried.  This parameter must not be <b>NULL</b> if <a href="https://docs.microsoft.com/windows/desktop/api/wlanapi/ne-wlanapi-wlan_connection_mode">WLAN_CONNECTION_MODE</a> is set to <b>wlan_connection_mode_discovery_secure</b> or <b>wlan_connection_mode_discovery_unsecure</b>.</summary>
 			internal unsafe winmdroot.NetworkManagement.WiFi.DOT11_SSID* pDot11Ssid;
 
-			/// <summary>
-			/// <para>Pointer to a <a href="https://docs.microsoft.com/windows/desktop/NativeWiFi/dot11-bssid-list">DOT11_BSSID_LIST</a> structure that contains the list of basic service set (BSS) identifiers desired for the connection. <b>Windows XP with SP3 and Wireless LAN API for Windows XP with SP2:  </b>This member must be <b>NULL</b>.</para>
-			/// <para><see href="https://learn.microsoft.com/windows/win32/api/wlanapi/ns-wlanapi-wlan_connection_parameters#members">Read more on learn.microsoft.com</see>.</para>
-			/// </summary>
 			internal unsafe winmdroot.NetworkManagement.WiFi.DOT11_BSSID_LIST* pDesiredBssidList;
 
-			/// <summary>A <a href="https://docs.microsoft.com/windows/desktop/NativeWiFi/dot11-bss-type">DOT11_BSS_TYPE</a> value that indicates the BSS type of the network.  If a profile is provided, this BSS type must be the same as the one in the profile.</summary>
 			internal winmdroot.NetworkManagement.WiFi.DOT11_BSS_TYPE dot11BssType;
 
-			/// <summary>
-			/// <para>The following table shows flags used to specify the connection parameters. </para>
-			/// <para>This doc was truncated.</para>
-			/// <para><see href="https://learn.microsoft.com/windows/win32/api/wlanapi/ns-wlanapi-wlan_connection_parameters#members">Read more on learn.microsoft.com</see>.</para>
-			/// </summary>
 			internal uint dwFlags;
 		}
 	}

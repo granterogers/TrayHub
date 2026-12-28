@@ -19,26 +19,11 @@ namespace Windows.Win32
 {
 	namespace NetworkManagement.WiFi
 	{
-		/// <summary>Basic information about a profile.</summary>
-		/// <remarks>
-		/// <para><see href="https://learn.microsoft.com/windows/win32/api/wlanapi/ns-wlanapi-wlan_profile_info">Learn more about this API from learn.microsoft.com</see>.</para>
-		/// </remarks>
 		[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 		internal partial struct WLAN_PROFILE_INFO
 		{
-			/// <summary>
-			/// <para>The name of the profile.  This value may be the name of a domain if the profile is for provisioning. Profile names are case-sensitive. This string must be NULL-terminated. <b>Windows XP with SP3 and Wireless LAN API for Windows XP with SP2:  </b>The name of the profile is derived automatically from the SSID of the wireless network. For infrastructure network profiles, the name of the profile is the SSID of the network. For ad hoc network profiles, the name of the profile is the SSID of the ad hoc network followed by <c>-adhoc</c>.</para>
-			/// <para><see href="https://learn.microsoft.com/windows/win32/api/wlanapi/ns-wlanapi-wlan_profile_info#members">Read more on learn.microsoft.com</see>.</para>
-			/// </summary>
 			internal winmdroot.__char_256 strProfileName;
 
-			/// <summary>
-			/// <para>A set of flags specifying settings for wireless profile. These values are defined in the <i>Wlanapi.h</i> header file. <b>Windows XP with SP3 and Wireless LAN API for Windows XP with SP2:  </b><i>dwFlags</i> must be 0. Per-user profiles are not supported.</para>
-			/// <para>Combinations of these flag bits are possible</para>
-			/// <para></para>
-			/// <para>This doc was truncated.</para>
-			/// <para><see href="https://learn.microsoft.com/windows/win32/api/wlanapi/ns-wlanapi-wlan_profile_info#members">Read more on learn.microsoft.com</see>.</para>
-			/// </summary>
 			internal uint dwFlags;
 		}
 	}

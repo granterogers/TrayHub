@@ -19,26 +19,15 @@ namespace Windows.Win32
 {
 	namespace NetworkManagement.WiFi
 	{
-		/// <summary>Contains a list of wireless profile information.</summary>
-		/// <remarks>
-		/// <para><see href="https://learn.microsoft.com/windows/win32/api/wlanapi/ns-wlanapi-wlan_profile_info_list">Learn more about this API from learn.microsoft.com</see>.</para>
-		/// </remarks>
 		[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 		public partial struct WLAN_PROFILE_INFO_LIST
 		{
-			/// <summary>The number of wireless profile entries in the <b>ProfileInfo</b> member.</summary>
 			public uint dwNumberOfItems;
 
-			/// <summary>
-			/// <para>The index of the current item.  The index of the first item is 0. The <b>dwIndex</b> member must be less than the <b>dwNumberOfItems</b> member. This member is not used by the wireless service. Applications can use this member when processing individual profiles in the   <b>WLAN_PROFILE_INFO_LIST</b> structure. When an application passes this structure from one function to another, it can set the value of <b>dwIndex</b> to the index of the item currently being processed. This can help an application maintain state. <b>dwIndex</b> should always be initialized before use.</para>
-			/// <para><see href="https://learn.microsoft.com/windows/win32/api/wlanapi/ns-wlanapi-wlan_profile_info_list#members">Read more on learn.microsoft.com</see>.</para>
-			/// </summary>
 			public uint dwIndex;
 
-			/// <summary>An array of <a href="https://docs.microsoft.com/windows/desktop/api/wlanapi/ns-wlanapi-wlan_profile_info">WLAN_PROFILE_INFO</a> structures containing interface information. The number of items in the array is specified in the <b>dwNumberOfItems</b> member.</summary>
 			public global::Windows.Win32.VariableLengthInlineArray<winmdroot.NetworkManagement.WiFi.WLAN_PROFILE_INFO> ProfileInfo;
 
-			/// <summary>Computes the amount of memory that must be allocated to store this struct, including the specified number of elements in the variable length inline array at the end.</summary>
 			public static unsafe int SizeOf(int count)
 			{
 				int v = sizeof(WLAN_PROFILE_INFO_LIST);

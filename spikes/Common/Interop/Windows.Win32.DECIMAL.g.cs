@@ -19,17 +19,13 @@ namespace Windows.Win32
 {
 	namespace Foundation
 	{
-		/// <summary>The DECIMAL structure represents a decimal data type that provides a sign and scale for a number.</summary>
-		/// <remarks></remarks>
 		[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 		public partial struct DECIMAL
 		{
-			/// <summary>Reserved.</summary>
 			public ushort wReserved;
 
 			public _Anonymous1_e__Union Anonymous1;
 
-			/// <summary>The high 32 bits of the number.</summary>
 			public uint Hi32;
 
 			public _Anonymous2_e__Union Anonymous2;
@@ -52,27 +48,21 @@ namespace Windows.Win32
 
 			public static implicit operator DECIMAL(decimal value) => new DECIMAL(value);
 
-			/// <inheritdoc cref="_Anonymous1_e__Union._Anonymous_e__Struct.scale"/>
 			[UnscopedRef]
 			public ref byte scale => ref this.Anonymous1.Anonymous.scale;
 
-			/// <inheritdoc cref="_Anonymous1_e__Union._Anonymous_e__Struct.sign"/>
 			[UnscopedRef]
 			public ref byte sign => ref this.Anonymous1.Anonymous.sign;
 
-			/// <inheritdoc cref="_Anonymous1_e__Union.signscale"/>
 			[UnscopedRef]
 			public ref ushort signscale => ref this.Anonymous1.signscale;
 
-			/// <inheritdoc cref="_Anonymous2_e__Union._Anonymous_e__Struct.Lo32"/>
 			[UnscopedRef]
 			public ref uint Lo32 => ref this.Anonymous2.Anonymous.Lo32;
 
-			/// <inheritdoc cref="_Anonymous2_e__Union._Anonymous_e__Struct.Mid32"/>
 			[UnscopedRef]
 			public ref uint Mid32 => ref this.Anonymous2.Anonymous.Mid32;
 
-			/// <inheritdoc cref="_Anonymous2_e__Union.Lo64"/>
 			[UnscopedRef]
 			public ref ulong Lo64 => ref this.Anonymous2.Lo64;
 
@@ -83,25 +73,20 @@ namespace Windows.Win32
 				[FieldOffset(0)]
 				public _Anonymous_e__Struct Anonymous;
 
-				/// <summary>The sign and number of decimal places.</summary>
 				[FieldOffset(0)]
 				public ushort signscale;
 
-				/// <inheritdoc cref="_Anonymous_e__Struct.scale"/>
 				[UnscopedRef]
 				public ref byte scale => ref this.Anonymous.scale;
 
-				/// <inheritdoc cref="_Anonymous_e__Struct.sign"/>
 				[UnscopedRef]
 				public ref byte sign => ref this.Anonymous.sign;
 
 				[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 				public partial struct _Anonymous_e__Struct
 				{
-					/// <summary>The number of decimal places for the number. Valid values are from 0 to 28. So 12.345 is represented as 12345 with a scale of 3.</summary>
 					public byte scale;
 
-					/// <summary>Indicates the sign; 0 for positive numbers or DECIMAL_NEG for negative numbers. So -1 is represented as 1 with the DECIMAL_NEG bit set.</summary>
 					public byte sign;
 				}
 			}
@@ -113,25 +98,20 @@ namespace Windows.Win32
 				[FieldOffset(0)]
 				public _Anonymous_e__Struct Anonymous;
 
-				/// <summary>The low 32 bits of the number.</summary>
 				[FieldOffset(0)]
 				public ulong Lo64;
 
-				/// <inheritdoc cref="_Anonymous_e__Struct.Lo32"/>
 				[UnscopedRef]
 				public ref uint Lo32 => ref this.Anonymous.Lo32;
 
-				/// <inheritdoc cref="_Anonymous_e__Struct.Mid32"/>
 				[UnscopedRef]
 				public ref uint Mid32 => ref this.Anonymous.Mid32;
 
 				[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 				public partial struct _Anonymous_e__Struct
 				{
-					/// <summary>The low 32 bits of the number.</summary>
 					public uint Lo32;
 
-					/// <summary>The middle 32 bits of the number.</summary>
 					public uint Mid32;
 				}
 			}

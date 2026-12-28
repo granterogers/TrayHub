@@ -24,96 +24,20 @@ namespace Windows.Win32
 		[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 		internal interface IConnector
 		{
-			/// <summary>The GetType method gets the type of this connector.</summary>
-			/// <param name="pType">
-			/// <para>Pointer to a variable into which the method writes the connector type. The connector type is one of the following <a href="https://docs.microsoft.com/windows/win32/api/devicetopology/ne-devicetopology-connectortype">ConnectorType</a> enumeration constants: Unknown_Connector Physical_Internal Physical_External Software_IO Software_Fixed Network</para>
-			/// <para><see href="https://learn.microsoft.com/windows/win32/api/devicetopology/nf-devicetopology-iconnector-gettype#parameters">Read more on learn.microsoft.com</see>.</para>
-			/// </param>
-			/// <returns>
-			/// <para>If the method succeeds, it returns S_OK. If it fails, possible return codes include, but are not limited to, the values shown in the following table. </para>
-			/// <para>This doc was truncated.</para>
-			/// </returns>
-			/// <remarks>
-			/// <para>A connector corresponds to a "pin" in kernel streaming (KS) terminology. The mapping of KS pins to connectors is as follows: </para>
-			/// <para>This doc was truncated.</para>
-			/// <para><see href="https://learn.microsoft.com/windows/win32/api/devicetopology/nf-devicetopology-iconnector-gettype#">Read more on learn.microsoft.com</see>.</para>
-			/// </remarks>
 			unsafe void GetType(winmdroot.Media.Audio.ConnectorType* pType);
 
-			/// <summary>The GetDataFlow method gets the direction of data flow through this connector.</summary>
-			/// <param name="pFlow">
-			/// <para>Pointer to a variable into which the method writes the data-flow direction. The direction is one of the following <a href="https://docs.microsoft.com/windows/win32/api/devicetopology/ne-devicetopology-dataflow">DataFlow</a> enumeration values: In Out If data flows into the device through the connector, the data-flow direction is In. Otherwise, the data-flow direction is Out.</para>
-			/// <para><see href="https://learn.microsoft.com/windows/win32/api/devicetopology/nf-devicetopology-iconnector-getdataflow#parameters">Read more on learn.microsoft.com</see>.</para>
-			/// </param>
-			/// <returns>
-			/// <para>If the method succeeds, it returns S_OK. If it fails, possible return codes include, but are not limited to, the values shown in the following table. </para>
-			/// <para>This doc was truncated.</para>
-			/// </returns>
-			/// <remarks>For a code example that calls this method, see the implementation of the SelectCaptureDevice function in <a href="https://docs.microsoft.com/windows/desktop/CoreAudio/device-topologies">Device Topologies</a>.</remarks>
 			unsafe void GetDataFlow(winmdroot.Media.Audio.DataFlow* pFlow);
 
-			/// <summary>The ConnectTo method connects this connector to a connector in another device-topology object.</summary>
-			/// <param name="pConnectTo">The other connector. This parameter points to the <a href="https://docs.microsoft.com/windows/desktop/api/devicetopology/nn-devicetopology-iconnector">IConnector</a> interface of the connector object that represents the connector in the other device topology. The caller is responsible for releasing its counted reference to the <b>IConnector</b> interface when it is no longer needed. The <b>ConnectTo</b> method obtains its own reference to this interface.</param>
-			/// <returns>
-			/// <para>If the method succeeds, it returns S_OK. If it fails, possible return codes include, but are not limited to, the values shown in the following table. </para>
-			/// <para>This doc was truncated.</para>
-			/// </returns>
-			/// <remarks>
-			/// <para><see href="https://learn.microsoft.com/windows/win32/api/devicetopology/nf-devicetopology-iconnector-connectto">Learn more about this API from learn.microsoft.com</see>.</para>
-			/// </remarks>
 			void ConnectTo(winmdroot.Media.Audio.IConnector pConnectTo);
 
-			/// <summary>The Disconnect method disconnects this connector from another connector.</summary>
-			/// <returns>
-			/// <para>If the method succeeds, it returns S_OK. If it fails, possible return codes include, but are not limited to, the values shown in the following table. </para>
-			/// <para>This doc was truncated.</para>
-			/// </returns>
-			/// <remarks>
-			/// <para><see href="https://learn.microsoft.com/windows/win32/api/devicetopology/nf-devicetopology-iconnector-disconnect">Learn more about this API from learn.microsoft.com</see>.</para>
-			/// </remarks>
 			void Disconnect();
 
-			/// <summary>The IsConnected method indicates whether this connector is connected to another connector.</summary>
-			/// <param name="pbConnected">Pointer to a <b>BOOL</b> variable into which the method writes the connection state. If the state is <b>TRUE</b>, this connector is connected to another connector. If <b>FALSE</b>, this connector is unconnected.</param>
-			/// <returns>
-			/// <para>If the method succeeds, it returns S_OK. If it fails, possible return codes include, but are not limited to, the values shown in the following table. </para>
-			/// <para>This doc was truncated.</para>
-			/// </returns>
-			/// <remarks>For a code example that calls the <b>IsConnected</b> method, see the implementation of the SelectCaptureDevice function in <a href="https://docs.microsoft.com/windows/desktop/CoreAudio/device-topologies">Device Topologies</a>.</remarks>
 			unsafe void IsConnected(winmdroot.Foundation.BOOL* pbConnected);
 
-			/// <summary>The GetConnectedTo method gets the connector to which this connector is connected.</summary>
-			/// <param name="ppConTo">Pointer to a pointer variable into which the method writes the address of the <a href="https://docs.microsoft.com/windows/desktop/api/devicetopology/nn-devicetopology-iconnector">IConnector</a> interface of the other connector object. Through this method, the caller obtains a counted reference to the interface. The caller is responsible for releasing the interface, when it is no longer needed, by calling the interface's <b>Release</b> method. If the <b>GetConnectedTo</b> call fails,  <i>*ppConTo</i> is <b>NULL</b>.</param>
-			/// <returns>
-			/// <para>If the method succeeds, it returns S_OK. If it fails, possible return codes include, but are not limited to, the values shown in the following table. </para>
-			/// <para>This doc was truncated.</para>
-			/// </returns>
-			/// <remarks>
-			/// <para>For code examples that call this method, see the implementations of the GetHardwareDeviceTopology and SelectCaptureDevice functions in <a href="https://docs.microsoft.com/windows/desktop/CoreAudio/device-topologies">Device Topologies</a>. For information about Software_IO connections, see <a href="https://docs.microsoft.com/windows/win32/api/devicetopology/ne-devicetopology-connectortype">ConnectorType Enumeration</a>. For information about the HRESULT_FROM_WIN32 macro, see the Windows SDK documentation. For information about the DEVICE_STATE_NOTPRESENT device state, see <a href="https://docs.microsoft.com/windows/desktop/CoreAudio/device-state-xxx-constants">DEVICE_STATE_XXX Constants</a>.</para>
-			/// <para><see href="https://learn.microsoft.com/windows/win32/api/devicetopology/nf-devicetopology-iconnector-getconnectedto#">Read more on learn.microsoft.com</see>.</para>
-			/// </remarks>
 			void GetConnectedTo(out winmdroot.Media.Audio.IConnector ppConTo);
 
-			/// <summary>The GetConnectorIdConnectedTo method gets the global ID of the connector, if any, that this connector is connected to.</summary>
-			/// <param name="ppwstrConnectorId">Pointer to a string pointer into which the method writes the address of a null-terminated, wide-character string that contains the other connector's global ID. The method allocates the storage for the string. The caller is responsible for freeing the storage, when it is no longer needed, by calling the <b>CoTaskMemFree</b> function. If the <b>GetConnectorIdConnectedTo</b> call fails,  <i>*ppwstrConnectorId</i> is <b>NULL</b>. For information about <b>CoTaskMemFree</b>, see the Windows SDK documentation.</param>
-			/// <returns>
-			/// <para>If the method succeeds, it returns S_OK. If it fails, possible return codes include, but are not limited to, the values shown in the following table. </para>
-			/// <para>This doc was truncated.</para>
-			/// </returns>
-			/// <remarks>A global ID is a string that uniquely identifies a part among all parts in all device topologies in the system. Clients should treat this string as opaque. That is, clients should not attempt to parse the contents of the string to obtain information about the part. The reason is that the string format is undefined and might change from one implementation of the DeviceTopology API to the next.</remarks>
 			unsafe void GetConnectorIdConnectedTo(winmdroot.Foundation.PWSTR* ppwstrConnectorId);
 
-			/// <summary>The GetDeviceIdConnectedTo method gets the device identifier of the audio device, if any, that this connector is connected to.</summary>
-			/// <param name="ppwstrDeviceId">Pointer to a string pointer into which the method writes the address of a null-terminated, wide-character string that contains the device identifier of the connected device. The method allocates the storage for the string. The caller is responsible for freeing the storage, when it is no longer needed, by calling the <b>CoTaskMemFree</b> function. If the <b>GetDeviceIdConnectedTo</b> call fails,  <i>*ppwstrDeviceId</i> is <b>NULL</b>. For information about <b>CoTaskMemFree</b>, see the Windows SDK documentation.</param>
-			/// <returns>
-			/// <para>If the method succeeds, it returns S_OK. If it fails, possible return codes include, but are not limited to, the values shown in the following table. </para>
-			/// <para>This doc was truncated.</para>
-			/// </returns>
-			/// <remarks>
-			/// <para>The device identifier obtained from this method can be used as an input parameter to the <a href="https://docs.microsoft.com/windows/desktop/api/mmdeviceapi/nf-mmdeviceapi-immdeviceenumerator-getdevice">IMMDeviceEnumerator::GetDevice</a> method. This method is functionally equivalent to, but more efficient than, the following series of method calls: </para>
-			/// <para>This doc was truncated.</para>
-			/// <para><see href="https://learn.microsoft.com/windows/win32/api/devicetopology/nf-devicetopology-iconnector-getdeviceidconnectedto#">Read more on learn.microsoft.com</see>.</para>
-			/// </remarks>
 			unsafe void GetDeviceIdConnectedTo(winmdroot.Foundation.PWSTR* ppwstrDeviceId);
 		}
 	}

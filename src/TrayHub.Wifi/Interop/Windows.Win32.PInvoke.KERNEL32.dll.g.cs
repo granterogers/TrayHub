@@ -18,22 +18,9 @@ using winmdroot = global::Windows.Win32;
 namespace Windows.Win32
 {
 
-	/// <content>
-	/// Contains extern methods from "KERNEL32.dll".
-	/// </content>
 	[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 	internal static partial class PInvoke
 	{
-		/// <summary>Closes an open object handle.</summary>
-		/// <param name="hObject">A valid handle to an open object.</param>
-		/// <returns>
-		/// <para>If the function succeeds, the return value is nonzero. If the function fails, the return value is zero. To get extended error information, call <a href="https://docs.microsoft.com/windows/desktop/api/errhandlingapi/nf-errhandlingapi-getlasterror">GetLastError</a>. If the application is running under a debugger,  the function will throw an exception if it receives either a  handle value that is not valid  or a pseudo-handle value. This can happen if you close a handle twice, or if you  call <b>CloseHandle</b> on a handle returned by the <a href="https://docs.microsoft.com/windows/desktop/api/fileapi/nf-fileapi-findfirstfilea">FindFirstFile</a> function instead of calling the <a href="https://docs.microsoft.com/windows/desktop/api/fileapi/nf-fileapi-findclose">FindClose</a> function.</para>
-		/// </returns>
-		/// <remarks>
-		/// <para>The <b>CloseHandle</b> function closes handles to the following objects: </para>
-		/// <para>This doc was truncated.</para>
-		/// <para><see href="https://learn.microsoft.com/windows/win32/api/handleapi/nf-handleapi-closehandle#">Read more on learn.microsoft.com</see>.</para>
-		/// </remarks>
 		[DllImport("KERNEL32.dll", ExactSpelling = true, SetLastError = true),DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
 		[SupportedOSPlatform("windows5.0")]
 		internal static extern winmdroot.Foundation.BOOL CloseHandle(winmdroot.Foundation.HANDLE hObject);

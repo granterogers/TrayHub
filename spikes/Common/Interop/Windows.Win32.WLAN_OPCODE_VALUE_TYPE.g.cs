@@ -19,18 +19,12 @@ namespace Windows.Win32
 {
 	namespace NetworkManagement.WiFi
 	{
-		/// <summary>The WLAN_OPCODE_VALUE_TYPE enumeration specifies the origin of automatic configuration (auto config) settings.</summary>
-		/// <remarks></remarks>
 		[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 		public enum WLAN_OPCODE_VALUE_TYPE
 		{
-			/// <summary>The auto config settings were queried, but the origin of the settings was not determined.</summary>
 			wlan_opcode_value_type_query_only = 0,
-			/// <summary>The auto config settings were set by group policy.</summary>
 			wlan_opcode_value_type_set_by_group_policy = 1,
-			/// <summary>The auto config settings were set by the user.</summary>
 			wlan_opcode_value_type_set_by_user = 2,
-			/// <summary>The auto config settings are invalid.</summary>
 			wlan_opcode_value_type_invalid = 3,
 		}
 	}

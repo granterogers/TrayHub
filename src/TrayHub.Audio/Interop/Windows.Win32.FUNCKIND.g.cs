@@ -19,22 +19,13 @@ namespace Windows.Win32
 {
 	namespace System.Com
 	{
-		/// <summary>Specifies the function type.</summary>
-		/// <remarks>
-		/// <para><see href="https://learn.microsoft.com/windows/win32/api/oaidl/ne-oaidl-funckind">Learn more about this API from learn.microsoft.com</see>.</para>
-		/// </remarks>
 		[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 		internal enum FUNCKIND
 		{
-			/// <summary>The function is accessed the same as PUREVIRTUAL, except the function has an implementation.</summary>
 			FUNC_VIRTUAL = 0,
-			/// <summary>The function is accessed through the virtual function table (VTBL), and takes an implicit this pointer.</summary>
 			FUNC_PUREVIRTUAL = 1,
-			/// <summary>The function is accessed by static address and takes an implicit this pointer.</summary>
 			FUNC_NONVIRTUAL = 2,
-			/// <summary>The function is accessed by static address and does not take an implicit this pointer.</summary>
 			FUNC_STATIC = 3,
-			/// <summary>The function can be accessed only through <a href="https://docs.microsoft.com/previous-versions/windows/desktop/api/oaidl/nn-oaidl-idispatch">IDispatch</a>.</summary>
 			FUNC_DISPATCH = 4,
 		}
 	}

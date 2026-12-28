@@ -19,106 +19,42 @@ namespace Windows.Win32
 {
 	namespace UI.Shell
 	{
-		/// <summary>Contains information that the system needs to display notifications in the notification area. Used by Shell_NotifyIcon. (Unicode)</summary>
-		/// <remarks>
-		/// <para>See <a href="https://msdn.microsoft.com/library/aa511497.aspx">Notifications</a> in the Windows User Experience Interaction Guidelines for more information on notification UI and content best practices. If you set the <b>NIF_INFO</b> flag in the <b>uFlags</b> member, the balloon-style notification is used. For more discussion of these notifications, see <a href="https://docs.microsoft.com/windows/desktop/Controls/using-tooltip-contro">Balloon tooltips</a>. No more than one balloon notification at a time can be displayed for the taskbar. If an application attempts to display a notification when one is already being displayed, the new notification is queued and displayed when the older notification goes away. In versions of Windows before Windows Vista, the new notification would not appear until the existing notification has been visible for at least the system minimum timeout length, regardless of the original notification's <b>uTimeout</b> value. If the user does not appear to be using the computer, the system does not count this time toward the timeout. Several members of this structure are only supported for Windows 2000 and later. To enable these members, include one of the following lines in your header:</para>
-		/// <para></para>
-		/// <para>This doc was truncated.</para>
-		/// <para><see href="https://learn.microsoft.com/windows/win32/api/shellapi/ns-shellapi-notifyicondataw#">Read more on learn.microsoft.com</see>.</para>
-		/// </remarks>
 		[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 		internal partial struct NOTIFYICONDATAW
 		{
-			/// <summary>
-			/// <para>Type: <b>DWORD</b> The size of this structure, in bytes.</para>
-			/// <para><see href="https://learn.microsoft.com/windows/win32/api/shellapi/ns-shellapi-notifyicondataw#members">Read more on learn.microsoft.com</see>.</para>
-			/// </summary>
 			internal uint cbSize;
 
-			/// <summary>
-			/// <para>Type: <b>HWND</b> A handle to the window that receives notifications associated with an icon in the notification area.</para>
-			/// <para><see href="https://learn.microsoft.com/windows/win32/api/shellapi/ns-shellapi-notifyicondataw#members">Read more on learn.microsoft.com</see>.</para>
-			/// </summary>
 			internal winmdroot.Foundation.HWND hWnd;
 
-			/// <summary>
-			/// <para>Type: <b>UINT</b> The application-defined identifier of the taskbar icon. The Shell uses either (<b>hWnd</b> plus <b>uID</b>) or <b>guidItem</b> to identify which icon to operate on when <a href="https://docs.microsoft.com/windows/desktop/api/shellapi/nf-shellapi-shell_notifyicona">Shell_NotifyIcon</a> is invoked. You can have multiple icons associated with a single <b>hWnd</b> by assigning each a different <b>uID</b>. If <b>guidItem</b> is specified, <b>uID</b> is ignored.</para>
-			/// <para><see href="https://learn.microsoft.com/windows/win32/api/shellapi/ns-shellapi-notifyicondataw#members">Read more on learn.microsoft.com</see>.</para>
-			/// </summary>
 			internal uint uID;
 
-			/// <summary>Type: <b>UINT</b></summary>
 			internal winmdroot.UI.Shell.NOTIFY_ICON_DATA_FLAGS uFlags;
 
-			/// <summary>
-			/// <para>Type: <b>UINT</b> An application-defined message identifier. The system uses this identifier to send notification messages to the window identified in <b>hWnd</b>. These notification messages are sent when a mouse event or hover occurs in the bounding rectangle of the icon, when the icon is selected or activated with the keyboard, or when those actions occur in the balloon notification.</para>
-			/// <para>When the <b>uVersion</b> member is either 0 or NOTIFYICON_VERSION, the <i>wParam</i> parameter of the message contains the identifier of the taskbar icon in which the event occurred. This identifier can be 32 bits in length. The <i>lParam</i> parameter holds the mouse or keyboard message associated with the event. For example, when the pointer moves over a taskbar icon, <i>lParam</i> is set to <a href="https://docs.microsoft.com/windows/desktop/inputdev/wm-mousemove">WM_MOUSEMOVE</a>. When the <b>uVersion</b> member is NOTIFYICON_VERSION_4, applications continue to receive notification events in the form of application-defined messages through the <b>uCallbackMessage</b> member, but the interpretation of the <i>lParam</i> and <i>wParam</i> parameters of that message is changed as follows: </para>
-			/// <para>This doc was truncated.</para>
-			/// <para><see href="https://learn.microsoft.com/windows/win32/api/shellapi/ns-shellapi-notifyicondataw#members">Read more on learn.microsoft.com</see>.</para>
-			/// </summary>
 			internal uint uCallbackMessage;
 
-			/// <summary>
-			/// <para>Type: <b>HICON</b> A handle to the icon to be added, modified, or deleted. Windows XP and later support icons of up to 32 BPP. If only a 16x16 pixel icon is provided, it is scaled to a larger size in a system set to a high dpi value. This can lead to an unattractive result. It is recommended that you provide both a 16x16 pixel icon and a 32x32 icon in your resource file. Use <a href="https://docs.microsoft.com/windows/desktop/api/commctrl/nf-commctrl-loadiconmetric">LoadIconMetric</a> to ensure that the correct icon is loaded and scaled appropriately. See Remarks for a code example.</para>
-			/// <para><see href="https://learn.microsoft.com/windows/win32/api/shellapi/ns-shellapi-notifyicondataw#members">Read more on learn.microsoft.com</see>.</para>
-			/// </summary>
 			internal winmdroot.UI.WindowsAndMessaging.HICON hIcon;
 
-			/// <summary>
-			/// <para>Type: <b>TCHAR[64]</b> A null-terminated string that specifies the text for a standard tooltip. It can have a maximum of 64 characters, including the terminating null character.</para>
-			/// <para>For Windows 2000 and later, <b>szTip</b> can have a maximum of 128 characters, including the terminating null character.</para>
-			/// <para><see href="https://learn.microsoft.com/windows/win32/api/shellapi/ns-shellapi-notifyicondataw#members">Read more on learn.microsoft.com</see>.</para>
-			/// </summary>
 			internal winmdroot.__char_128 szTip;
 
-			/// <summary>Type: <b>DWORD</b></summary>
 			internal winmdroot.UI.Shell.NOTIFY_ICON_STATE dwState;
 
-			/// <summary>
-			/// <para>Type: <b>DWORD</b> <b>Windows 2000 and later</b>. A value that specifies which bits of the <b>dwState</b> member are retrieved or modified. The possible values are the same as those for <b>dwState</b>. For example, setting this member to <b>NIS_HIDDEN</b> causes only the item's hidden state to be modified while the icon sharing bit is ignored regardless of its value.</para>
-			/// <para><see href="https://learn.microsoft.com/windows/win32/api/shellapi/ns-shellapi-notifyicondataw#members">Read more on learn.microsoft.com</see>.</para>
-			/// </summary>
 			internal winmdroot.UI.Shell.NOTIFY_ICON_STATE dwStateMask;
 
-			/// <summary>
-			/// <para>Type: <b>TCHAR[256]</b> <b>Windows 2000 and later</b>. A null-terminated string that specifies the text to display in a balloon notification. It can have a maximum of 256 characters, including the terminating null character, but should be restricted to 200 characters in English to accommodate localization. To remove the balloon notification from the UI, either delete the icon (with <a href="https://docs.microsoft.com/windows/desktop/api/shellapi/nf-shellapi-shell_notifyicona">NIM_DELETE</a>) or set the <b>NIF_INFO</b> flag in <b>uFlags</b> and set <b>szInfo</b> to an empty string.</para>
-			/// <para><see href="https://learn.microsoft.com/windows/win32/api/shellapi/ns-shellapi-notifyicondataw#members">Read more on learn.microsoft.com</see>.</para>
-			/// </summary>
 			internal winmdroot.__char_256 szInfo;
 
 			internal _Anonymous_e__Union Anonymous;
 
-			/// <summary>
-			/// <para>Type: <b>TCHAR[64]</b> <b>Windows 2000 and later</b>. A null-terminated string that specifies a title for a balloon notification. This title appears in a larger font immediately above the text. It can have a maximum of 64 characters, including the terminating null character, but should be restricted to 48 characters in English to accommodate localization.</para>
-			/// <para><see href="https://learn.microsoft.com/windows/win32/api/shellapi/ns-shellapi-notifyicondataw#members">Read more on learn.microsoft.com</see>.</para>
-			/// </summary>
 			internal winmdroot.__char_64 szInfoTitle;
 
-			/// <summary>
-			/// <para>Type: <b>DWORD</b> <b>Windows 2000 and later</b>. Flags that can be set to modify the behavior and appearance of a balloon notification. The icon is placed to the left of the title. If the <b>szInfoTitle</b> member is zero-length, the icon is not shown.</para>
-			/// <para><see href="https://learn.microsoft.com/windows/win32/api/shellapi/ns-shellapi-notifyicondataw#members">Read more on learn.microsoft.com</see>.</para>
-			/// </summary>
 			internal winmdroot.UI.Shell.NOTIFY_ICON_INFOTIP_FLAGS dwInfoFlags;
 
-			/// <summary>
-			/// <para>Type: <b>GUID</b> <b>Windows XP and later</b>.</para>
-			/// <para></para>
-			/// <para>This doc was truncated.</para>
-			/// <para><see href="https://learn.microsoft.com/windows/win32/api/shellapi/ns-shellapi-notifyicondataw#members">Read more on learn.microsoft.com</see>.</para>
-			/// </summary>
 			internal global::System.Guid guidItem;
 
-			/// <summary>
-			/// <para>Type: <b>HICON</b> <b>Windows Vista and later</b>. The handle of a customized notification icon provided by the application that should be used independently of the notification area icon. If this member is non-NULL and the NIIF_USER flag is set in the <b>dwInfoFlags</b> member, this icon is used as the notification icon. If this member is <b>NULL</b>, the legacy behavior is carried out.</para>
-			/// <para><see href="https://learn.microsoft.com/windows/win32/api/shellapi/ns-shellapi-notifyicondataw#members">Read more on learn.microsoft.com</see>.</para>
-			/// </summary>
 			internal winmdroot.UI.WindowsAndMessaging.HICON hBalloonIcon;
 
-			/// <inheritdoc cref="_Anonymous_e__Union.uTimeout"/>
 			[UnscopedRef]
 			internal ref uint uTimeout => ref this.Anonymous.uTimeout;
 
-			/// <inheritdoc cref="_Anonymous_e__Union.uVersion"/>
 			[UnscopedRef]
 			internal ref uint uVersion => ref this.Anonymous.uVersion;
 
@@ -126,18 +62,9 @@ namespace Windows.Win32
 			[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 			internal partial struct _Anonymous_e__Union
 			{
-				/// <summary>
-				/// <para>Type: <b>UINT</b> <b>Windows 2000 and later</b>.</para>
-				/// <para><div class="alert"><b>Note</b>  This member is deprecated as of Windows Vista. Notification display times are now based on system accessibility settings.</div> <div> </div> Union with <b>uVersion</b>. The timeout value, in milliseconds, for notification. The system enforces minimum and maximum timeout values. Values specified in <b>uTimeout</b> that are too large are set to the maximum value. Values that are too small default to the minimum value. The system minimum and maximum timeout values are currently set at 10 seconds and 30 seconds, respectively. See Remarks for further discussion of <b>uTimeout</b>.</para>
-				/// <para><see href="https://learn.microsoft.com/windows/win32/api/shellapi/ns-shellapi-notifyicondataw#members">Read more on learn.microsoft.com</see>.</para>
-				/// </summary>
 				[FieldOffset(0)]
 				internal uint uTimeout;
 
-				/// <summary>
-				/// <para>Type: <b>UINT</b> <b>Windows 2000 and later</b>. Union with <b>uTimeout</b> (deprecated as of Windows Vista). Specifies which version of the Shell notification icon interface should be used. For more information on the differences in these versions, see <a href="https://docs.microsoft.com/windows/desktop/api/shellapi/nf-shellapi-shell_notifyicona">Shell_NotifyIcon</a>. This member is employed only when using <b>Shell_NotifyIcon</b> to send an <b>NIM_SETVERSION</b> message.</para>
-				/// <para><see href="https://learn.microsoft.com/windows/win32/api/shellapi/ns-shellapi-notifyicondataw#members">Read more on learn.microsoft.com</see>.</para>
-				/// </summary>
 				[FieldOffset(0)]
 				internal uint uVersion;
 			}

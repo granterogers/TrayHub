@@ -19,21 +19,15 @@ namespace Windows.Win32
 {
 	namespace Foundation
 	{
-		/// <summary>The RECT structure defines a rectangle by the coordinates of its upper-left and lower-right corners.</summary>
-		/// <remarks>The RECT structure is identical to the <a href="https://docs.microsoft.com/windows/desktop/api/windef/ns-windef-rectl">RECTL</a> structure.</remarks>
 		[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 		internal partial struct RECT
 		{
-			/// <summary>Specifies the <i>x</i>-coordinate of the upper-left corner of the rectangle.</summary>
 			internal int left;
 
-			/// <summary>Specifies the <i>y</i>-coordinate of the upper-left corner of the rectangle.</summary>
 			internal int top;
 
-			/// <summary>Specifies the <i>x</i>-coordinate of the lower-right corner of the rectangle.</summary>
 			internal int right;
 
-			/// <summary>Specifies the <i>y</i>-coordinate of the lower-right corner of the rectangle.</summary>
 			internal int bottom;
 
 			internal RECT(global::System.Drawing.Rectangle value) :

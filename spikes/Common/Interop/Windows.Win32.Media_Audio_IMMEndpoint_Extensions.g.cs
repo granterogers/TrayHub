@@ -20,7 +20,6 @@ namespace Windows.Win32
 	[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 	public static partial class Media_Audio_IMMEndpoint_Extensions
 	{
-		/// <inheritdoc cref="winmdroot.Media.Audio.IMMEndpoint.GetDataFlow(winmdroot.Media.Audio.EDataFlow*)"/>
 		public static unsafe void GetDataFlow(this winmdroot.Media.Audio.IMMEndpoint @this, out winmdroot.Media.Audio.EDataFlow pDataFlow)
 		{
 			fixed (winmdroot.Media.Audio.EDataFlow* pDataFlowLocal = &pDataFlow)

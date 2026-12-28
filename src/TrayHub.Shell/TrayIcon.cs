@@ -16,6 +16,7 @@ public sealed unsafe class TrayIcon : IDisposable
 {
     internal const string WindowClass = "TrayHub.TrayWindow";
     internal const uint OpenMessage = PInvoke.WM_APP + 2;
+    internal const uint ExitMessage = PInvoke.WM_APP + 3;
     private const uint IconMessage = PInvoke.WM_APP + 1;
     private const uint IconId = 1;
 
@@ -79,6 +80,9 @@ public sealed unsafe class TrayIcon : IDisposable
 
     /// <summary>Another copy of the app was started and has asked this one to open.</summary>
     public event Action? OpenRequested;
+
+    /// <summary>The installer asked this copy to close.</summary>
+    public event Action? ExitRequested;
 
     /// <summary>The theme, accent colour, contrast or display layout may have changed.</summary>
     public event Action? SystemSettingsChanged;
@@ -187,6 +191,12 @@ public sealed unsafe class TrayIcon : IDisposable
                 }
 
                 return new LRESULT(0);
+            }
+
+            if (message == ExitMessage)
+            {
+                ExitRequested?.Invoke();
+                return default;
             }
 
             if (message == OpenMessage)

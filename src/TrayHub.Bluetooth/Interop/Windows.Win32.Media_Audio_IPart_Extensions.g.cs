@@ -20,7 +20,6 @@ namespace Windows.Win32
 	[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 	internal static partial class Media_Audio_IPart_Extensions
 	{
-		/// <inheritdoc cref="winmdroot.Media.Audio.IPart.GetName(winmdroot.Foundation.PWSTR*)"/>
 		internal static unsafe void GetName(this winmdroot.Media.Audio.IPart @this, out winmdroot.Foundation.PWSTR ppwstrName)
 		{
 			fixed (winmdroot.Foundation.PWSTR* ppwstrNameLocal = &ppwstrName)
@@ -29,7 +28,6 @@ namespace Windows.Win32
 			}
 		}
 
-		/// <inheritdoc cref="winmdroot.Media.Audio.IPart.GetGlobalId(winmdroot.Foundation.PWSTR*)"/>
 		internal static unsafe void GetGlobalId(this winmdroot.Media.Audio.IPart @this, out winmdroot.Foundation.PWSTR ppwstrGlobalId)
 		{
 			fixed (winmdroot.Foundation.PWSTR* ppwstrGlobalIdLocal = &ppwstrGlobalId)
@@ -38,7 +36,6 @@ namespace Windows.Win32
 			}
 		}
 
-		/// <inheritdoc cref="winmdroot.Media.Audio.IPart.GetPartType(winmdroot.Media.Audio.PartType*)"/>
 		internal static unsafe void GetPartType(this winmdroot.Media.Audio.IPart @this, out winmdroot.Media.Audio.PartType pPartType)
 		{
 			fixed (winmdroot.Media.Audio.PartType* pPartTypeLocal = &pPartType)
@@ -47,7 +44,6 @@ namespace Windows.Win32
 			}
 		}
 
-		/// <inheritdoc cref="winmdroot.Media.Audio.IPart.GetSubType(global::System.Guid*)"/>
 		internal static unsafe void GetSubType(this winmdroot.Media.Audio.IPart @this, out global::System.Guid pSubType)
 		{
 			fixed (global::System.Guid* pSubTypeLocal = &pSubType)
@@ -56,7 +52,6 @@ namespace Windows.Win32
 			}
 		}
 
-		/// <inheritdoc cref="winmdroot.Media.Audio.IPart.Activate(uint, global::System.Guid*, out void*)"/>
 		[OverloadResolutionPriority(1)]
 		internal static unsafe void Activate<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicFields)] T>(this winmdroot.Media.Audio.IPart @this, uint dwClsContext, out T ppvObject)where T : class
 		{
@@ -74,7 +69,6 @@ namespace Windows.Win32
 			}
 		}
 
-		/// <inheritdoc cref="winmdroot.Media.Audio.IPart.RegisterControlChangeCallback(global::System.Guid*, winmdroot.Media.Audio.IControlChangeNotify)"/>
 		internal static unsafe void RegisterControlChangeCallback(this winmdroot.Media.Audio.IPart @this, in global::System.Guid riid, winmdroot.Media.Audio.IControlChangeNotify pNotify)
 		{
 			fixed (global::System.Guid* riidLocal = &riid)

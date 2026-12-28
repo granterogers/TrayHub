@@ -24,19 +24,6 @@ namespace Windows.Win32
 		[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 		public interface IMMEndpoint
 		{
-			/// <summary>The GetDataFlow method indicates whether the audio endpoint device is a rendering device or a capture device.</summary>
-			/// <param name="pDataFlow">
-			/// <para>Pointer to a variable into which the method writes the data-flow direction of the endpoint device. The direction is indicated by one of the following <a href="https://docs.microsoft.com/windows/win32/api/mmdeviceapi/ne-mmdeviceapi-edataflow">EDataFlow</a> enumeration constants: </para>
-			/// <para>This doc was truncated.</para>
-			/// <para><see href="https://learn.microsoft.com/windows/win32/api/mmdeviceapi/nf-mmdeviceapi-immendpoint-getdataflow#parameters">Read more on learn.microsoft.com</see>.</para>
-			/// </param>
-			/// <returns>
-			/// <para>If the method succeeds, it returns S_OK. If it fails, possible return codes include, but are not limited to, the values shown in the following table. </para>
-			/// <para>This doc was truncated.</para>
-			/// </returns>
-			/// <remarks>
-			/// <para><see href="https://learn.microsoft.com/windows/win32/api/mmdeviceapi/nf-mmdeviceapi-immendpoint-getdataflow">Learn more about this API from learn.microsoft.com</see>.</para>
-			/// </remarks>
 			unsafe void GetDataFlow(winmdroot.Media.Audio.EDataFlow* pDataFlow);
 		}
 	}

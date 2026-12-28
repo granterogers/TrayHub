@@ -19,26 +19,17 @@ namespace Windows.Win32
 {
 	namespace NetworkManagement.WiFi
 	{
-		/// <summary>Contains a list of basic service set (BSS) identifiers.</summary>
-		/// <remarks>
-		/// <para><see href="https://learn.microsoft.com/windows/win32/NativeWiFi/dot11-bssid-list">Learn more about this API from learn.microsoft.com</see>.</para>
-		/// </remarks>
 		[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 		public partial struct DOT11_BSSID_LIST
 		{
-			/// <summary>An [**NDIS\_OBJECT\_HEADER**](ndis-object-header.md) structure that contains the type, version, and, size information of an NDIS structure. For most **DOT11\_BSSID\_LIST** structures, set the **Type** member to **NDIS\_OBJECT\_TYPE\_DEFAULT**, set the **Revision** member to **DOT11\_BSSID\_LIST\_REVISION\_1**, and set the **Size** member to **sizeof(DOT11\_BSSID\_LIST)**.</summary>
 			public winmdroot.NetworkManagement.Ndis.NDIS_OBJECT_HEADER Header;
 
-			/// <summary>The number of entries in this structure.</summary>
 			public uint uNumOfEntries;
 
-			/// <summary>The total number of entries supported.</summary>
 			public uint uTotalNumOfEntries;
 
-			/// <summary>A list of BSS identifiers. A BSS identifier is stored as a [**DOT11\_MAC\_ADDRESS**](dot11-mac-address-type.md) type.</summary>
 			public global::Windows.Win32.VariableLengthInlineArray<byte> BSSIDs;
 
-			/// <summary>Computes the amount of memory that must be allocated to store this struct, including the specified number of elements in the variable length inline array at the end.</summary>
 			public static unsafe int SizeOf(int count)
 			{
 				int v = sizeof(DOT11_BSSID_LIST);

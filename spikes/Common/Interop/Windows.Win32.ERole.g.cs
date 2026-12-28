@@ -19,21 +19,12 @@ namespace Windows.Win32
 {
 	namespace Media.Audio
 	{
-		/// <summary>The ERole enumeration defines constants that indicate the role that the system has assigned to an audio endpoint device.</summary>
-		/// <remarks>
-		/// <para>The <a href="https://docs.microsoft.com/windows/win32/api/mmdeviceapi/ne-mmdeviceapi-erole">IMMDeviceEnumerator::GetDefaultAudioEndpoint</a> and <a href="https://docs.microsoft.com/windows/desktop/api/mmdeviceapi/nf-mmdeviceapi-immnotificationclient-ondefaultdevicechanged">IMMNotificationClient::OnDefaultDeviceChanged</a> methods use the constants defined in the <b>ERole</b> enumeration. For more information, see <a href="https://docs.microsoft.com/windows/desktop/CoreAudio/device-roles">Device Roles</a>.</para>
-		/// <para><see href="https://learn.microsoft.com/windows/win32/api/mmdeviceapi/ne-mmdeviceapi-erole#">Read more on learn.microsoft.com</see>.</para>
-		/// </remarks>
 		[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 		public enum ERole
 		{
-			/// <summary>Games, system notification sounds, and voice commands.</summary>
 			eConsole = 0,
-			/// <summary>Music, movies, narration, and live music recording.</summary>
 			eMultimedia = 1,
-			/// <summary>Voice communications (talking to another person).</summary>
 			eCommunications = 2,
-			/// <summary>The number of members in the <a href="https://docs.microsoft.com/windows/win32/api/mmdeviceapi/ne-mmdeviceapi-erole">ERole</a> enumeration (not counting the ERole_enum_count member).</summary>
 			ERole_enum_count = 3,
 		}
 	}

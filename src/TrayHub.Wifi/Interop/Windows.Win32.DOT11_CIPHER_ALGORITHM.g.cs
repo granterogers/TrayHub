@@ -19,10 +19,6 @@ namespace Windows.Win32
 {
 	namespace NetworkManagement.WiFi
 	{
-		/// <summary>Defines a cipher algorithm for data encryption and decryption.</summary>
-		/// <remarks>
-		/// <para><see href="https://learn.microsoft.com/windows/win32/NativeWiFi/dot11-cipher-algorithm">Learn more about this API from learn.microsoft.com</see>.</para>
-		/// </remarks>
 		[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 		internal enum DOT11_CIPHER_ALGORITHM
 		{

@@ -24,19 +24,15 @@ namespace Windows.Win32
 		{
 			public _Anonymous_e__Union Anonymous;
 
-			/// <inheritdoc cref="_Anonymous_e__Union._Anonymous_e__Struct.Set"/>
 			[UnscopedRef]
 			public ref global::System.Guid Set => ref this.Anonymous.Anonymous.Set;
 
-			/// <inheritdoc cref="_Anonymous_e__Union._Anonymous_e__Struct.Id"/>
 			[UnscopedRef]
 			public ref uint Id => ref this.Anonymous.Anonymous.Id;
 
-			/// <inheritdoc cref="_Anonymous_e__Union._Anonymous_e__Struct.Flags"/>
 			[UnscopedRef]
 			public ref uint Flags => ref this.Anonymous.Anonymous.Flags;
 
-			/// <inheritdoc cref="_Anonymous_e__Union.Alignment"/>
 			[UnscopedRef]
 			public ref long Alignment => ref this.Anonymous.Alignment;
 
@@ -50,15 +46,12 @@ namespace Windows.Win32
 				[FieldOffset(0)]
 				public long Alignment;
 
-				/// <inheritdoc cref="_Anonymous_e__Struct.Set"/>
 				[UnscopedRef]
 				public ref global::System.Guid Set => ref this.Anonymous.Set;
 
-				/// <inheritdoc cref="_Anonymous_e__Struct.Id"/>
 				[UnscopedRef]
 				public ref uint Id => ref this.Anonymous.Id;
 
-				/// <inheritdoc cref="_Anonymous_e__Struct.Flags"/>
 				[UnscopedRef]
 				public ref uint Flags => ref this.Anonymous.Flags;
 

@@ -18,9 +18,6 @@ using winmdroot = global::Windows.Win32;
 namespace Windows.Win32
 {
 
-	/// <summary>
-	/// Represents a Win32 handle that can be closed with <see cref="PInvoke.FreeLibrary(winmdroot.Foundation.HMODULE)"/>.
-	/// </summary>
 	[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 	internal unsafe partial class FreeLibrarySafeHandle
 		:SafeHandle	{
@@ -37,32 +34,14 @@ namespace Windows.Win32
 
 		public override bool IsInvalid => this.handle.ToInt64() == 0L;
 
-		/// <summary>
-		/// Gets the native resource without acquiring a reference to keep it alive.
-		/// </summary>
-		/// <remarks>
-		/// Use this property only within the owner's using scope, or acquire a lease and use its Value instead.
-		/// Keep the native value within that scope. Do not use it to release the resource.
-		/// </remarks>
 		[global::Windows.Win32.NativeOwnership("FreeLibrary",false)]
 		internal winmdroot.Foundation.HMODULE DangerousValue => (winmdroot.Foundation.HMODULE)unchecked((void*)this.DangerousGetHandle());
 
-		/// <summary>
-		/// Acquires a reference to this resource until the returned lease's using scope ends.
-		/// </summary>
-		/// <returns>An allocation-free lease. Declare it as a using local and do not copy it.</returns>
 		internal LeaseScope Lease() => new LeaseScope(this);
 
 // Copyright (c) Microsoft Corporation. All rights reserved.
 // Licensed under the MIT license. See LICENSE file in the project root for full license information.
 
-/// <summary>
-/// Keeps a reference to the original resource until this lease's using scope ends.
-/// </summary>
-/// <remarks>
-/// Create this lease with <c>using var lease = owner.Lease()</c>. Do not copy it,
-/// store it in a field, pass it to another method, return it, or dispose it explicitly.
-/// </remarks>
 		[global::Windows.Win32.NativeOwnership("FreeLibrary",true)]
 		internal ref struct LeaseScope
 		{
@@ -70,10 +49,6 @@ namespace Windows.Win32
     			private FreeLibrarySafeHandle? owner;
 
 
-    /// <summary>
-    /// Initializes a new instance of the <see cref="LeaseScope"/> struct.
-    /// </summary>
-    /// <param name="owner">The owner whose reference count is acquired.</param>
     			internal LeaseScope(FreeLibrarySafeHandle owner)
 
 			{
@@ -98,19 +73,12 @@ namespace Windows.Win32
 			}
 
 
-    /// <summary>
-    /// Gets the native resource while this lease is active.
-    /// </summary>
-    /// <exception cref="global::System.ObjectDisposedException">The lease is not active.</exception>
     			[global::Windows.Win32.NativeOwnership("FreeLibrary",false)]
 			public readonly winmdroot.Foundation.HMODULE Value => this.owner is { } owner
         ? owner.DangerousValue
         : throw new global::System.ObjectDisposedException(nameof(LeaseScope));
 
 
-    /// <summary>
-    /// Releases this lease's reference without disposing the original owner.
-    /// </summary>
     			public void Dispose()
 
 			{

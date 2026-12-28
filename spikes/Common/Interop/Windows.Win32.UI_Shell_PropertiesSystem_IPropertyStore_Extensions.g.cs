@@ -20,7 +20,6 @@ namespace Windows.Win32
 	[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 	public static partial class UI_Shell_PropertiesSystem_IPropertyStore_Extensions
 	{
-		/// <inheritdoc cref="winmdroot.UI.Shell.PropertiesSystem.IPropertyStore.GetAt(uint, winmdroot.Foundation.PROPERTYKEY*)"/>
 		public static unsafe void GetAt(this winmdroot.UI.Shell.PropertiesSystem.IPropertyStore @this, uint iProp, out winmdroot.Foundation.PROPERTYKEY pkey)
 		{
 			fixed (winmdroot.Foundation.PROPERTYKEY* pkeyLocal = &pkey)
@@ -29,7 +28,6 @@ namespace Windows.Win32
 			}
 		}
 
-		/// <inheritdoc cref="winmdroot.UI.Shell.PropertiesSystem.IPropertyStore.GetValue(winmdroot.Foundation.PROPERTYKEY*, out winmdroot.System.Com.StructuredStorage.PROPVARIANT)"/>
 		public static unsafe void GetValue(this winmdroot.UI.Shell.PropertiesSystem.IPropertyStore @this, in winmdroot.Foundation.PROPERTYKEY key, out winmdroot.System.Com.StructuredStorage.PROPVARIANT pv)
 		{
 			fixed (winmdroot.Foundation.PROPERTYKEY* keyLocal = &key)
@@ -38,7 +36,6 @@ namespace Windows.Win32
 			}
 		}
 
-		/// <inheritdoc cref="winmdroot.UI.Shell.PropertiesSystem.IPropertyStore.SetValue(winmdroot.Foundation.PROPERTYKEY*, in winmdroot.System.Com.StructuredStorage.PROPVARIANT)"/>
 		public static unsafe void SetValue(this winmdroot.UI.Shell.PropertiesSystem.IPropertyStore @this, in winmdroot.Foundation.PROPERTYKEY key, in winmdroot.System.Com.StructuredStorage.PROPVARIANT propvar)
 		{
 			fixed (winmdroot.Foundation.PROPERTYKEY* keyLocal = &key)

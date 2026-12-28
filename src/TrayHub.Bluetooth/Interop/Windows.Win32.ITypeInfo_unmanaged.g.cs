@@ -23,7 +23,6 @@ namespace Windows.Win32
 		[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 		internal unsafe partial struct ITypeInfo_unmanaged
 			:IComIID		{
-			/// <inheritdoc cref="QueryInterface(global::System.Guid*, void**)"/>
 			internal unsafe winmdroot.Foundation.HRESULT QueryInterface<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicFields)] T>(out T ppvObject)where T : class
 			{
 				void* __ppv = null;
@@ -56,7 +55,6 @@ namespace Windows.Win32
 				return ((delegate *unmanaged [Stdcall]<ITypeInfo_unmanaged*,uint>)lpVtbl[2])((ITypeInfo_unmanaged*)Unsafe.AsPointer(ref this));
 			}
 
-			/// <inheritdoc cref="GetTypeAttr(winmdroot.System.Com.TYPEATTR**)"/>
 			[OverloadResolutionPriority(1)]
 			internal unsafe void GetTypeAttr(out winmdroot.System.Com.TYPEATTR* ppTypeAttr)
 			{
@@ -86,7 +84,6 @@ namespace Windows.Win32
 				((delegate *unmanaged [Stdcall]<ITypeInfo_unmanaged*,uint ,out winmdroot.System.Com.VARDESC_unmanaged* ,winmdroot.Foundation.HRESULT>)lpVtbl[6])((ITypeInfo_unmanaged*)Unsafe.AsPointer(ref this), index, out ppVarDesc).ThrowOnFailure();
 			}
 
-			/// <inheritdoc cref="GetNames(int, winmdroot.Foundation.BSTR*, uint, out uint)"/>
 			internal unsafe void GetNames(int memid, Span<winmdroot.Foundation.BSTR> rgBstrNames, out uint pcNames)
 			{
 				fixed (winmdroot.Foundation.BSTR* rgBstrNamesLocal = rgBstrNames)
@@ -105,7 +102,6 @@ namespace Windows.Win32
 				((delegate *unmanaged [Stdcall]<ITypeInfo_unmanaged*,uint ,out uint ,winmdroot.Foundation.HRESULT>)lpVtbl[8])((ITypeInfo_unmanaged*)Unsafe.AsPointer(ref this), index, out pRefType).ThrowOnFailure();
 			}
 
-			/// <inheritdoc cref="GetImplTypeFlags(uint, winmdroot.System.Com.IMPLTYPEFLAGS*)"/>
 			[OverloadResolutionPriority(1)]
 			internal unsafe void GetImplTypeFlags(uint index, out winmdroot.System.Com.IMPLTYPEFLAGS pImplTypeFlags)
 			{
@@ -120,7 +116,6 @@ namespace Windows.Win32
 				((delegate *unmanaged [Stdcall]<ITypeInfo_unmanaged*,uint ,winmdroot.System.Com.IMPLTYPEFLAGS* ,winmdroot.Foundation.HRESULT>)lpVtbl[9])((ITypeInfo_unmanaged*)Unsafe.AsPointer(ref this), index, pImplTypeFlags).ThrowOnFailure();
 			}
 
-			/// <inheritdoc cref="GetIDsOfNames(winmdroot.Foundation.PWSTR*, uint, out int)"/>
 			internal unsafe void GetIDsOfNames(ReadOnlySpan<winmdroot.Foundation.PWSTR> rgszNames, out int pMemId)
 			{
 				fixed (winmdroot.Foundation.PWSTR* rgszNamesLocal = rgszNames)
@@ -139,7 +134,6 @@ namespace Windows.Win32
 				((delegate *unmanaged [Stdcall]<ITypeInfo_unmanaged*,void* ,int ,winmdroot.System.Com.DISPATCH_FLAGS ,ref winmdroot.System.Com.DISPPARAMS_unmanaged ,out winmdroot.System.Variant.VARIANT_unmanaged ,out winmdroot.System.Com.EXCEPINFO_unmanaged ,out uint ,winmdroot.Foundation.HRESULT>)lpVtbl[11])((ITypeInfo_unmanaged*)Unsafe.AsPointer(ref this), pvInstance, memid, wFlags, ref pDispParams, out pVarResult, out pExcepInfo, out puArgErr).ThrowOnFailure();
 			}
 
-			/// <inheritdoc cref="GetDocumentation(int, winmdroot.Foundation.BSTR*, winmdroot.Foundation.BSTR*, out uint, winmdroot.Foundation.BSTR*)"/>
 			[OverloadResolutionPriority(1)]
 			internal unsafe void GetDocumentation(int memid, out global::Windows.Win32.SysFreeStringSafeHandle pBstrName, out global::Windows.Win32.SysFreeStringSafeHandle pBstrDocString, out uint pdwHelpContext, out global::Windows.Win32.SysFreeStringSafeHandle pBstrHelpFile)
 			{
@@ -158,7 +152,6 @@ namespace Windows.Win32
 				pBstrHelpFile = pBstrHelpFileSafeHandle;
 			}
 
-			/// <inheritdoc cref="GetDocumentation(int, winmdroot.Foundation.BSTR*, winmdroot.Foundation.BSTR*, out uint, winmdroot.Foundation.BSTR*)"/>
 			internal unsafe void GetDocumentation(int memid, out uint pdwHelpContext)
 			{
 				this.GetDocumentation(memid, default(winmdroot.Foundation.BSTR* ), default(winmdroot.Foundation.BSTR* ), out pdwHelpContext, default(winmdroot.Foundation.BSTR* ));
@@ -169,7 +162,6 @@ namespace Windows.Win32
 				((delegate *unmanaged [Stdcall]<ITypeInfo_unmanaged*,int ,winmdroot.Foundation.BSTR* ,winmdroot.Foundation.BSTR* ,out uint ,winmdroot.Foundation.BSTR* ,winmdroot.Foundation.HRESULT>)lpVtbl[12])((ITypeInfo_unmanaged*)Unsafe.AsPointer(ref this), memid, pBstrName, pBstrDocString, out pdwHelpContext, pBstrHelpFile).ThrowOnFailure();
 			}
 
-			/// <inheritdoc cref="GetDllEntry(int, winmdroot.System.Com.INVOKEKIND, winmdroot.Foundation.BSTR*, winmdroot.Foundation.BSTR*, out ushort)"/>
 			[OverloadResolutionPriority(1)]
 			internal unsafe void GetDllEntry(int memid, winmdroot.System.Com.INVOKEKIND invKind, out global::Windows.Win32.SysFreeStringSafeHandle pBstrDllName, out global::Windows.Win32.SysFreeStringSafeHandle pBstrName, out ushort pwOrdinal)
 			{
@@ -184,7 +176,6 @@ namespace Windows.Win32
 				pBstrName = pBstrNameSafeHandle;
 			}
 
-			/// <inheritdoc cref="GetDllEntry(int, winmdroot.System.Com.INVOKEKIND, winmdroot.Foundation.BSTR*, winmdroot.Foundation.BSTR*, out ushort)"/>
 			internal unsafe void GetDllEntry(int memid, winmdroot.System.Com.INVOKEKIND invKind, out ushort pwOrdinal)
 			{
 				this.GetDllEntry(memid, invKind, default(winmdroot.Foundation.BSTR* ), default(winmdroot.Foundation.BSTR* ), out pwOrdinal);
@@ -200,7 +191,6 @@ namespace Windows.Win32
 				((delegate *unmanaged [Stdcall]<ITypeInfo_unmanaged*,uint ,out winmdroot.System.Com.ITypeInfo_unmanaged* ,winmdroot.Foundation.HRESULT>)lpVtbl[14])((ITypeInfo_unmanaged*)Unsafe.AsPointer(ref this), hRefType, out ppTInfo).ThrowOnFailure();
 			}
 
-			/// <inheritdoc cref="AddressOfMember(int, winmdroot.System.Com.INVOKEKIND, void**)"/>
 			[OverloadResolutionPriority(1)]
 			internal unsafe void AddressOfMember(int memid, winmdroot.System.Com.INVOKEKIND invKind, out void* ppv)
 			{
@@ -215,7 +205,6 @@ namespace Windows.Win32
 				((delegate *unmanaged [Stdcall]<ITypeInfo_unmanaged*,int ,winmdroot.System.Com.INVOKEKIND ,void** ,winmdroot.Foundation.HRESULT>)lpVtbl[15])((ITypeInfo_unmanaged*)Unsafe.AsPointer(ref this), memid, invKind, ppv).ThrowOnFailure();
 			}
 
-			/// <inheritdoc cref="CreateInstance(winmdroot.System.Com.IUnknown*, global::System.Guid*, void**)"/>
 			internal unsafe void CreateInstance<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicFields)] T>(winmdroot.System.Com.IUnknown* pUnkOuter, out T ppvObj)where T : class
 			{
 				void* __ppv = null;
@@ -237,7 +226,6 @@ namespace Windows.Win32
 				((delegate *unmanaged [Stdcall]<ITypeInfo_unmanaged*,winmdroot.System.Com.IUnknown* ,global::System.Guid* ,void** ,winmdroot.Foundation.HRESULT>)lpVtbl[16])((ITypeInfo_unmanaged*)Unsafe.AsPointer(ref this), pUnkOuter, riid, ppvObj).ThrowOnFailure();
 			}
 
-			/// <inheritdoc cref="GetMops(int, winmdroot.Foundation.BSTR*)"/>
 			[OverloadResolutionPriority(1)]
 			internal unsafe void GetMops(int memid, out global::Windows.Win32.SysFreeStringSafeHandle pBstrMops)
 			{
@@ -258,7 +246,6 @@ namespace Windows.Win32
 				((delegate *unmanaged [Stdcall]<ITypeInfo_unmanaged*,out winmdroot.System.Com.ITypeLib_unmanaged* ,out uint ,winmdroot.Foundation.HRESULT>)lpVtbl[18])((ITypeInfo_unmanaged*)Unsafe.AsPointer(ref this), out ppTLib, out pIndex).ThrowOnFailure();
 			}
 
-			/// <inheritdoc cref="ReleaseTypeAttr(winmdroot.System.Com.TYPEATTR*)"/>
 			[OverloadResolutionPriority(1)]
 			internal unsafe void ReleaseTypeAttr(in winmdroot.System.Com.TYPEATTR pTypeAttr)
 			{
@@ -331,8 +318,6 @@ namespace Windows.Win32
 			} 
 			private void** lpVtbl;
 
-			/// <summary>The IID guid for this interface.</summary>
-			/// <value>{00020401-0000-0000-c000-000000000046}</value>
 			internal static readonly Guid IID_Guid = new Guid(0x00020401, 0x0000, 0x0000, 0xC0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46);
 
 			static ref readonly Guid IComIID.Guid			{

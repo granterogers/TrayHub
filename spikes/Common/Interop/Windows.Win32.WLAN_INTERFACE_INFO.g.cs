@@ -19,23 +19,13 @@ namespace Windows.Win32
 {
 	namespace NetworkManagement.WiFi
 	{
-		/// <summary>Contains information about a wireless LAN interface.</summary>
-		/// <remarks>
-		/// <para><see href="https://learn.microsoft.com/windows/win32/api/wlanapi/ns-wlanapi-wlan_interface_info">Learn more about this API from learn.microsoft.com</see>.</para>
-		/// </remarks>
 		[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 		public partial struct WLAN_INTERFACE_INFO
 		{
-			/// <summary>Contains the GUID of the interface.</summary>
 			public global::System.Guid InterfaceGuid;
 
-			/// <summary>Contains the description of the interface.</summary>
 			public winmdroot.__char_256 strInterfaceDescription;
 
-			/// <summary>
-			/// <para>Contains a <a href="https://docs.microsoft.com/windows/win32/api/wlanapi/ne-wlanapi-wlan_interface_state-r1">WLAN_INTERFACE_STATE</a> value that indicates the current state of the interface. <b>Windows XP with SP3 and Wireless LAN API for Windows XP with SP2:  </b>Only the <b>wlan_interface_state_connected</b>, <b>wlan_interface_state_disconnected</b>, and <b>wlan_interface_state_authenticating</b> values are supported.</para>
-			/// <para><see href="https://learn.microsoft.com/windows/win32/api/wlanapi/ns-wlanapi-wlan_interface_info#members">Read more on learn.microsoft.com</see>.</para>
-			/// </summary>
 			public winmdroot.NetworkManagement.WiFi.WLAN_INTERFACE_STATE isState;
 		}
 	}

@@ -19,20 +19,12 @@ namespace Windows.Win32
 {
 	namespace System.Com
 	{
-		/// <summary>Identifies the target operating system platform.</summary>
-		/// <remarks>
-		/// <para><see href="https://learn.microsoft.com/windows/win32/api/oaidl/ne-oaidl-syskind">Learn more about this API from learn.microsoft.com</see>.</para>
-		/// </remarks>
 		[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 		internal enum SYSKIND
 		{
-			/// <summary>The target operating system for the type library is 16-bit Windows. By default, data members are packed.</summary>
 			SYS_WIN16 = 0,
-			/// <summary>The target operating system for the type library is 32-bit Windows. By default, data members are naturally aligned (for example, 2-byte integers are aligned on even-byte boundaries; 4-byte integers are aligned on quad-word boundaries, and so on).</summary>
 			SYS_WIN32 = 1,
-			/// <summary>The target operating system for the type library is Apple Macintosh. By default, all data members are aligned on even-byte boundaries.</summary>
 			SYS_MAC = 2,
-			/// <summary>The target operating system for the type library is 64-bit Windows.</summary>
 			SYS_WIN64 = 3,
 		}
 	}

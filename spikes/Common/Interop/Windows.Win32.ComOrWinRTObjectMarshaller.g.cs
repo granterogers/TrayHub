@@ -60,7 +60,6 @@ where T : class
 		}
 
 
-/// <summary>Gets a runtime class's default interface IID using modern C#/WinRT projection metadata.</summary>
 		[global::System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage(
 "Trimming",
 "IL2072",

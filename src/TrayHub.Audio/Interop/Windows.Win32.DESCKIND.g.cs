@@ -19,24 +19,14 @@ namespace Windows.Win32
 {
 	namespace System.Com
 	{
-		/// <summary>Identifies the type description being bound to.</summary>
-		/// <remarks>
-		/// <para><see href="https://learn.microsoft.com/windows/win32/api/oaidl/ne-oaidl-desckind">Learn more about this API from learn.microsoft.com</see>.</para>
-		/// </remarks>
 		[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 		internal enum DESCKIND
 		{
-			/// <summary>No match was found.</summary>
 			DESCKIND_NONE = 0,
-			/// <summary>A <a href="https://docs.microsoft.com/windows/desktop/api/oaidl/ns-oaidl-funcdesc">FUNCDESC</a> was returned.</summary>
 			DESCKIND_FUNCDESC = 1,
-			/// <summary>A <a href="https://docs.microsoft.com/windows/desktop/api/oaidl/ns-oaidl-vardesc">VARDESC</a> was returned.</summary>
 			DESCKIND_VARDESC = 2,
-			/// <summary>A TYPECOMP was returned.</summary>
 			DESCKIND_TYPECOMP = 3,
-			/// <summary>An IMPLICITAPPOBJ was returned.</summary>
 			DESCKIND_IMPLICITAPPOBJ = 4,
-			/// <summary>The end of the enum.</summary>
 			DESCKIND_MAX = 5,
 		}
 	}

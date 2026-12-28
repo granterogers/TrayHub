@@ -19,22 +19,13 @@ namespace Windows.Win32
 {
 	namespace NetworkManagement.WiFi
 	{
-		/// <summary>Contains raw data in the form of a blob that is used by some Native Wifi functions.</summary>
-		/// <remarks>
-		/// <para>The <b>WLAN_RAW_DATA</b> structure is a raw data structure used to hold a data entry used by some Native Wifi functions. The data structure is in the form of a generalized blob that can contain any type of data. The <a href="https://docs.microsoft.com/windows/desktop/api/wlanapi/nf-wlanapi-wlanscan">WlanScan</a> function uses the  <b>WLAN_RAW_DATA</b> structure. The  <i>pIeData</i> parameter passed to the <b>WlanScan</b> function points to a  <b>WLAN_RAW_DATA</b> structure currently used to contain an information element to include in probe requests. This <b>WLAN_RAW_DATA</b> structure passed to the <b>WlanScan</b> function can contain a proximity service discovery (PSD) information element (IE) data entry. </para>
-		/// <para>This doc was truncated.</para>
-		/// <para><see href="https://learn.microsoft.com/windows/win32/api/wlanapi/ns-wlanapi-wlan_raw_data#">Read more on learn.microsoft.com</see>.</para>
-		/// </remarks>
 		[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 		public partial struct WLAN_RAW_DATA
 		{
-			/// <summary>The size, in bytes, of the <b>DataBlob</b> member. The maximum value of the <b>dwDataSize</b> may be restricted by type of data that is stored in the <b>WLAN_RAW_DATA</b> structure.</summary>
 			public uint dwDataSize;
 
-			/// <summary>The data blob.</summary>
 			public global::Windows.Win32.VariableLengthInlineArray<byte> DataBlob;
 
-			/// <summary>Computes the amount of memory that must be allocated to store this struct, including the specified number of elements in the variable length inline array at the end.</summary>
 			public static unsafe int SizeOf(int count)
 			{
 				int v = sizeof(WLAN_RAW_DATA);

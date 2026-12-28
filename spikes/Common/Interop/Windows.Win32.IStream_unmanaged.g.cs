@@ -24,7 +24,6 @@ namespace Windows.Win32
 		[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 		public unsafe partial struct IStream_unmanaged
 			:IComIID		{
-			/// <inheritdoc cref="QueryInterface(global::System.Guid*, void**)"/>
 			public unsafe winmdroot.Foundation.HRESULT QueryInterface<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicFields)] T>(out T ppvObject)where T : class
 			{
 				void* __ppv = null;
@@ -57,7 +56,6 @@ namespace Windows.Win32
 				return ((delegate *unmanaged [Stdcall]<IStream_unmanaged*,uint>)lpVtbl[2])((IStream_unmanaged*)Unsafe.AsPointer(ref this));
 			}
 
-			/// <inheritdoc cref="Read(void*, uint, uint*)"/>
 			public unsafe winmdroot.Foundation.HRESULT Read(Span<byte> pv, out uint pcbRead)
 			{
 				fixed (uint* pcbReadLocal = &pcbRead)
@@ -70,7 +68,6 @@ namespace Windows.Win32
 				}
 			}
 
-			/// <inheritdoc cref="Read(void*, uint, uint*)"/>
 			public unsafe winmdroot.Foundation.HRESULT Read(Span<byte> pv)
 			{
 				fixed (byte* pvLocal = pv)
@@ -85,7 +82,6 @@ namespace Windows.Win32
 				return ((delegate *unmanaged [Stdcall]<IStream_unmanaged*,void* ,uint ,uint* ,winmdroot.Foundation.HRESULT>)lpVtbl[3])((IStream_unmanaged*)Unsafe.AsPointer(ref this), pv, cb, pcbRead);
 			}
 
-			/// <inheritdoc cref="Write(void*, uint, uint*)"/>
 			public unsafe winmdroot.Foundation.HRESULT Write(ReadOnlySpan<byte> pv, out uint pcbWritten)
 			{
 				fixed (uint* pcbWrittenLocal = &pcbWritten)
@@ -98,7 +94,6 @@ namespace Windows.Win32
 				}
 			}
 
-			/// <inheritdoc cref="Write(void*, uint, uint*)"/>
 			public unsafe winmdroot.Foundation.HRESULT Write(ReadOnlySpan<byte> pv)
 			{
 				fixed (byte* pvLocal = pv)
@@ -113,7 +108,6 @@ namespace Windows.Win32
 				return ((delegate *unmanaged [Stdcall]<IStream_unmanaged*,void* ,uint ,uint* ,winmdroot.Foundation.HRESULT>)lpVtbl[4])((IStream_unmanaged*)Unsafe.AsPointer(ref this), pv, cb, pcbWritten);
 			}
 
-			/// <inheritdoc cref="Seek(long, global::System.IO.SeekOrigin, ulong*)"/>
 			[OverloadResolutionPriority(1)]
 			public unsafe void Seek(long dlibMove, global::System.IO.SeekOrigin dwOrigin, out ulong plibNewPosition)
 			{
@@ -123,7 +117,6 @@ namespace Windows.Win32
 				}
 			}
 
-			/// <inheritdoc cref="Seek(long, global::System.IO.SeekOrigin, ulong*)"/>
 			public unsafe void Seek(long dlibMove, global::System.IO.SeekOrigin dwOrigin)
 			{
 				this.Seek(dlibMove, dwOrigin, default(ulong* ));
@@ -139,7 +132,6 @@ namespace Windows.Win32
 				((delegate *unmanaged [Stdcall]<IStream_unmanaged*,ulong ,winmdroot.Foundation.HRESULT>)lpVtbl[6])((IStream_unmanaged*)Unsafe.AsPointer(ref this), libNewSize).ThrowOnFailure();
 			}
 
-			/// <inheritdoc cref="CopyTo(winmdroot.System.Com.IStream_unmanaged*, ulong, ulong*, ulong*)"/>
 			[OverloadResolutionPriority(1)]
 			public unsafe void CopyTo(winmdroot.System.Com.IStream_unmanaged* pstm, ulong cb, out ulong pcbRead, out ulong pcbWritten)
 			{
@@ -152,7 +144,6 @@ namespace Windows.Win32
 				}
 			}
 
-			/// <inheritdoc cref="CopyTo(winmdroot.System.Com.IStream_unmanaged*, ulong, ulong*, ulong*)"/>
 			public unsafe void CopyTo(winmdroot.System.Com.IStream_unmanaged* pstm, ulong cb)
 			{
 				this.CopyTo(pstm, cb, default(ulong* ), default(ulong* ));
@@ -183,7 +174,6 @@ namespace Windows.Win32
 				((delegate *unmanaged [Stdcall]<IStream_unmanaged*,ulong ,ulong ,uint ,winmdroot.Foundation.HRESULT>)lpVtbl[11])((IStream_unmanaged*)Unsafe.AsPointer(ref this), libOffset, cb, dwLockType).ThrowOnFailure();
 			}
 
-			/// <inheritdoc cref="Stat(winmdroot.System.Com.STATSTG*, uint)"/>
 			[OverloadResolutionPriority(1)]
 			public unsafe void Stat(out winmdroot.System.Com.STATSTG pstatstg, uint grfStatFlag)
 			{
@@ -235,8 +225,6 @@ namespace Windows.Win32
 			} 
 			private void** lpVtbl;
 
-			/// <summary>The IID guid for this interface.</summary>
-			/// <value>{0000000c-0000-0000-c000-000000000046}</value>
 			public static readonly Guid IID_Guid = new Guid(0x0000000C, 0x0000, 0x0000, 0xC0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46);
 
 			static ref readonly Guid IComIID.Guid			{

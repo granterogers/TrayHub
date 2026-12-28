@@ -18,12 +18,8 @@ using winmdroot = global::Windows.Win32;
 namespace Windows.Win32
 {
 
-	/// <content>
-	/// Contains extern methods from "api-ms-win-shcore-scaling-l1-1-1.dll".
-	/// </content>
 	internal static partial class PInvoke
 	{
-		/// <inheritdoc cref="GetDpiForMonitor(winmdroot.Graphics.Gdi.HMONITOR, winmdroot.UI.HiDpi.MONITOR_DPI_TYPE, uint*, uint*)"/>
 		[SupportedOSPlatform("windows8.1")]
 		[OverloadResolutionPriority(1)]
 		internal static unsafe winmdroot.Foundation.HRESULT GetDpiForMonitor(winmdroot.Graphics.Gdi.HMONITOR hmonitor, winmdroot.UI.HiDpi.MONITOR_DPI_TYPE dpiType, out uint dpiX, out uint dpiY)
@@ -38,20 +34,6 @@ namespace Windows.Win32
 			}
 		}
 
-		/// <summary>Queries the dots per inch (dpi) of a display.</summary>
-		/// <param name="hmonitor">Handle of the monitor being queried.</param>
-		/// <param name="dpiType">The type of DPI being queried. Possible values are from the <a href="https://docs.microsoft.com/windows/desktop/api/shellscalingapi/ne-shellscalingapi-monitor_dpi_type">MONITOR_DPI_TYPE</a> enumeration.</param>
-		/// <param name="dpiX">The value of the DPI along the X axis. This value always refers to the horizontal edge, even when the screen is rotated.</param>
-		/// <param name="dpiY">The value of the DPI along the Y axis. This value always refers to the vertical edge, even when the screen is rotated.</param>
-		/// <returns>
-		/// <para>This function returns one of the following values. </para>
-		/// <para>This doc was truncated.</para>
-		/// </returns>
-		/// <remarks>
-		/// <para>This API is not DPI aware and should not be used if the calling thread is per-monitor DPI aware. For the DPI-aware version of this API, see <a href="https://docs.microsoft.com/windows/desktop/api/winuser/nf-winuser-getdpiforwindow">GetDpiForWindow</a>. When you call <b>GetDpiForMonitor</b>, you will receive different DPI values depending on the DPI awareness of the calling application. DPI awareness is an application-level property usually defined in the application manifest. For more information about DPI awareness values, see <a href="https://docs.microsoft.com/windows/desktop/api/shellscalingapi/ne-shellscalingapi-process_dpi_awareness">PROCESS_DPI_AWARENESS</a>. The following table indicates how the results will differ based on the <b>PROCESS_DPI_AWARENESS</b> value of your application. </para>
-		/// <para>This doc was truncated.</para>
-		/// <para><see href="https://learn.microsoft.com/windows/win32/api/shellscalingapi/nf-shellscalingapi-getdpiformonitor#">Read more on learn.microsoft.com</see>.</para>
-		/// </remarks>
 		[DllImport("api-ms-win-shcore-scaling-l1-1-1.dll", ExactSpelling = true),DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
 		[SupportedOSPlatform("windows8.1")]
 		internal static extern unsafe winmdroot.Foundation.HRESULT GetDpiForMonitor(winmdroot.Graphics.Gdi.HMONITOR hmonitor, winmdroot.UI.HiDpi.MONITOR_DPI_TYPE dpiType, uint* dpiX, uint* dpiY);

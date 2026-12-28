@@ -19,34 +19,19 @@ namespace Windows.Win32
 {
 	namespace System.Com
 	{
-		/// <summary>Identifies the calling convention used by a member function described in the METHODDATA structure.</summary>
-		/// <remarks>
-		/// <para><see href="https://learn.microsoft.com/windows/win32/api/oaidl/ne-oaidl-callconv">Learn more about this API from learn.microsoft.com</see>.</para>
-		/// </remarks>
 		[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 		internal enum CALLCONV
 		{
-			/// <summary></summary>
 			CC_FASTCALL = 0,
-			/// <summary></summary>
 			CC_CDECL = 1,
-			/// <summary></summary>
 			CC_MSCPASCAL = 2,
-			/// <summary></summary>
 			CC_PASCAL = 2,
-			/// <summary></summary>
 			CC_MACPASCAL = 3,
-			/// <summary></summary>
 			CC_STDCALL = 4,
-			/// <summary></summary>
 			CC_FPFASTCALL = 5,
-			/// <summary></summary>
 			CC_SYSCALL = 6,
-			/// <summary></summary>
 			CC_MPWCDECL = 7,
-			/// <summary></summary>
 			CC_MPWPASCAL = 8,
-			/// <summary></summary>
 			CC_MAX = 9,
 		}
 	}

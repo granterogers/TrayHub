@@ -19,29 +19,19 @@ namespace Windows.Win32
 {
 	namespace System.Com
 	{
-		/// <summary>Contains information about a type library. Information from this structure is used to identify the type library and to provide national language support for member names.</summary>
-		/// <remarks>
-		/// <para><see href="https://learn.microsoft.com/windows/win32/api/oaidl/ns-oaidl-tlibattr">Learn more about this API from learn.microsoft.com</see>.</para>
-		/// </remarks>
 		[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 		public partial struct TLIBATTR
 		{
-			/// <summary>The globally unique identifier.</summary>
 			public global::System.Guid guid;
 
-			/// <summary>The locale identifier.</summary>
 			public uint lcid;
 
-			/// <summary>The target hardware platform.</summary>
 			public winmdroot.System.Com.SYSKIND syskind;
 
-			/// <summary>The major version number.</summary>
 			public ushort wMajorVerNum;
 
-			/// <summary>The minor version number.</summary>
 			public ushort wMinorVerNum;
 
-			/// <summary>The library flags.</summary>
 			public ushort wLibFlags;
 		}
 	}

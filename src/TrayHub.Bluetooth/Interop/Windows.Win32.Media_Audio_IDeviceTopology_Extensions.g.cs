@@ -20,7 +20,6 @@ namespace Windows.Win32
 	[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 	internal static partial class Media_Audio_IDeviceTopology_Extensions
 	{
-		/// <inheritdoc cref="winmdroot.Media.Audio.IDeviceTopology.GetDeviceId(winmdroot.Foundation.PWSTR*)"/>
 		internal static unsafe void GetDeviceId(this winmdroot.Media.Audio.IDeviceTopology @this, out winmdroot.Foundation.PWSTR ppwstrDeviceId)
 		{
 			fixed (winmdroot.Foundation.PWSTR* ppwstrDeviceIdLocal = &ppwstrDeviceId)

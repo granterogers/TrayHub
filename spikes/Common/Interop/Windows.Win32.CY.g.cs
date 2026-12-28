@@ -19,8 +19,6 @@ namespace Windows.Win32
 {
 	namespace System.Com
 	{
-		/// <summary>The CY structure is useful for calculations involving money, or for any fixed-point calculation where accuracy is particularly important.</summary>
-		/// <remarks></remarks>
 		[StructLayout(LayoutKind.Explicit)]
 		[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 		public partial struct CY
@@ -28,25 +26,20 @@ namespace Windows.Win32
 			[FieldOffset(0)]
 			public _Anonymous_e__Struct Anonymous;
 
-			/// <summary></summary>
 			[FieldOffset(0)]
 			public long int64;
 
-			/// <inheritdoc cref="_Anonymous_e__Struct.Lo"/>
 			[UnscopedRef]
 			public ref uint Lo => ref this.Anonymous.Lo;
 
-			/// <inheritdoc cref="_Anonymous_e__Struct.Hi"/>
 			[UnscopedRef]
 			public ref int Hi => ref this.Anonymous.Hi;
 
 			[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 			public partial struct _Anonymous_e__Struct
 			{
-				/// <summary></summary>
 				public uint Lo;
 
-				/// <summary></summary>
 				public int Hi;
 			}
 		}

@@ -22,33 +22,16 @@ namespace Windows.Win32
 	{
 		private const int SpanLength = 256;
 
-		/// <summary>The length of the inline array.</summary>
 		internal readonly int Length => SpanLength;
 
 		internal unsafe fixed char Value[SpanLength];
 
-		/// <summary>
-		/// Gets a ref to an individual element of the inline array.
-		/// ⚠ Important ⚠: When this struct is on the stack, do not let the returned reference outlive the stack frame that defines it.
-		/// </summary>
 		[UnscopedRef]
 		internal unsafe ref char this[int index] => ref Value[index];
 
-		/// <summary>
-		/// Gets this inline array as a span.
-		/// </summary>
-		/// <remarks>
-		/// ⚠ Important ⚠: When this struct is on the stack, do not let the returned span outlive the stack frame that defines it.
-		/// </remarks>
 		[UnscopedRef]
 		internal unsafe Span<char> AsSpan() => MemoryMarshal.CreateSpan(ref Value[0], SpanLength);
 
-		/// <summary>
-		/// Gets this inline array as a span.
-		/// </summary>
-		/// <remarks>
-		/// ⚠ Important ⚠: When this struct is on the stack, do not let the returned span outlive the stack frame that defines it.
-		/// </remarks>
 		[UnscopedRef]
 		internal unsafe readonly ReadOnlySpan<char> AsReadOnlySpan() => MemoryMarshal.CreateReadOnlySpan(ref Unsafe.AsRef(in Value[0]), SpanLength);
 
@@ -56,17 +39,8 @@ namespace Windows.Win32
 
 		internal readonly bool Equals(string value) => Equals(value.AsSpan());
 
-		/// <summary>
-		/// Copies the fixed array to a new string up to the specified length regardless of whether there are null terminating characters.
-		/// </summary>
-		/// <exception cref="ArgumentOutOfRangeException">
-		/// Thrown when <paramref name="length"/> is less than <c>0</c> or greater than <see cref="Length"/>.
-		/// </exception>
 		internal readonly string ToString(int length) => AsReadOnlySpan().Slice(0, length).ToString();
 
-		/// <summary>
-		/// Copies the fixed array to a new string, stopping before the first null terminator character or at the end of the fixed array (whichever is shorter).
-		/// </summary>
 		public override readonly string ToString() => AsReadOnlySpan().SliceAtNull().ToString();
 
 		public static implicit operator __char_256(string value) => value.AsSpan();

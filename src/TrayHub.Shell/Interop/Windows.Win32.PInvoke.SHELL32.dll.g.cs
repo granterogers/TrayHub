@@ -18,12 +18,8 @@ using winmdroot = global::Windows.Win32;
 namespace Windows.Win32
 {
 
-	/// <content>
-	/// Contains extern methods from "SHELL32.dll".
-	/// </content>
 	internal static partial class PInvoke
 	{
-		/// <inheritdoc cref="Shell_NotifyIcon(winmdroot.UI.Shell.NOTIFY_ICON_MESSAGE, winmdroot.UI.Shell.NOTIFYICONDATAW*)"/>
 		[SupportedOSPlatform("windows5.1.2600")]
 		[OverloadResolutionPriority(1)]
 		internal static unsafe winmdroot.Foundation.BOOL Shell_NotifyIcon(winmdroot.UI.Shell.NOTIFY_ICON_MESSAGE dwMessage, in winmdroot.UI.Shell.NOTIFYICONDATAW lpData)
@@ -35,25 +31,10 @@ namespace Windows.Win32
 			}
 		}
 
-		/// <summary>Sends a message to the taskbar's status area. (Unicode)</summary>
-		/// <param name="dwMessage">Type: <b>DWORD</b></param>
-		/// <param name="lpData">
-		/// <para>Type: <b>PNOTIFYICONDATA</b> A pointer to a <a href="https://docs.microsoft.com/windows/desktop/api/shellapi/ns-shellapi-notifyicondataa">NOTIFYICONDATA</a> structure. The content of the structure depends on the value of <i>dwMessage</i>. It can define an icon to add to the notification area, cause that icon to display a notification, or identify an icon to modify or delete.</para>
-		/// <para><see href="https://learn.microsoft.com/windows/win32/api/shellapi/nf-shellapi-shell_notifyiconw#parameters">Read more on learn.microsoft.com</see>.</para>
-		/// </param>
-		/// <returns>
-		/// <para>Type: <b>BOOL</b> Returns <b>TRUE</b> if successful, or <b>FALSE</b> otherwise. If <i>dwMessage</i> is set to NIM_SETVERSION, the function returns <b>TRUE</b> if the version was successfully changed, or <b>FALSE</b> if the requested version is not supported.</para>
-		/// </returns>
-		/// <remarks>
-		/// <para>As of Windows 2000 (<a href="https://docs.microsoft.com/previous-versions/windows/desktop/legacy/bb776779(v=vs.85)">Shell32.dll version 5.0</a>), if you set the <b>uVersion</b> member of the <a href="https://docs.microsoft.com/windows/desktop/api/shellapi/ns-shellapi-notifyicondataa">NOTIFYICONDATA</a> structure pointed to by <i>lpdata</i> to NOTIFYICON_VERSION_4 or higher, <b>Shell_NotifyIcon</b> mouse and keyboard events are handled differently than in earlier versions of Windows. The differences include the following: </para>
-		/// <para>This doc was truncated.</para>
-		/// <para><see href="https://learn.microsoft.com/windows/win32/api/shellapi/nf-shellapi-shell_notifyiconw#">Read more on learn.microsoft.com</see>.</para>
-		/// </remarks>
 		[DllImport("SHELL32.dll", ExactSpelling = true, EntryPoint = "Shell_NotifyIconW"),DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
 		[SupportedOSPlatform("windows5.1.2600")]
 		internal static extern unsafe winmdroot.Foundation.BOOL Shell_NotifyIcon(winmdroot.UI.Shell.NOTIFY_ICON_MESSAGE dwMessage, winmdroot.UI.Shell.NOTIFYICONDATAW* lpData);
 
-		/// <inheritdoc cref="Shell_NotifyIconGetRect(winmdroot.UI.Shell.NOTIFYICONIDENTIFIER*, winmdroot.Foundation.RECT*)"/>
 		[SupportedOSPlatform("windows6.1")]
 		[OverloadResolutionPriority(1)]
 		internal static unsafe winmdroot.Foundation.HRESULT Shell_NotifyIconGetRect(in winmdroot.UI.Shell.NOTIFYICONIDENTIFIER identifier, out winmdroot.Foundation.RECT iconLocation)
@@ -68,21 +49,6 @@ namespace Windows.Win32
 			}
 		}
 
-		/// <summary>Gets the screen coordinates of the bounding rectangle of a notification icon.</summary>
-		/// <param name="identifier">
-		/// <para>Type: <b>const <a href="https://docs.microsoft.com/windows/desktop/api/shellapi/ns-shellapi-notifyiconidentifier">NOTIFYICONIDENTIFIER</a>*</b> Pointer to a <a href="https://docs.microsoft.com/windows/desktop/api/shellapi/ns-shellapi-notifyiconidentifier">NOTIFYICONIDENTIFIER</a> structure that identifies the icon.</para>
-		/// <para><see href="https://learn.microsoft.com/windows/win32/api/shellapi/nf-shellapi-shell_notifyicongetrect#parameters">Read more on learn.microsoft.com</see>.</para>
-		/// </param>
-		/// <param name="iconLocation">
-		/// <para>Type: <b><a href="https://docs.microsoft.com/windows/desktop/api/windef/ns-windef-rect">RECT</a>*</b> Pointer to a <a href="https://docs.microsoft.com/windows/desktop/api/windef/ns-windef-rect">RECT</a> structure that, when this function returns successfully, receives the coordinates of the icon.</para>
-		/// <para><see href="https://learn.microsoft.com/windows/win32/api/shellapi/nf-shellapi-shell_notifyicongetrect#parameters">Read more on learn.microsoft.com</see>.</para>
-		/// </param>
-		/// <returns>
-		/// <para>Type: <b>HRESULT</b> If this function succeeds, it returns <b>S_OK</b>. Otherwise, it returns an <b>HRESULT</b> error code.</para>
-		/// </returns>
-		/// <remarks>
-		/// <para><see href="https://learn.microsoft.com/windows/win32/api/shellapi/nf-shellapi-shell_notifyicongetrect">Learn more about this API from learn.microsoft.com</see>.</para>
-		/// </remarks>
 		[DllImport("SHELL32.dll", ExactSpelling = true),DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
 		[SupportedOSPlatform("windows6.1")]
 		internal static extern unsafe winmdroot.Foundation.HRESULT Shell_NotifyIconGetRect(winmdroot.UI.Shell.NOTIFYICONIDENTIFIER* identifier, winmdroot.Foundation.RECT* iconLocation);

@@ -20,7 +20,6 @@ namespace Windows.Win32
 	[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 	internal static partial class Media_Audio_IMMDeviceEnumerator_Extensions
 	{
-		/// <inheritdoc cref="winmdroot.Media.Audio.IMMDeviceEnumerator.GetDevice(winmdroot.Foundation.PCWSTR, out winmdroot.Media.Audio.IMMDevice)"/>
 		internal static unsafe void GetDevice(this winmdroot.Media.Audio.IMMDeviceEnumerator @this, string pwstrId, out winmdroot.Media.Audio.IMMDevice ppDevice)
 		{
 			fixed (char* pwstrIdLocal = pwstrId)

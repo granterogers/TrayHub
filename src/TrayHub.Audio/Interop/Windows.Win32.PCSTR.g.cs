@@ -19,17 +19,11 @@ namespace Windows.Win32
 {
 	namespace Foundation
 	{
-/// <summary>
-/// A pointer to a null-terminated, constant, ANSI character string.
-/// </summary>
 		[DebuggerDisplay("{" + nameof(DebuggerDisplay) + "}")]
 		[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 		internal unsafe readonly partial struct PCSTR
 			: IEquatable<PCSTR>
 		{
-/// <summary>
-/// A pointer to the first character in the string. The content should be considered readonly, as it was typed as constant in the SDK.
-/// </summary>
 			internal readonly byte* Value;
 
 			internal PCSTR(byte* value) => this.Value = value;
@@ -45,9 +39,6 @@ namespace Windows.Win32
 			public override int GetHashCode() => unchecked((int)this.Value);
 
 
-/// <summary>
-/// Gets the number of characters up to the first null character (exclusive).
-/// </summary>
 			internal int Length
 			{
 				get
@@ -62,16 +53,9 @@ namespace Windows.Win32
 			}
 
 
-/// <summary>
-/// Returns a <see langword="string"/> with a copy of this character array, decoding as UTF-8.
-/// </summary>
-/// <returns>A <see langword="string"/>, or <see langword="null"/> if <see cref="Value"/> is <see langword="null"/>.</returns>
 			public override string ToString() => this.Value is null ? null : new string((sbyte*)this.Value, 0, this.Length, global::System.Text.Encoding.Default);
 
 
-/// <summary>
-/// Returns a span of the characters in this string, up to the first null character (exclusive).
-/// </summary>
 			internal ReadOnlySpan<byte> AsSpan() => this.Value is null ? default(ReadOnlySpan<byte>) : new ReadOnlySpan<byte>(this.Value, this.Length);
 
 

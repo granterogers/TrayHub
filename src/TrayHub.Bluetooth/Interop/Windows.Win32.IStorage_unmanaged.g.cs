@@ -24,7 +24,6 @@ namespace Windows.Win32
 		[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 		internal unsafe partial struct IStorage_unmanaged
 			:IComIID		{
-			/// <inheritdoc cref="QueryInterface(global::System.Guid*, void**)"/>
 			internal unsafe winmdroot.Foundation.HRESULT QueryInterface<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicFields)] T>(out T ppvObject)where T : class
 			{
 				void* __ppv = null;
@@ -57,7 +56,6 @@ namespace Windows.Win32
 				return ((delegate *unmanaged [Stdcall]<IStorage_unmanaged*,uint>)lpVtbl[2])((IStorage_unmanaged*)Unsafe.AsPointer(ref this));
 			}
 
-			/// <inheritdoc cref="CreateStream(winmdroot.Foundation.PCWSTR, winmdroot.System.Com.STGM, uint, uint, out winmdroot.System.Com.IStream_unmanaged*)"/>
 			[OverloadResolutionPriority(1)]
 			internal unsafe void CreateStream(string pwcsName, winmdroot.System.Com.STGM grfMode, uint reserved1, uint reserved2, out winmdroot.System.Com.IStream_unmanaged* ppstm)
 			{
@@ -72,7 +70,6 @@ namespace Windows.Win32
 				((delegate *unmanaged [Stdcall]<IStorage_unmanaged*,winmdroot.Foundation.PCWSTR ,winmdroot.System.Com.STGM ,uint ,uint ,out winmdroot.System.Com.IStream_unmanaged* ,winmdroot.Foundation.HRESULT>)lpVtbl[3])((IStorage_unmanaged*)Unsafe.AsPointer(ref this), pwcsName, grfMode, reserved1, reserved2, out ppstm).ThrowOnFailure();
 			}
 
-			/// <inheritdoc cref="OpenStream(winmdroot.Foundation.PCWSTR, void*, winmdroot.System.Com.STGM, uint, out winmdroot.System.Com.IStream_unmanaged*)"/>
 			internal unsafe void OpenStream(string pwcsName, winmdroot.System.Com.STGM grfMode, uint reserved2, out winmdroot.System.Com.IStream_unmanaged* ppstm)
 			{
 				fixed (char* pwcsNameLocal = pwcsName)
@@ -86,7 +83,6 @@ namespace Windows.Win32
 				((delegate *unmanaged [Stdcall]<IStorage_unmanaged*,winmdroot.Foundation.PCWSTR ,void* ,winmdroot.System.Com.STGM ,uint ,out winmdroot.System.Com.IStream_unmanaged* ,winmdroot.Foundation.HRESULT>)lpVtbl[4])((IStorage_unmanaged*)Unsafe.AsPointer(ref this), pwcsName, reserved1, grfMode, reserved2, out ppstm).ThrowOnFailure();
 			}
 
-			/// <inheritdoc cref="CreateStorage(winmdroot.Foundation.PCWSTR, winmdroot.System.Com.STGM, uint, uint, out winmdroot.System.Com.StructuredStorage.IStorage_unmanaged*)"/>
 			[OverloadResolutionPriority(1)]
 			internal unsafe void CreateStorage(string pwcsName, winmdroot.System.Com.STGM grfMode, uint reserved1, uint reserved2, out winmdroot.System.Com.StructuredStorage.IStorage_unmanaged* ppstg)
 			{
@@ -101,7 +97,6 @@ namespace Windows.Win32
 				((delegate *unmanaged [Stdcall]<IStorage_unmanaged*,winmdroot.Foundation.PCWSTR ,winmdroot.System.Com.STGM ,uint ,uint ,out winmdroot.System.Com.StructuredStorage.IStorage_unmanaged* ,winmdroot.Foundation.HRESULT>)lpVtbl[5])((IStorage_unmanaged*)Unsafe.AsPointer(ref this), pwcsName, grfMode, reserved1, reserved2, out ppstg).ThrowOnFailure();
 			}
 
-			/// <inheritdoc cref="OpenStorage(winmdroot.Foundation.PCWSTR, winmdroot.System.Com.StructuredStorage.IStorage_unmanaged*, winmdroot.System.Com.STGM, ushort**, uint, out winmdroot.System.Com.StructuredStorage.IStorage_unmanaged*)"/>
 			[OverloadResolutionPriority(1)]
 			internal unsafe void OpenStorage(string pwcsName, winmdroot.System.Com.StructuredStorage.IStorage_unmanaged* pstgPriority, winmdroot.System.Com.STGM grfMode, in ushort* snbExclude, uint reserved, out winmdroot.System.Com.StructuredStorage.IStorage_unmanaged* ppstg)
 			{
@@ -119,7 +114,6 @@ namespace Windows.Win32
 				((delegate *unmanaged [Stdcall]<IStorage_unmanaged*,winmdroot.Foundation.PCWSTR ,winmdroot.System.Com.StructuredStorage.IStorage_unmanaged* ,winmdroot.System.Com.STGM ,ushort** ,uint ,out winmdroot.System.Com.StructuredStorage.IStorage_unmanaged* ,winmdroot.Foundation.HRESULT>)lpVtbl[6])((IStorage_unmanaged*)Unsafe.AsPointer(ref this), pwcsName, pstgPriority, grfMode, snbExclude, reserved, out ppstg).ThrowOnFailure();
 			}
 
-			/// <inheritdoc cref="CopyTo(uint, global::System.Guid*, ushort**, winmdroot.System.Com.StructuredStorage.IStorage_unmanaged*)"/>
 			internal unsafe void CopyTo([Optional] ReadOnlySpan<global::System.Guid> rgiidExclude, in ushort* snbExclude, winmdroot.System.Com.StructuredStorage.IStorage_unmanaged* pstgDest)
 			{
 				fixed (ushort** snbExcludeLocal = &snbExclude)
@@ -136,7 +130,6 @@ namespace Windows.Win32
 				((delegate *unmanaged [Stdcall]<IStorage_unmanaged*,uint ,global::System.Guid* ,ushort** ,winmdroot.System.Com.StructuredStorage.IStorage_unmanaged* ,winmdroot.Foundation.HRESULT>)lpVtbl[7])((IStorage_unmanaged*)Unsafe.AsPointer(ref this), ciidExclude, rgiidExclude, snbExclude, pstgDest).ThrowOnFailure();
 			}
 
-			/// <inheritdoc cref="MoveElementTo(winmdroot.Foundation.PCWSTR, winmdroot.System.Com.StructuredStorage.IStorage_unmanaged*, winmdroot.Foundation.PCWSTR, uint)"/>
 			[OverloadResolutionPriority(1)]
 			internal unsafe void MoveElementTo(string pwcsName, winmdroot.System.Com.StructuredStorage.IStorage_unmanaged* pstgDest, string pwcsNewName, uint grfFlags)
 			{
@@ -164,7 +157,6 @@ namespace Windows.Win32
 				((delegate *unmanaged [Stdcall]<IStorage_unmanaged*,winmdroot.Foundation.HRESULT>)lpVtbl[10])((IStorage_unmanaged*)Unsafe.AsPointer(ref this)).ThrowOnFailure();
 			}
 
-			/// <inheritdoc cref="EnumElements(uint, void*, uint, out winmdroot.System.Com.StructuredStorage.IEnumSTATSTG_unmanaged*)"/>
 			internal unsafe void EnumElements(out winmdroot.System.Com.StructuredStorage.IEnumSTATSTG_unmanaged* ppenum)
 			{
 				this.EnumElements(default, default, default, out ppenum);
@@ -175,7 +167,6 @@ namespace Windows.Win32
 				((delegate *unmanaged [Stdcall]<IStorage_unmanaged*,uint ,void* ,uint ,out winmdroot.System.Com.StructuredStorage.IEnumSTATSTG_unmanaged* ,winmdroot.Foundation.HRESULT>)lpVtbl[11])((IStorage_unmanaged*)Unsafe.AsPointer(ref this), reserved1, reserved2, reserved3, out ppenum).ThrowOnFailure();
 			}
 
-			/// <inheritdoc cref="DestroyElement(winmdroot.Foundation.PCWSTR)"/>
 			[OverloadResolutionPriority(1)]
 			internal unsafe void DestroyElement(string pwcsName)
 			{
@@ -190,7 +181,6 @@ namespace Windows.Win32
 				((delegate *unmanaged [Stdcall]<IStorage_unmanaged*,winmdroot.Foundation.PCWSTR ,winmdroot.Foundation.HRESULT>)lpVtbl[12])((IStorage_unmanaged*)Unsafe.AsPointer(ref this), pwcsName).ThrowOnFailure();
 			}
 
-			/// <inheritdoc cref="RenameElement(winmdroot.Foundation.PCWSTR, winmdroot.Foundation.PCWSTR)"/>
 			[OverloadResolutionPriority(1)]
 			internal unsafe void RenameElement(string pwcsOldName, string pwcsNewName)
 			{
@@ -208,7 +198,6 @@ namespace Windows.Win32
 				((delegate *unmanaged [Stdcall]<IStorage_unmanaged*,winmdroot.Foundation.PCWSTR ,winmdroot.Foundation.PCWSTR ,winmdroot.Foundation.HRESULT>)lpVtbl[13])((IStorage_unmanaged*)Unsafe.AsPointer(ref this), pwcsOldName, pwcsNewName).ThrowOnFailure();
 			}
 
-			/// <inheritdoc cref="SetElementTimes(winmdroot.Foundation.PCWSTR, global::System.Runtime.InteropServices.ComTypes.FILETIME*, global::System.Runtime.InteropServices.ComTypes.FILETIME*, global::System.Runtime.InteropServices.ComTypes.FILETIME*)"/>
 			[OverloadResolutionPriority(1)]
 			internal unsafe void SetElementTimes(string pwcsName, in global::System.Runtime.InteropServices.ComTypes.FILETIME pctime, in global::System.Runtime.InteropServices.ComTypes.FILETIME patime, in global::System.Runtime.InteropServices.ComTypes.FILETIME pmtime)
 			{
@@ -232,7 +221,6 @@ namespace Windows.Win32
 				((delegate *unmanaged [Stdcall]<IStorage_unmanaged*,winmdroot.Foundation.PCWSTR ,global::System.Runtime.InteropServices.ComTypes.FILETIME* ,global::System.Runtime.InteropServices.ComTypes.FILETIME* ,global::System.Runtime.InteropServices.ComTypes.FILETIME* ,winmdroot.Foundation.HRESULT>)lpVtbl[14])((IStorage_unmanaged*)Unsafe.AsPointer(ref this), pwcsName, pctime, patime, pmtime).ThrowOnFailure();
 			}
 
-			/// <inheritdoc cref="SetClass(global::System.Guid*)"/>
 			[OverloadResolutionPriority(1)]
 			internal unsafe void SetClass(in global::System.Guid clsid)
 			{
@@ -252,7 +240,6 @@ namespace Windows.Win32
 				((delegate *unmanaged [Stdcall]<IStorage_unmanaged*,uint ,uint ,winmdroot.Foundation.HRESULT>)lpVtbl[16])((IStorage_unmanaged*)Unsafe.AsPointer(ref this), grfStateBits, grfMask).ThrowOnFailure();
 			}
 
-			/// <inheritdoc cref="Stat(winmdroot.System.Com.STATSTG*, uint)"/>
 			[OverloadResolutionPriority(1)]
 			internal unsafe void Stat(out winmdroot.System.Com.STATSTG pstatstg, uint grfStatFlag)
 			{
@@ -307,8 +294,6 @@ namespace Windows.Win32
 			} 
 			private void** lpVtbl;
 
-			/// <summary>The IID guid for this interface.</summary>
-			/// <value>{0000000b-0000-0000-c000-000000000046}</value>
 			internal static readonly Guid IID_Guid = new Guid(0x0000000B, 0x0000, 0x0000, 0xC0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46);
 
 			static ref readonly Guid IComIID.Guid			{

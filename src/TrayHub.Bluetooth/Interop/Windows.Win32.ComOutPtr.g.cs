@@ -17,22 +17,9 @@ using global::System.Runtime.Versioning;
 using winmdroot = global::Windows.Win32;
 namespace Windows.Win32
 {
-/// <summary>
-/// Provides helpers for implementing COM methods with an IID and <c>[ComOutPtr]</c> parameter pair.
-/// </summary>
 	[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 	internal static unsafe class ComOutPtr
 	{
-/// <summary>
-/// Gets a caller-owned pointer to the interface identified by <paramref name="iid"/> on a managed COM or Windows Runtime object.
-/// </summary>
-/// <param name="value">The managed object to expose, or <see langword="null"/> to return a null pointer.</param>
-/// <param name="iid">The identifier of the exact interface to return.</param>
-/// <returns>
-/// A pointer with one outstanding reference that ownership transfers to the native caller.
-/// The caller is responsible for releasing the pointer.
-/// </returns>
-/// <remarks>An exception is thrown when <paramref name="value"/> does not expose the requested interface.</remarks>
 		internal static void* FromManaged(object value, in global::System.Guid iid)
 
 		{

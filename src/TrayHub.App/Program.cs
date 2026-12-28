@@ -8,8 +8,14 @@ namespace TrayHub.App;
 public static class Program
 {
     [STAThread]
-    public static int Main()
+    public static int Main(string[] args)
     {
+        // The installer uses this before replacing or removing files.
+        if (args is ["--exit"])
+        {
+            return SingleInstance.AskToExit(TimeSpan.FromSeconds(10)) ? 0 : 1;
+        }
+
         using SingleInstance? instance = SingleInstance.TryClaim();
         if (instance is null)
         {

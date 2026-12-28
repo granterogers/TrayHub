@@ -47,7 +47,6 @@ namespace Windows.Win32
 			public override int GetHashCode() => unchecked((int)this.Value);
 
 
-/// <inheritdoc cref="M:Windows.Win32.Foundation.PCWSTR.ToString"/>
 			public override string ToString() => new PCWSTR(this.Value).ToString();
 
 			public static implicit operator PCWSTR(PWSTR value) => new PCWSTR(value.Value);

@@ -18,17 +18,9 @@ using winmdroot = global::Windows.Win32;
 namespace Windows.Win32
 {
 
-	/// <content>
-	/// Contains extern methods from "OLEAUT32.dll".
-	/// </content>
 	[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 	public static partial class PInvoke
 	{
-		/// <summary>Deallocates a string allocated previously by SysAllocString, SysAllocStringByteLen, SysReAllocString, SysAllocStringLen, or SysReAllocStringLen.</summary>
-		/// <param name="bstrString">The previously allocated string. If this parameter is <b>NULL</b>, the function simply returns.</param>
-		/// <remarks>
-		/// <para><see href="https://learn.microsoft.com/windows/win32/api/oleauto/nf-oleauto-sysfreestring">Learn more about this API from learn.microsoft.com</see>.</para>
-		/// </remarks>
 		[DllImport("OLEAUT32.dll", ExactSpelling = true),DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
 		public static extern void SysFreeString([Optional] winmdroot.Foundation.BSTR bstrString);
 	}

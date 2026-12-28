@@ -26,11 +26,9 @@ namespace Windows.Win32
 
 			internal _Anonymous_e__Union_unmanaged Anonymous;
 
-			/// <inheritdoc cref="_Anonymous_e__Union_unmanaged.idldesc"/>
 			[UnscopedRef]
 			internal ref winmdroot.System.Com.IDLDESC idldesc => ref this.Anonymous.idldesc;
 
-			/// <inheritdoc cref="_Anonymous_e__Union_unmanaged.paramdesc"/>
 			[UnscopedRef]
 			internal ref winmdroot.System.Ole.PARAMDESC_unmanaged paramdesc => ref this.Anonymous.paramdesc;
 
@@ -38,11 +36,9 @@ namespace Windows.Win32
 			[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 			internal partial struct _Anonymous_e__Union_unmanaged
 			{
-				/// <summary>The information for remoting the element. This information is for backward compatibility.</summary>
 				[FieldOffset(0)]
 				internal winmdroot.System.Com.IDLDESC idldesc;
 
-				/// <summary>The parameter information.</summary>
 				[FieldOffset(0)]
 				internal winmdroot.System.Ole.PARAMDESC_unmanaged paramdesc;
 			}

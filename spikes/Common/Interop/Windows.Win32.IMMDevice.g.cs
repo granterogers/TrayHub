@@ -24,67 +24,12 @@ namespace Windows.Win32
 		[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 		public interface IMMDevice
 		{
-			/// <summary>The Activate method creates a COM object with the specified interface.</summary>
-			/// <param name="iid">
-			/// <para>The interface identifier. This parameter is a reference to a GUID that identifies the interface that the caller requests be activated. The caller will use this interface to communicate with the COM object. Set this parameter to one of the following interface identifiers: IID_IAudioClient IID_IAudioEndpointVolume IID_IAudioMeterInformation IID_IAudioSessionManager IID_IAudioSessionManager2 IID_IBaseFilter IID_IDeviceTopology IID_IDirectSound IID_IDirectSound8 IID_IDirectSoundCapture IID_IDirectSoundCapture8 IID_IMFTrustedOutput IID_ISpatialAudioClient IID_ISpatialAudioMetadataClient For more information, see Remarks.</para>
-			/// <para><see href="https://learn.microsoft.com/windows/win32/api/mmdeviceapi/nf-mmdeviceapi-immdevice-activate#parameters">Read more on learn.microsoft.com</see>.</para>
-			/// </param>
-			/// <param name="dwClsCtx">The execution context in which the code that manages the newly created object will run. The caller can restrict the context by setting this parameter to the bitwise <b>OR</b> of one or more <b>CLSCTX</b> enumeration values. Alternatively, the client can avoid imposing any context restrictions by specifying CLSCTX_ALL. For more information about <b>CLSCTX</b>, see the Windows SDK documentation.</param>
-			/// <param name="pActivationParams">Set to <b>NULL</b> to activate an <a href="https://docs.microsoft.com/windows/desktop/api/audioclient/nn-audioclient-iaudioclient">IAudioClient</a>, <a href="https://docs.microsoft.com/windows/desktop/api/endpointvolume/nn-endpointvolume-iaudioendpointvolume">IAudioEndpointVolume</a>, <a href="https://docs.microsoft.com/windows/desktop/api/endpointvolume/nn-endpointvolume-iaudiometerinformation">IAudioMeterInformation</a>, <a href="https://docs.microsoft.com/windows/desktop/api/audiopolicy/nn-audiopolicy-iaudiosessionmanager">IAudioSessionManager</a>, or <a href="https://docs.microsoft.com/windows/desktop/api/devicetopology/nn-devicetopology-idevicetopology">IDeviceTopology</a> interface on an audio endpoint device. When activating an <b>IBaseFilter</b>, <b>IDirectSound</b>, <b>IDirectSound8</b>, <b>IDirectSoundCapture</b>, or <b>IDirectSoundCapture8</b> interface on the device, the caller can specify a pointer to a <b>PROPVARIANT</b> structure that contains stream-initialization information. For more information, see Remarks.</param>
-			/// <param name="ppInterface">Pointer to a pointer variable into which the method writes the address of the interface specified by parameter <i>iid</i>. Through this method, the caller obtains a counted reference to the interface. The caller is responsible for releasing the interface, when it is no longer needed, by calling the interface's <b>Release</b> method. If the <b>Activate</b> call fails,  <i>*ppInterface</i> is <b>NULL</b>.</param>
-			/// <returns>
-			/// <para>If the method succeeds, it returns S_OK. If it fails, possible return codes include, but are not limited to, the values shown in the following table. </para>
-			/// <para>This doc was truncated.</para>
-			/// </returns>
-			/// <remarks>
-			/// <para>This method creates a COM object with an interface that is specified by the <i>iid</i> parameter. The method is similar to the Windows <b>CoCreateInstance</b> function, except that the caller does not supply a CLSID as a parameter. For more information about <b>CoCreateInstance</b>, see the Windows SDK documentation. A client can call the <b>Activate</b> method of the <b>IMMDevice</b> interface for a particular audio endpoint device to obtain a counted reference to an interface on that device. The method can activate the following interfaces: </para>
-			/// <para>This doc was truncated.</para>
-			/// <para><see href="https://learn.microsoft.com/windows/win32/api/mmdeviceapi/nf-mmdeviceapi-immdevice-activate#">Read more on learn.microsoft.com</see>.</para>
-			/// </remarks>
 			unsafe void Activate(global::System.Guid* iid, winmdroot.System.Com.CLSCTX dwClsCtx, [Optional] winmdroot.System.Com.StructuredStorage.PROPVARIANT_unmanaged* pActivationParams, [MarshalAs(UnmanagedType.IUnknown)] out object ppInterface);
 
-			/// <summary>The OpenPropertyStore method retrieves an interface to the device's property store.</summary>
-			/// <param name="stgmAccess">
-			/// <para>The storage-access mode. This parameter specifies whether to open the property store in read mode, write mode, or read/write mode. Set this parameter to one of the following STGM constants: STGM_READ STGM_WRITE STGM_READWRITE The method permits a client running as an administrator to open a store for read-only, write-only, or read/write access. A client that is not running as an administrator is restricted to read-only access. For more information about STGM constants, see the Windows SDK documentation.</para>
-			/// <para><see href="https://learn.microsoft.com/windows/win32/api/mmdeviceapi/nf-mmdeviceapi-immdevice-openpropertystore#parameters">Read more on learn.microsoft.com</see>.</para>
-			/// </param>
-			/// <param name="ppProperties">Pointer to a pointer variable into which the method writes the address of the <b>IPropertyStore</b> interface of the device's property store. Through this method, the caller obtains a counted reference to the interface. The caller is responsible for releasing the interface, when it is no longer needed, by calling the interface's <b>Release</b> method. If the <b>OpenPropertyStore</b> call fails,  <i>*ppProperties</i> is <b>NULL</b>. For more information about <b>IPropertyStore</b>, see the Windows SDK documentation.</param>
-			/// <returns>
-			/// <para>If the method succeeds, it returns S_OK. If it fails, possible return codes include, but are not limited to, the values shown in the following table. </para>
-			/// <para>This doc was truncated.</para>
-			/// </returns>
-			/// <remarks>
-			/// <para>In general, the properties in the device's property store are read-only for clients that do not perform administrative, system, or service functions. For code examples that call the <b>OpenPropertyStore</b> method, see the following topics: </para>
-			/// <para>This doc was truncated.</para>
-			/// <para><see href="https://learn.microsoft.com/windows/win32/api/mmdeviceapi/nf-mmdeviceapi-immdevice-openpropertystore#">Read more on learn.microsoft.com</see>.</para>
-			/// </remarks>
 			void OpenPropertyStore(winmdroot.System.Com.STGM stgmAccess, out winmdroot.UI.Shell.PropertiesSystem.IPropertyStore ppProperties);
 
-			/// <summary>The GetId method retrieves an endpoint ID string that identifies the audio endpoint device.</summary>
-			/// <param name="ppstrId">Pointer to a pointer variable into which the method writes the address of a null-terminated, wide-character string containing the endpoint device ID. The method allocates the storage for the string. The caller is responsible for freeing the storage, when it is no longer needed, by calling the <b>CoTaskMemFree</b> function. If the <b>GetId</b> call fails,  <i>*ppstrId is NULL.</i> For information about <b>CoTaskMemFree</b>, see the Windows SDK documentation.</param>
-			/// <returns>
-			/// <para>If the method succeeds, it returns S_OK. If it fails, possible return codes include, but are not limited to, the values shown in the following table. </para>
-			/// <para>This doc was truncated.</para>
-			/// </returns>
-			/// <remarks>
-			/// <para>The endpoint ID string obtained from this method identifies the audio endpoint device that is represented by the <b>IMMDevice</b> interface instance. A client can use the endpoint ID string to create an instance of the audio endpoint device at a later time or in a different process by calling the <a href="https://docs.microsoft.com/windows/desktop/api/mmdeviceapi/nf-mmdeviceapi-immdeviceenumerator-getdevice">IMMDeviceEnumerator::GetDevice</a> method. Clients should treat the contents of the endpoint ID string as opaque. That is, clients should <i>not</i> attempt to parse the contents of the string to obtain information about the device. The reason is that the string format is undefined and might change from one implementation of the MMDevice API system module to the next. For code examples that call the <b>GetId</b> method, see the following topics: </para>
-			/// <para>This doc was truncated.</para>
-			/// <para><see href="https://learn.microsoft.com/windows/win32/api/mmdeviceapi/nf-mmdeviceapi-immdevice-getid#">Read more on learn.microsoft.com</see>.</para>
-			/// </remarks>
 			unsafe void GetId(winmdroot.Foundation.PWSTR* ppstrId);
 
-			/// <summary>The GetState method retrieves the current device state.</summary>
-			/// <param name="pdwState">
-			/// <para>Pointer to a <b>DWORD</b> variable into which the method writes the current state of the device. The device-state value is one of the following <a href="https://docs.microsoft.com/windows/desktop/CoreAudio/device-state-xxx-constants">DEVICE_STATE_XXX</a> constants: DEVICE_STATE_ACTIVE DEVICE_STATE_DISABLED DEVICE_STATE_NOTPRESENT DEVICE_STATE_UNPLUGGED</para>
-			/// <para><see href="https://learn.microsoft.com/windows/win32/api/mmdeviceapi/nf-mmdeviceapi-immdevice-getstate#parameters">Read more on learn.microsoft.com</see>.</para>
-			/// </param>
-			/// <returns>
-			/// <para>If the method succeeds, it returns S_OK. If it fails, possible return codes include, but are not limited to, the values shown in the following table. </para>
-			/// <para>This doc was truncated.</para>
-			/// </returns>
-			/// <remarks>
-			/// <para><see href="https://learn.microsoft.com/windows/win32/api/mmdeviceapi/nf-mmdeviceapi-immdevice-getstate">Learn more about this API from learn.microsoft.com</see>.</para>
-			/// </remarks>
 			unsafe void GetState(winmdroot.Media.Audio.DEVICE_STATE* pdwState);
 		}
 	}

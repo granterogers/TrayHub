@@ -1,0 +1,11 @@
+# Changes to only these files do not make a new version, and so no new release.
+.github/
+.versionignore
+CLAUDE.md
+LICENSE
+PROGRESS.md
+README.md
+TESTING.md
+docs/
+install.ps1
+winget/

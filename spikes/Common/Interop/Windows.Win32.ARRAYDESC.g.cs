@@ -19,23 +19,15 @@ namespace Windows.Win32
 {
 	namespace System.Ole
 	{
-		/// <summary>Describes an array, its element type, and its dimension.</summary>
-		/// <remarks>
-		/// <para><see href="https://learn.microsoft.com/windows/win32/api/oaidl/ns-oaidl-arraydesc">Learn more about this API from learn.microsoft.com</see>.</para>
-		/// </remarks>
 		[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 		public partial struct ARRAYDESC
 		{
-			/// <summary>The element type.</summary>
 			public winmdroot.System.Com.TYPEDESC tdescElem;
 
-			/// <summary>The dimension count.</summary>
 			public ushort cDims;
 
-			/// <summary>A variable-length array containing one element for each dimension.</summary>
 			public global::Windows.Win32.VariableLengthInlineArray<winmdroot.System.Com.SAFEARRAYBOUND> rgbounds;
 
-			/// <summary>Computes the amount of memory that must be allocated to store this struct, including the specified number of elements in the variable length inline array at the end.</summary>
 			public static unsafe int SizeOf(int count)
 			{
 				int v = sizeof(ARRAYDESC);

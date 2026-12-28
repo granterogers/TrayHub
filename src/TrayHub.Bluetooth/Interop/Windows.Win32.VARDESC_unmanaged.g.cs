@@ -34,11 +34,9 @@ namespace Windows.Win32
 
 			internal winmdroot.System.Com.VARKIND varkind;
 
-			/// <inheritdoc cref="_Anonymous_e__Union_unmanaged.oInst"/>
 			[UnscopedRef]
 			internal ref uint oInst => ref this.Anonymous.oInst;
 
-			/// <inheritdoc cref="_Anonymous_e__Union_unmanaged.lpvarValue"/>
 			[UnscopedRef]
 			internal unsafe ref winmdroot.System.Variant.VARIANT_unmanaged* lpvarValue => ref this.Anonymous.lpvarValue;
 
@@ -46,11 +44,9 @@ namespace Windows.Win32
 			[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 			internal partial struct _Anonymous_e__Union_unmanaged
 			{
-				/// <summary>With VAR_PERINSTANCE, the offset of this variable within the instance.</summary>
 				[FieldOffset(0)]
 				internal uint oInst;
 
-				/// <summary>With VAR_CONST, the value of the constant.</summary>
 				[FieldOffset(0)]
 				internal unsafe winmdroot.System.Variant.VARIANT_unmanaged* lpvarValue;
 			}

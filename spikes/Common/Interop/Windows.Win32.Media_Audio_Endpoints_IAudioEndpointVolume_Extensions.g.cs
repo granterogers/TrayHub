@@ -20,7 +20,6 @@ namespace Windows.Win32
 	[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 	public static partial class Media_Audio_Endpoints_IAudioEndpointVolume_Extensions
 	{
-		/// <inheritdoc cref="winmdroot.Media.Audio.Endpoints.IAudioEndpointVolume.SetMasterVolumeLevel(float, global::System.Guid*)"/>
 		public static unsafe void SetMasterVolumeLevel(this winmdroot.Media.Audio.Endpoints.IAudioEndpointVolume @this, float fLevelDB, in global::System.Guid pguidEventContext)
 		{
 			fixed (global::System.Guid* pguidEventContextLocal = &pguidEventContext)
@@ -29,7 +28,6 @@ namespace Windows.Win32
 			}
 		}
 
-		/// <inheritdoc cref="winmdroot.Media.Audio.Endpoints.IAudioEndpointVolume.SetMasterVolumeLevelScalar(float, global::System.Guid*)"/>
 		public static unsafe void SetMasterVolumeLevelScalar(this winmdroot.Media.Audio.Endpoints.IAudioEndpointVolume @this, float fLevel, in global::System.Guid pguidEventContext)
 		{
 			fixed (global::System.Guid* pguidEventContextLocal = &pguidEventContext)
@@ -38,7 +36,6 @@ namespace Windows.Win32
 			}
 		}
 
-		/// <inheritdoc cref="winmdroot.Media.Audio.Endpoints.IAudioEndpointVolume.SetChannelVolumeLevel(uint, float, global::System.Guid*)"/>
 		public static unsafe void SetChannelVolumeLevel(this winmdroot.Media.Audio.Endpoints.IAudioEndpointVolume @this, uint nChannel, float fLevelDB, in global::System.Guid pguidEventContext)
 		{
 			fixed (global::System.Guid* pguidEventContextLocal = &pguidEventContext)
@@ -47,7 +44,6 @@ namespace Windows.Win32
 			}
 		}
 
-		/// <inheritdoc cref="winmdroot.Media.Audio.Endpoints.IAudioEndpointVolume.SetChannelVolumeLevelScalar(uint, float, global::System.Guid*)"/>
 		public static unsafe void SetChannelVolumeLevelScalar(this winmdroot.Media.Audio.Endpoints.IAudioEndpointVolume @this, uint nChannel, float fLevel, in global::System.Guid pguidEventContext)
 		{
 			fixed (global::System.Guid* pguidEventContextLocal = &pguidEventContext)
@@ -56,7 +52,6 @@ namespace Windows.Win32
 			}
 		}
 
-		/// <inheritdoc cref="winmdroot.Media.Audio.Endpoints.IAudioEndpointVolume.SetMute(winmdroot.Foundation.BOOL, global::System.Guid*)"/>
 		public static unsafe void SetMute(this winmdroot.Media.Audio.Endpoints.IAudioEndpointVolume @this, winmdroot.Foundation.BOOL bMute, in global::System.Guid pguidEventContext)
 		{
 			fixed (global::System.Guid* pguidEventContextLocal = &pguidEventContext)
@@ -65,7 +60,6 @@ namespace Windows.Win32
 			}
 		}
 
-		/// <inheritdoc cref="winmdroot.Media.Audio.Endpoints.IAudioEndpointVolume.GetMute(winmdroot.Foundation.BOOL*)"/>
 		public static unsafe void GetMute(this winmdroot.Media.Audio.Endpoints.IAudioEndpointVolume @this, out winmdroot.Foundation.BOOL pbMute)
 		{
 			fixed (winmdroot.Foundation.BOOL* pbMuteLocal = &pbMute)
@@ -74,7 +68,6 @@ namespace Windows.Win32
 			}
 		}
 
-		/// <inheritdoc cref="winmdroot.Media.Audio.Endpoints.IAudioEndpointVolume.VolumeStepUp(global::System.Guid*)"/>
 		public static unsafe void VolumeStepUp(this winmdroot.Media.Audio.Endpoints.IAudioEndpointVolume @this, in global::System.Guid pguidEventContext)
 		{
 			fixed (global::System.Guid* pguidEventContextLocal = &pguidEventContext)
@@ -83,7 +76,6 @@ namespace Windows.Win32
 			}
 		}
 
-		/// <inheritdoc cref="winmdroot.Media.Audio.Endpoints.IAudioEndpointVolume.VolumeStepDown(global::System.Guid*)"/>
 		public static unsafe void VolumeStepDown(this winmdroot.Media.Audio.Endpoints.IAudioEndpointVolume @this, in global::System.Guid pguidEventContext)
 		{
 			fixed (global::System.Guid* pguidEventContextLocal = &pguidEventContext)

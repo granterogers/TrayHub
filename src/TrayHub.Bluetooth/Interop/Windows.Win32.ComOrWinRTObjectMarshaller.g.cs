@@ -28,7 +28,6 @@ namespace Windows.Win32
 		private static readonly global::System.Guid IID_IInspectable = new global::System.Guid(0xAF86E2E0, 0xB12D, 0x4C6A, 0x9C, 0x5A, 0xD7, 0xAA, 0x65, 0x10, 0x1E, 0x90);
 
 
-/// <summary>Gets the interface identifier to request for a friendly generic COM output.</summary>
 		internal static global::System.Guid GetIID<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicFields)] T>()
 where T : class
 
@@ -62,7 +61,6 @@ where T : class
 		}
 
 
-/// <summary>Gets a runtime class's default interface IID using modern C#/WinRT projection metadata.</summary>
 		[global::System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage(
 "Trimming",
 "IL2072",
@@ -77,7 +75,6 @@ Justification = "Type-based C#/WinRT projections supply trim-safe GUID metadata.
 		}
 
 
-/// <summary>Projects a native COM identity as a Windows Runtime object when it implements <c>IInspectable</c>.</summary>
 		internal static object ConvertToManaged(nint value)
 
 		{
@@ -112,9 +109,6 @@ Justification = "Type-based C#/WinRT projections supply trim-safe GUID metadata.
 		}
 
 
-/// <summary>
-/// Reprojects a built-in COM wrapper through C#/WinRT when the native identity implements <c>IInspectable</c>.
-/// </summary>
 		internal static object ConvertToManaged(object value)
 
 		{
@@ -157,7 +151,6 @@ Justification = "Type-based C#/WinRT projections supply trim-safe GUID metadata.
 		}
 
 
-/// <summary>Preserves existing COM wrappers and otherwise creates a built-in COM callable wrapper.</summary>
 		internal static nint ConvertToUnmanaged(object value)
 
 		{
@@ -177,7 +170,6 @@ Justification = "Type-based C#/WinRT projections supply trim-safe GUID metadata.
 		}
 
 
-/// <summary>Releases an ABI identity pointer produced for or received from built-in COM interop.</summary>
 		internal static void Free(nint value)
 
 		{

@@ -19,18 +19,11 @@ namespace Windows.Win32
 {
 	namespace System.Com
 	{
-		/// <summary>The BLOB structure (nspapi.h), which is derived from Binary Large Object, contains information about a block of data.</summary>
-		/// <remarks>
-		/// <para>The structure name <b>BLOB</b> comes from the acronym BLOB, which stands for Binary Large Object. This structure does not describe the nature of the data pointed to by <b>pBlobData</b>. <div class="alert"><b>Note</b>  Windows Sockets defines a similar <b>BLOB</b> structure in Wtypes.h. Using both header files in the same source code file creates redefinition–compile time errors.</div> <div> </div></para>
-		/// <para><see href="https://learn.microsoft.com/windows/win32/api/nspapi/ns-nspapi-blob#">Read more on learn.microsoft.com</see>.</para>
-		/// </remarks>
 		[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 		internal partial struct BLOB
 		{
-			/// <summary>Size of the block of data pointed to by <b>pBlobData</b>, in bytes.</summary>
 			internal uint cbSize;
 
-			/// <summary>Pointer to a block of data.</summary>
 			internal unsafe byte* pBlobData;
 		}
 	}

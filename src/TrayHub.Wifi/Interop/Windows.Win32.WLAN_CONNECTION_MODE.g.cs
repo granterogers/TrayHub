@@ -19,24 +19,14 @@ namespace Windows.Win32
 {
 	namespace NetworkManagement.WiFi
 	{
-		/// <summary>Defines the mode of connection.</summary>
-		/// <remarks>
-		/// <para><see href="https://learn.microsoft.com/windows/win32/api/wlanapi/ne-wlanapi-wlan_connection_mode">Learn more about this API from learn.microsoft.com</see>.</para>
-		/// </remarks>
 		[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 		internal enum WLAN_CONNECTION_MODE
 		{
-			/// <summary>A profile will be used to make the connection.</summary>
 			wlan_connection_mode_profile = 0,
-			/// <summary>A temporary profile will be used to make the connection.</summary>
 			wlan_connection_mode_temporary_profile = 1,
-			/// <summary>Secure discovery will be used to make the connection.</summary>
 			wlan_connection_mode_discovery_secure = 2,
-			/// <summary>Unsecure discovery will be used to make the connection.</summary>
 			wlan_connection_mode_discovery_unsecure = 3,
-			/// <summary>The connection is initiated by the wireless service automatically using a persistent profile.</summary>
 			wlan_connection_mode_auto = 4,
-			/// <summary>Not used.</summary>
 			wlan_connection_mode_invalid = 5,
 		}
 	}

@@ -20,7 +20,6 @@ namespace Windows.Win32
 	[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 	internal static partial class Media_Audio_IConnector_Extensions
 	{
-		/// <inheritdoc cref="winmdroot.Media.Audio.IConnector.GetType(winmdroot.Media.Audio.ConnectorType*)"/>
 		internal static unsafe void GetType(this winmdroot.Media.Audio.IConnector @this, out winmdroot.Media.Audio.ConnectorType pType)
 		{
 			fixed (winmdroot.Media.Audio.ConnectorType* pTypeLocal = &pType)
@@ -29,7 +28,6 @@ namespace Windows.Win32
 			}
 		}
 
-		/// <inheritdoc cref="winmdroot.Media.Audio.IConnector.GetDataFlow(winmdroot.Media.Audio.DataFlow*)"/>
 		internal static unsafe void GetDataFlow(this winmdroot.Media.Audio.IConnector @this, out winmdroot.Media.Audio.DataFlow pFlow)
 		{
 			fixed (winmdroot.Media.Audio.DataFlow* pFlowLocal = &pFlow)
@@ -38,7 +36,6 @@ namespace Windows.Win32
 			}
 		}
 
-		/// <inheritdoc cref="winmdroot.Media.Audio.IConnector.IsConnected(winmdroot.Foundation.BOOL*)"/>
 		internal static unsafe void IsConnected(this winmdroot.Media.Audio.IConnector @this, out winmdroot.Foundation.BOOL pbConnected)
 		{
 			fixed (winmdroot.Foundation.BOOL* pbConnectedLocal = &pbConnected)
@@ -47,7 +44,6 @@ namespace Windows.Win32
 			}
 		}
 
-		/// <inheritdoc cref="winmdroot.Media.Audio.IConnector.GetConnectorIdConnectedTo(winmdroot.Foundation.PWSTR*)"/>
 		internal static unsafe void GetConnectorIdConnectedTo(this winmdroot.Media.Audio.IConnector @this, out winmdroot.Foundation.PWSTR ppwstrConnectorId)
 		{
 			fixed (winmdroot.Foundation.PWSTR* ppwstrConnectorIdLocal = &ppwstrConnectorId)
@@ -56,7 +52,6 @@ namespace Windows.Win32
 			}
 		}
 
-		/// <inheritdoc cref="winmdroot.Media.Audio.IConnector.GetDeviceIdConnectedTo(winmdroot.Foundation.PWSTR*)"/>
 		internal static unsafe void GetDeviceIdConnectedTo(this winmdroot.Media.Audio.IConnector @this, out winmdroot.Foundation.PWSTR ppwstrDeviceId)
 		{
 			fixed (winmdroot.Foundation.PWSTR* ppwstrDeviceIdLocal = &ppwstrDeviceId)

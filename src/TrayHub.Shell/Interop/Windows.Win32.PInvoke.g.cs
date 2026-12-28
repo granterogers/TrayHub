@@ -19,34 +19,12 @@ namespace Windows.Win32
 {
 	internal static partial class PInvoke
 	{
-		/// <summary>Used to define private messages, usually of the form WM\_APP+x, where x is an integer value.</summary>
-		/// <remarks>
-		/// <para>The **WM\_APP** constant is used to distinguish between message values that are reserved for use by the system and values that can be used by an application to send messages within a private window class. The following are the ranges of message numbers available.</para>
-		/// <para>| Range                                                 | Meaning                                                        | |-------------------------------------------------------|----------------------------------------------------------------| | 0 through [**WM\_USER**](wm-user.md) –1<br/>   | Messages reserved for use by the system.<br/>            | | [**WM\_USER**](wm-user.md) through 0x7FFF<br/> | Integer messages for use by private window classes.<br/> | | **WM\_APP** through 0xBFFF<br/>                 | Messages available for use by applications.<br/>         | | 0xC000 through 0xFFFF<br/>                      | String messages for use by applications.<br/>            | | Greater than 0xFFFF<br/>                        | Reserved by the system.<br/>                             |</para>
-		/// <para>Message numbers in the first range (0 through [**WM\_USER**](wm-user.md) –1) are defined by the system. Values in this range that are not explicitly defined are reserved by the system. Message numbers in the second range ([**WM\_USER**](wm-user.md) through 0x7FFF) can be defined and used by an application to send messages within a private window class. These values cannot be used to define messages that are meaningful throughout an application because some predefined window classes already define values in this range. For example, predefined control classes such as **BUTTON**, **EDIT**, **LISTBOX**, and **COMBOBOX** may use these values. Messages in this range should not be sent to other applications unless the applications have been designed to exchange messages and to attach the same meaning to the message numbers. Message numbers in the third range (0x8000 through 0xBFFF) are available for applications to use as private messages. Messages in this range do not conflict with system messages. Message numbers in the fourth range (0xC000 through 0xFFFF) are defined at run time when an application calls the [**RegisterWindowMessage**](/windows/win32/api/winuser/nf-winuser-registerwindowmessagea) function to retrieve a message number for a string. All applications that register the same string can use the associated message number for exchanging messages. The actual message number, however, is not a constant and cannot be assumed to be the same between different sessions. Message numbers in the fifth range (greater than 0xFFFF) are reserved by the system.</para>
-		/// <para><see href="https://learn.microsoft.com/windows/win32/winmsg/wm-app#">Read more on learn.microsoft.com</see>.</para>
-		/// </remarks>
 		internal const uint WM_APP = 32768U;
 
-		/// <summary>A message that is sent to all top-level windows when the SystemParametersInfo function changes a system-wide setting or when policy settings have changed.</summary>
-		/// <returns>
-		/// <para>Type: **LRESULT** If you process this message, return zero.</para>
-		/// </returns>
-		/// <remarks>The *lParam* parameter indicates which system metric has changed, for example, "ConvertibleSlateMode" if the CONVERTIBLESLATEMODE indicator was toggled or "SystemDockMode" if the DOCKED indicator was toggled.</remarks>
 		internal const uint WM_SETTINGCHANGE = 26U;
 
-		/// <summary>Notifies a window that the user clicked the right mouse button (right-clicked) in the window.</summary>
-		/// <returns>No return value.</returns>
-		/// <remarks>
-		/// <para>A window can process this message by displaying a shortcut menu using the [**TrackPopupMenu**](/windows/desktop/api/Winuser/nf-winuser-trackpopupmenu) or [**TrackPopupMenuEx**](/windows/desktop/api/Winuser/nf-winuser-trackpopupmenuex) functions. To obtain the horizontal and vertical positions, use the following code.</para>
-		/// <para></para>
-		/// <para>This doc was truncated.</para>
-		/// <para><see href="https://learn.microsoft.com/windows/win32/menurc/wm-contextmenu#">Read more on learn.microsoft.com</see>.</para>
-		/// </remarks>
 		internal const uint WM_CONTEXTMENU = 123U;
 
-		/// <summary>The WM\_DISPLAYCHANGE message is sent to all windows when the display resolution has changed.</summary>
-		/// <remarks>This message is only sent to top-level windows. For all other windows it is posted.</remarks>
 		internal const uint WM_DISPLAYCHANGE = 126U;
 
 		internal const uint NIN_SELECT = 1024U;

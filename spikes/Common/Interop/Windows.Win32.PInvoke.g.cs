@@ -19,10 +19,6 @@ namespace Windows.Win32
 {
 	public static partial class PInvoke
 	{
-		/// <summary>The PKEY\_Device\_FriendlyName property contains the friendly name of the endpoint device (for example, &\#0034;Speakers (XYZ Audio Adapter)&\#0034;).</summary>
-		/// <remarks>
-		/// <para><see href="https://learn.microsoft.com/windows/win32/CoreAudio/pkey-device-friendlyname">Learn more about this API from learn.microsoft.com</see>.</para>
-		/// </remarks>
 		public static readonly winmdroot.Foundation.PROPERTYKEY PKEY_Device_FriendlyName = new winmdroot.Foundation.PROPERTYKEY		{
 			fmtid = new Guid(2757502286U, 57116, 20221, 128, 32, 103, 209, 70, 168, 80, 224),			pid = 14U		};
 

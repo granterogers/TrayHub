@@ -19,8 +19,6 @@ namespace Windows.Win32
 {
 	internal interface IComIID
 	{
-		/// <summary>The IID guid for this interface.</summary>
-		/// <remarks>The <see cref="Guid" /> reference that is returned comes from a permanent memory address, and is therefore safe to convert to a pointer and pass around or hold long-term.</remarks>
 		internal static abstract ref readonly Guid Guid		{
 			get;
 		}

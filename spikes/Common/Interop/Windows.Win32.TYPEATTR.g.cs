@@ -19,65 +19,43 @@ namespace Windows.Win32
 {
 	namespace System.Com
 	{
-		/// <summary>Contains attributes of a type.</summary>
-		/// <remarks>
-		/// <para><see href="https://learn.microsoft.com/windows/win32/api/oaidl/ns-oaidl-typeattr">Learn more about this API from learn.microsoft.com</see>.</para>
-		/// </remarks>
 		[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 		public partial struct TYPEATTR
 		{
-			/// <summary>The GUID of the type information.</summary>
 			public global::System.Guid guid;
 
-			/// <summary>The locale of member names and documentation strings.</summary>
 			public uint lcid;
 
-			/// <summary>Reserved.</summary>
 			public uint dwReserved;
 
-			/// <summary>The constructor ID, or MEMBERID_NIL if none.</summary>
 			public int memidConstructor;
 
-			/// <summary>The destructor ID, or MEMBERID_NIL if none.</summary>
 			public int memidDestructor;
 
-			/// <summary>Reserved.</summary>
 			public winmdroot.Foundation.PWSTR lpstrSchema;
 
-			/// <summary>The size of an instance of this type.</summary>
 			public uint cbSizeInstance;
 
-			/// <summary>The kind of type.</summary>
 			public winmdroot.System.Com.TYPEKIND typekind;
 
-			/// <summary>The number of functions.</summary>
 			public ushort cFuncs;
 
-			/// <summary>The number of variables or data members.</summary>
 			public ushort cVars;
 
-			/// <summary>The number of implemented interfaces.</summary>
 			public ushort cImplTypes;
 
-			/// <summary>The size of this type's VTBL.</summary>
 			public ushort cbSizeVft;
 
-			/// <summary>The byte alignment for an instance of this type. A value of 0 indicates alignment on the 64K boundary; 1 indicates no special alignment. For other values, <i>n</i> indicates aligned on byte <i>n</i>.</summary>
 			public ushort cbAlignment;
 
-			/// <summary>The type flags. See <a href="https://docs.microsoft.com/windows/desktop/api/oaidl/ne-oaidl-typeflags">TYPEFLAGS</a>.</summary>
 			public ushort wTypeFlags;
 
-			/// <summary>The major version number.</summary>
 			public ushort wMajorVerNum;
 
-			/// <summary>The minor version number.</summary>
 			public ushort wMinorVerNum;
 
-			/// <summary>If <b>typekind</b> is TKIND_ALIAS, specifies the type for which this type is an alias.</summary>
 			public winmdroot.System.Com.TYPEDESC tdescAlias;
 
-			/// <summary>The IDL attributes of the described type.</summary>
 			public winmdroot.System.Com.IDLDESC idldescType;
 		}
 	}

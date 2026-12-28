@@ -20,7 +20,6 @@ namespace Windows.Win32
 	[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 	public static partial class Media_Audio_IMMDevice_Extensions
 	{
-		/// <inheritdoc cref="winmdroot.Media.Audio.IMMDevice.Activate(global::System.Guid*, winmdroot.System.Com.CLSCTX, winmdroot.System.Com.StructuredStorage.PROPVARIANT_unmanaged*, out object)"/>
 		public static unsafe void Activate(this winmdroot.Media.Audio.IMMDevice @this, in global::System.Guid iid, winmdroot.System.Com.CLSCTX dwClsCtx, [Optional] winmdroot.System.Com.StructuredStorage.PROPVARIANT_unmanaged? pActivationParams, out object ppInterface)
 		{
 			fixed (global::System.Guid* iidLocal = &iid)
@@ -30,7 +29,6 @@ namespace Windows.Win32
 			}
 		}
 
-		/// <inheritdoc cref="winmdroot.Media.Audio.IMMDevice.GetId(winmdroot.Foundation.PWSTR*)"/>
 		public static unsafe void GetId(this winmdroot.Media.Audio.IMMDevice @this, out winmdroot.Foundation.PWSTR ppstrId)
 		{
 			fixed (winmdroot.Foundation.PWSTR* ppstrIdLocal = &ppstrId)
@@ -39,7 +37,6 @@ namespace Windows.Win32
 			}
 		}
 
-		/// <inheritdoc cref="winmdroot.Media.Audio.IMMDevice.GetState(winmdroot.Media.Audio.DEVICE_STATE*)"/>
 		public static unsafe void GetState(this winmdroot.Media.Audio.IMMDevice @this, out winmdroot.Media.Audio.DEVICE_STATE pdwState)
 		{
 			fixed (winmdroot.Media.Audio.DEVICE_STATE* pdwStateLocal = &pdwState)

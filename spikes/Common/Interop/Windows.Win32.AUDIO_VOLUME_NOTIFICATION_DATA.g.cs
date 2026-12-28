@@ -19,31 +19,19 @@ namespace Windows.Win32
 {
 	namespace Media.Audio
 	{
-		/// <summary>The AUDIO_VOLUME_NOTIFICATION_DATA structure describes a change in the volume level or muting state of an audio endpoint device.</summary>
-		/// <remarks>
-		/// <para>This structure is used by the <b>IAudioEndpointVolumeCallback::OnNotify</b> method. A client can register to be notified when the volume level or muting state of an endpoint device changes. The following methods can cause such a change: </para>
-		/// <para>This doc was truncated.</para>
-		/// <para><see href="https://learn.microsoft.com/windows/win32/api/endpointvolume/ns-endpointvolume-audio_volume_notification_data#">Read more on learn.microsoft.com</see>.</para>
-		/// </remarks>
 		[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 		public partial struct AUDIO_VOLUME_NOTIFICATION_DATA
 		{
-			/// <summary>Context value for the <a href="https://docs.microsoft.com/windows/desktop/api/endpointvolume/nf-endpointvolume-iaudioendpointvolumecallback-onnotify">IAudioEndpointVolumeCallback::OnNotify</a> method. This member is the value of the event-context GUID that was provided as an input parameter to the <a href="https://docs.microsoft.com/windows/desktop/api/endpointvolume/nn-endpointvolume-iaudioendpointvolume">IAudioEndpointVolume</a> method call that changed the endpoint volume level or muting state. For more information, see Remarks.</summary>
 			public global::System.Guid guidEventContext;
 
-			/// <summary>Specifies whether the audio stream is currently muted. If <b>bMuted</b> is <b>TRUE</b>, the stream is muted. If <b>FALSE</b>, the stream is not muted.</summary>
 			public winmdroot.Foundation.BOOL bMuted;
 
-			/// <summary>Specifies the current master volume level of the audio stream. The volume level is normalized to the range from 0.0 to 1.0, where 0.0 is the minimum volume level and 1.0 is the maximum level. Within this range, the relationship of the normalized volume level to the attenuation of signal amplitude is described by a nonlinear, audio-tapered curve. For more information about audio tapers, see <a href="https://docs.microsoft.com/windows/desktop/CoreAudio/audio-tapered-volume-controls">Audio-Tapered Volume Controls</a>.</summary>
 			public float fMasterVolume;
 
-			/// <summary>Specifies the number of channels in the audio stream, which is also the number of elements in the <b>afChannelVolumes</b> array. If the audio stream contains <i>n</i> channels, the channels are numbered from 0 to <i>n</i>-1. The volume level for a particular channel is contained in the array element whose index matches the channel number.</summary>
 			public uint nChannels;
 
-			/// <summary>The first element in an array of channel volumes. This element contains the current volume level of channel 0 in the audio stream. If the audio stream contains more than one channel, the volume levels for the additional channels immediately follow the <b>AUDIO_VOLUME_NOTIFICATION_DATA</b> structure. The volume level for each channel is normalized to the range from 0.0 to 1.0, where 0.0 is the minimum volume level and 1.0 is the maximum level. Within this range, the relationship of the normalized volume level to the attenuation of signal amplitude is described by a nonlinear, audio-tapered curve.</summary>
 			public global::Windows.Win32.VariableLengthInlineArray<float> afChannelVolumes;
 
-			/// <summary>Computes the amount of memory that must be allocated to store this struct, including the specified number of elements in the variable length inline array at the end.</summary>
 			public static unsafe int SizeOf(int count)
 			{
 				int v = sizeof(AUDIO_VOLUME_NOTIFICATION_DATA);

@@ -19,18 +19,11 @@ namespace Windows.Win32
 {
 	namespace NetworkManagement.WiFi
 	{
-		/// <summary>Contains the SSID of an interface.</summary>
-		/// <remarks>
-		/// <para>The SSID that is specified by the **ucSSID** member is not a null-terminated ASCII string. The length of the SSID is determined by the **uSSIDLength** member. A wildcard SSID is an SSID whose **uSSIDLength** member is set to zero. When the desired SSID is set to the wildcard SSID, the 802.11 station can connect to any basic service set (BSS) network.</para>
-		/// <para><see href="https://learn.microsoft.com/windows/win32/NativeWiFi/dot11-ssid#">Read more on learn.microsoft.com</see>.</para>
-		/// </remarks>
 		[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 		internal partial struct DOT11_SSID
 		{
-			/// <summary>The length, in bytes, of the **ucSSID** array.</summary>
 			internal uint uSSIDLength;
 
-			/// <summary>The SSID. DOT11\_SSID\_MAX\_LENGTH is set to 32.</summary>
 			internal winmdroot.__byte_32 ucSSID;
 		}
 	}

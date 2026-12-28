@@ -24,25 +24,8 @@ namespace Windows.Win32
 		[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 		public interface IPartsList
 		{
-			/// <summary>The GetCount method gets the number of parts in the parts list.</summary>
-			/// <param name="pCount">Pointer to a <b>UINT</b> variable into which the method writes the parts count (the number of parts in the parts list).</param>
-			/// <returns>
-			/// <para>If the method succeeds, it returns S_OK. If it fails, possible return codes include, but are not limited to, the values shown in the following table. </para>
-			/// <para>This doc was truncated.</para>
-			/// </returns>
-			/// <remarks>
-			/// <para><see href="https://learn.microsoft.com/windows/win32/api/devicetopology/nf-devicetopology-ipartslist-getcount">Learn more about this API from learn.microsoft.com</see>.</para>
-			/// </remarks>
 			void GetCount(out uint pCount);
 
-			/// <summary>The GetPart method gets a part from the parts list.</summary>
-			/// <param name="nIndex">The part number of the part to retrieve. If the parts list contains <i>n</i> parts, the parts are numbered 0 to <i>n</i>– 1. Call the <a href="https://docs.microsoft.com/windows/desktop/api/devicetopology/nf-devicetopology-ipartslist-getcount">IPartsList::GetCount</a> method to get the number of parts in the list.</param>
-			/// <param name="ppPart">Pointer to a pointer variable into which the method writes the address of the <a href="https://docs.microsoft.com/windows/desktop/api/devicetopology/nn-devicetopology-ipart">IPart</a> interface of the part object. Through this method, the caller obtains a counted reference to the <b>IPart</b> interface. The caller is responsible for releasing the interface, when it is no longer needed, by calling the interface's <b>Release</b> method. If the <b>GetPart</b> call fails,  <i>*ppPart</i> is <b>NULL</b>.</param>
-			/// <returns>
-			/// <para>If the method succeeds, it returns S_OK. If it fails, possible return codes include, but are not limited to, the values shown in the following table. </para>
-			/// <para>This doc was truncated.</para>
-			/// </returns>
-			/// <remarks>For a code example that calls the <b>GetPart</b> method, see the implementation of the SelectCaptureDevice function in <a href="https://docs.microsoft.com/windows/desktop/CoreAudio/device-topologies">Device Topologies</a>.</remarks>
 			void GetPart(uint nIndex, out winmdroot.Media.Audio.IPart ppPart);
 		}
 	}

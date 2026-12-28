@@ -19,20 +19,13 @@ namespace Windows.Win32
 {
 	namespace NetworkManagement.Ndis
 	{
-		/// <summary>Packages the object type, version, and size information that is required in many NDIS 6.0 structures.</summary>
-		/// <remarks>
-		/// <para><see href="https://learn.microsoft.com/windows/win32/NativeWiFi/ndis-object-header">Learn more about this API from learn.microsoft.com</see>.</para>
-		/// </remarks>
 		[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 		internal partial struct NDIS_OBJECT_HEADER
 		{
-			/// <summary>Specifies the type of NDIS object that a structure describes.</summary>
 			internal byte Type;
 
-			/// <summary>Specifies the revision number of this structure.</summary>
 			internal byte Revision;
 
-			/// <summary>Specifies the total size, in bytes, of the NDIS structure that contains the **NDIS\_OBJECT\_HEADER**. This size includes the size of the **NDIS\_OBJECT\_HEADER** member and all other members of the structure.</summary>
 			internal ushort Size;
 		}
 	}

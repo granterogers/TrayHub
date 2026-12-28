@@ -19,70 +19,37 @@ namespace Windows.Win32
 {
 	namespace NetworkManagement.WiFi
 	{
-		/// <summary>Contains information about an available wireless network. (WLAN_AVAILABLE_NETWORK)</summary>
-		/// <remarks>
-		/// <para><see href="https://learn.microsoft.com/windows/win32/api/wlanapi/ns-wlanapi-wlan_available_network">Learn more about this API from learn.microsoft.com</see>.</para>
-		/// </remarks>
 		[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 		internal partial struct WLAN_AVAILABLE_NETWORK
 		{
-			/// <summary>Contains the profile name associated with the network.  If the network does not have a profile, this member will be empty.  If multiple profiles are associated with the network, there will be multiple entries with the same SSID in the visible network list. Profile names are case-sensitive. This string must be NULL-terminated.</summary>
 			internal winmdroot.__char_256 strProfileName;
 
-			/// <summary>A <a href="https://docs.microsoft.com/windows/desktop/NativeWiFi/dot11-ssid">DOT11_SSID</a> structure that contains the SSID of the visible wireless network.</summary>
 			internal winmdroot.NetworkManagement.WiFi.DOT11_SSID dot11Ssid;
 
-			/// <summary>A <a href="https://docs.microsoft.com/windows/desktop/NativeWiFi/dot11-bss-type">DOT11_BSS_TYPE</a> value that specifies whether the network is infrastructure or ad hoc.</summary>
 			internal winmdroot.NetworkManagement.WiFi.DOT11_BSS_TYPE dot11BssType;
 
-			/// <summary>
-			/// <para>Indicates the number of BSSIDs in the network. <b>Windows XP with SP3 and Wireless LAN API for Windows XP with SP2:  </b><b>uNumberofBssids</b> is at most 1, regardless of the number of access points broadcasting the SSID.</para>
-			/// <para><see href="https://learn.microsoft.com/windows/win32/api/wlanapi/ns-wlanapi-wlan_available_network#members">Read more on learn.microsoft.com</see>.</para>
-			/// </summary>
 			internal uint uNumberOfBssids;
 
-			/// <summary>Indicates whether the network is connectable or not.    If set to <b>TRUE</b>, the network is connectable, otherwise the network cannot be connected to.</summary>
 			internal winmdroot.Foundation.BOOL bNetworkConnectable;
 
-			/// <summary>A WLAN_REASON_CODE value that indicates why a network cannot be connected to.  This member is only valid when  <b>bNetworkConnectable</b> is <b>FALSE</b>.</summary>
 			internal uint wlanNotConnectableReason;
 
-			/// <summary>The number of PHY types supported on available networks. The maximum value of <i>uNumberOfPhyTypes</i> is <b>WLAN_MAX_PHY_TYPE_NUMBER</b>, which has a value of 8. If more than <b>WLAN_MAX_PHY_TYPE_NUMBER</b> PHY types are supported, <i>bMorePhyTypes</i> must be set to <b>TRUE</b>.</summary>
 			internal uint uNumberOfPhyTypes;
 
-			/// <summary>
-			/// <para>Contains an array of <a href="https://docs.microsoft.com/windows/desktop/NativeWiFi/dot11-phy-type">DOT11_PHY_TYPE</a> values that represent the PHY types supported by the available networks. When <i>uNumberOfPhyTypes</i> is greater than <b>WLAN_MAX_PHY_TYPE_NUMBER</b>, this array contains only the first <b>WLAN_MAX_PHY_TYPE_NUMBER</b> PHY types. </para>
-			/// <para>This doc was truncated.</para>
-			/// <para><see href="https://learn.microsoft.com/windows/win32/api/wlanapi/ns-wlanapi-wlan_available_network#members">Read more on learn.microsoft.com</see>.</para>
-			/// </summary>
 			internal winmdroot.NetworkManagement.WiFi.__DOT11_PHY_TYPE_8 dot11PhyTypes;
 
-			/// <summary>
-			/// <para>Specifies if there are more than <b>WLAN_MAX_PHY_TYPE_NUMBER</b> PHY types supported. When this member is set to <b>TRUE</b>, an application must call <a href="https://docs.microsoft.com/windows/desktop/api/wlanapi/nf-wlanapi-wlangetnetworkbsslist">WlanGetNetworkBssList</a> to get the complete list of PHY types. The returned  <a href="https://docs.microsoft.com/windows/desktop/api/wlanapi/ns-wlanapi-wlan_bss_list">WLAN_BSS_LIST</a> structure has an array of <a href="https://docs.microsoft.com/windows/desktop/api/wlanapi/ns-wlanapi-wlan_bss_entry">WLAN_BSS_ENTRY</a> structures. The <i>uPhyId</i> member of the <b>WLAN_BSS_ENTRY</b>   structure contains the PHY type for an entry.</para>
-			/// <para><see href="https://learn.microsoft.com/windows/win32/api/wlanapi/ns-wlanapi-wlan_available_network#members">Read more on learn.microsoft.com</see>.</para>
-			/// </summary>
 			internal winmdroot.Foundation.BOOL bMorePhyTypes;
 
-			/// <summary>A percentage value that represents the signal quality of the network.  <b>WLAN_SIGNAL_QUALITY</b> is of type <b>ULONG</b>.  This member contains a value between 0 and 100. A value of 0 implies an actual RSSI signal strength of -100 dbm. A value of 100 implies an actual RSSI signal strength of -50 dbm. You can calculate the RSSI signal strength value for <b>wlanSignalQuality</b> values between 1 and 99 using linear interpolation.</summary>
 			internal uint wlanSignalQuality;
 
-			/// <summary>Indicates whether security is enabled on the network.  A value of <b>TRUE</b> indicates that security is enabled, otherwise it is not.</summary>
 			internal winmdroot.Foundation.BOOL bSecurityEnabled;
 
-			/// <summary>A <a href="https://docs.microsoft.com/windows/desktop/NativeWiFi/dot11-auth-algorithm">DOT11_AUTH_ALGORITHM</a> value that indicates the default authentication algorithm used to join this network for the first time.</summary>
 			internal winmdroot.NetworkManagement.WiFi.DOT11_AUTH_ALGORITHM dot11DefaultAuthAlgorithm;
 
-			/// <summary>A <a href="https://docs.microsoft.com/windows/desktop/NativeWiFi/dot11-cipher-algorithm">DOT11_CIPHER_ALGORITHM</a> value that indicates the default cipher algorithm to be used when joining this network.</summary>
 			internal winmdroot.NetworkManagement.WiFi.DOT11_CIPHER_ALGORITHM dot11DefaultCipherAlgorithm;
 
-			/// <summary>
-			/// <para>Contains various flags for the network. </para>
-			/// <para>This doc was truncated.</para>
-			/// <para><see href="https://learn.microsoft.com/windows/win32/api/wlanapi/ns-wlanapi-wlan_available_network#members">Read more on learn.microsoft.com</see>.</para>
-			/// </summary>
 			internal uint dwFlags;
 
-			/// <summary>Reserved for future use.  Must be set to <b>NULL</b>.</summary>
 			internal uint dwReserved;
 		}
 	}

@@ -20,7 +20,6 @@ namespace Windows.Win32
 	[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 	internal static partial class Media_Audio_IMMNotificationClient_Extensions
 	{
-		/// <inheritdoc cref="winmdroot.Media.Audio.IMMNotificationClient.OnDeviceStateChanged(winmdroot.Foundation.PCWSTR, winmdroot.Media.Audio.DEVICE_STATE)"/>
 		internal static unsafe void OnDeviceStateChanged(this winmdroot.Media.Audio.IMMNotificationClient @this, string pwstrDeviceId, winmdroot.Media.Audio.DEVICE_STATE dwNewState)
 		{
 			fixed (char* pwstrDeviceIdLocal = pwstrDeviceId)
@@ -29,7 +28,6 @@ namespace Windows.Win32
 			}
 		}
 
-		/// <inheritdoc cref="winmdroot.Media.Audio.IMMNotificationClient.OnDeviceAdded(winmdroot.Foundation.PCWSTR)"/>
 		internal static unsafe void OnDeviceAdded(this winmdroot.Media.Audio.IMMNotificationClient @this, string pwstrDeviceId)
 		{
 			fixed (char* pwstrDeviceIdLocal = pwstrDeviceId)
@@ -38,7 +36,6 @@ namespace Windows.Win32
 			}
 		}
 
-		/// <inheritdoc cref="winmdroot.Media.Audio.IMMNotificationClient.OnDeviceRemoved(winmdroot.Foundation.PCWSTR)"/>
 		internal static unsafe void OnDeviceRemoved(this winmdroot.Media.Audio.IMMNotificationClient @this, string pwstrDeviceId)
 		{
 			fixed (char* pwstrDeviceIdLocal = pwstrDeviceId)
@@ -47,7 +44,6 @@ namespace Windows.Win32
 			}
 		}
 
-		/// <inheritdoc cref="winmdroot.Media.Audio.IMMNotificationClient.OnDefaultDeviceChanged(winmdroot.Media.Audio.EDataFlow, winmdroot.Media.Audio.ERole, winmdroot.Foundation.PCWSTR)"/>
 		internal static unsafe void OnDefaultDeviceChanged(this winmdroot.Media.Audio.IMMNotificationClient @this, winmdroot.Media.Audio.EDataFlow flow, winmdroot.Media.Audio.ERole role, [Optional] string pwstrDefaultDeviceId)
 		{
 			fixed (char* pwstrDefaultDeviceIdLocal = pwstrDefaultDeviceId)
@@ -56,7 +52,6 @@ namespace Windows.Win32
 			}
 		}
 
-		/// <inheritdoc cref="winmdroot.Media.Audio.IMMNotificationClient.OnPropertyValueChanged(winmdroot.Foundation.PCWSTR, winmdroot.Foundation.PROPERTYKEY)"/>
 		internal static unsafe void OnPropertyValueChanged(this winmdroot.Media.Audio.IMMNotificationClient @this, string pwstrDeviceId, winmdroot.Foundation.PROPERTYKEY key)
 		{
 			fixed (char* pwstrDeviceIdLocal = pwstrDeviceId)

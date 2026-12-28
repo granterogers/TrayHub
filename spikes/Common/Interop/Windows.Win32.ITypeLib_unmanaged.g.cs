@@ -23,7 +23,6 @@ namespace Windows.Win32
 		[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 		public unsafe partial struct ITypeLib_unmanaged
 			:IComIID		{
-			/// <inheritdoc cref="QueryInterface(global::System.Guid*, void**)"/>
 			public unsafe winmdroot.Foundation.HRESULT QueryInterface<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicFields)] T>(out T ppvObject)where T : class
 			{
 				void* __ppv = null;
@@ -66,7 +65,6 @@ namespace Windows.Win32
 				((delegate *unmanaged [Stdcall]<ITypeLib_unmanaged*,uint ,out winmdroot.System.Com.ITypeInfo_unmanaged* ,winmdroot.Foundation.HRESULT>)lpVtbl[4])((ITypeLib_unmanaged*)Unsafe.AsPointer(ref this), index, out ppTInfo).ThrowOnFailure();
 			}
 
-			/// <inheritdoc cref="GetTypeInfoType(uint, winmdroot.System.Com.TYPEKIND*)"/>
 			[OverloadResolutionPriority(1)]
 			public unsafe void GetTypeInfoType(uint index, out winmdroot.System.Com.TYPEKIND pTKind)
 			{
@@ -81,7 +79,6 @@ namespace Windows.Win32
 				((delegate *unmanaged [Stdcall]<ITypeLib_unmanaged*,uint ,winmdroot.System.Com.TYPEKIND* ,winmdroot.Foundation.HRESULT>)lpVtbl[5])((ITypeLib_unmanaged*)Unsafe.AsPointer(ref this), index, pTKind).ThrowOnFailure();
 			}
 
-			/// <inheritdoc cref="GetTypeInfoOfGuid(global::System.Guid*, out winmdroot.System.Com.ITypeInfo_unmanaged*)"/>
 			[OverloadResolutionPriority(1)]
 			public unsafe void GetTypeInfoOfGuid(in global::System.Guid guid, out winmdroot.System.Com.ITypeInfo_unmanaged* ppTinfo)
 			{
@@ -96,7 +93,6 @@ namespace Windows.Win32
 				((delegate *unmanaged [Stdcall]<ITypeLib_unmanaged*,global::System.Guid* ,out winmdroot.System.Com.ITypeInfo_unmanaged* ,winmdroot.Foundation.HRESULT>)lpVtbl[6])((ITypeLib_unmanaged*)Unsafe.AsPointer(ref this), guid, out ppTinfo).ThrowOnFailure();
 			}
 
-			/// <inheritdoc cref="GetLibAttr(winmdroot.System.Com.TLIBATTR**)"/>
 			[OverloadResolutionPriority(1)]
 			public unsafe void GetLibAttr(out winmdroot.System.Com.TLIBATTR* ppTLibAttr)
 			{
@@ -116,7 +112,6 @@ namespace Windows.Win32
 				((delegate *unmanaged [Stdcall]<ITypeLib_unmanaged*,out winmdroot.System.Com.ITypeComp_unmanaged* ,winmdroot.Foundation.HRESULT>)lpVtbl[8])((ITypeLib_unmanaged*)Unsafe.AsPointer(ref this), out ppTComp).ThrowOnFailure();
 			}
 
-			/// <inheritdoc cref="GetDocumentation(int, winmdroot.Foundation.BSTR*, winmdroot.Foundation.BSTR*, out uint, winmdroot.Foundation.BSTR*)"/>
 			[OverloadResolutionPriority(1)]
 			public unsafe void GetDocumentation(int index, out global::Windows.Win32.SysFreeStringSafeHandle pBstrName, out global::Windows.Win32.SysFreeStringSafeHandle pBstrDocString, out uint pdwHelpContext, out global::Windows.Win32.SysFreeStringSafeHandle pBstrHelpFile)
 			{
@@ -135,7 +130,6 @@ namespace Windows.Win32
 				pBstrHelpFile = pBstrHelpFileSafeHandle;
 			}
 
-			/// <inheritdoc cref="GetDocumentation(int, winmdroot.Foundation.BSTR*, winmdroot.Foundation.BSTR*, out uint, winmdroot.Foundation.BSTR*)"/>
 			public unsafe void GetDocumentation(int index, out uint pdwHelpContext)
 			{
 				this.GetDocumentation(index, default(winmdroot.Foundation.BSTR* ), default(winmdroot.Foundation.BSTR* ), out pdwHelpContext, default(winmdroot.Foundation.BSTR* ));
@@ -146,7 +140,6 @@ namespace Windows.Win32
 				((delegate *unmanaged [Stdcall]<ITypeLib_unmanaged*,int ,winmdroot.Foundation.BSTR* ,winmdroot.Foundation.BSTR* ,out uint ,winmdroot.Foundation.BSTR* ,winmdroot.Foundation.HRESULT>)lpVtbl[9])((ITypeLib_unmanaged*)Unsafe.AsPointer(ref this), index, pBstrName, pBstrDocString, out pdwHelpContext, pBstrHelpFile).ThrowOnFailure();
 			}
 
-			/// <inheritdoc cref="IsName(winmdroot.Foundation.PWSTR, uint, winmdroot.Foundation.BOOL*)"/>
 			[OverloadResolutionPriority(1)]
 			public unsafe void IsName(ref Span<char>szNameBuf, uint lHashVal, out winmdroot.Foundation.BOOL pfName)
 			{
@@ -167,7 +160,6 @@ namespace Windows.Win32
 				((delegate *unmanaged [Stdcall]<ITypeLib_unmanaged*,winmdroot.Foundation.PWSTR ,uint ,winmdroot.Foundation.BOOL* ,winmdroot.Foundation.HRESULT>)lpVtbl[10])((ITypeLib_unmanaged*)Unsafe.AsPointer(ref this), szNameBuf, lHashVal, pfName).ThrowOnFailure();
 			}
 
-			/// <inheritdoc cref="FindName(winmdroot.Foundation.PWSTR, uint, out winmdroot.System.Com.ITypeInfo_unmanaged*, out int, ref ushort)"/>
 			[OverloadResolutionPriority(1)]
 			public unsafe void FindName(ref Span<char>szNameBuf, uint lHashVal, out winmdroot.System.Com.ITypeInfo_unmanaged* ppTInfo, out int rgMemId, ref ushort pcFound)
 			{
@@ -185,7 +177,6 @@ namespace Windows.Win32
 				((delegate *unmanaged [Stdcall]<ITypeLib_unmanaged*,winmdroot.Foundation.PWSTR ,uint ,out winmdroot.System.Com.ITypeInfo_unmanaged* ,out int ,ref ushort ,winmdroot.Foundation.HRESULT>)lpVtbl[11])((ITypeLib_unmanaged*)Unsafe.AsPointer(ref this), szNameBuf, lHashVal, out ppTInfo, out rgMemId, ref pcFound).ThrowOnFailure();
 			}
 
-			/// <inheritdoc cref="ReleaseTLibAttr(winmdroot.System.Com.TLIBATTR*)"/>
 			[OverloadResolutionPriority(1)]
 			public unsafe void ReleaseTLibAttr(in winmdroot.System.Com.TLIBATTR pTLibAttr)
 			{
@@ -230,8 +221,6 @@ namespace Windows.Win32
 			} 
 			private void** lpVtbl;
 
-			/// <summary>The IID guid for this interface.</summary>
-			/// <value>{00020402-0000-0000-c000-000000000046}</value>
 			public static readonly Guid IID_Guid = new Guid(0x00020402, 0x0000, 0x0000, 0xC0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46);
 
 			static ref readonly Guid IComIID.Guid			{

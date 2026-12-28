@@ -55,9 +55,6 @@ namespace Windows.Win32
 
 			public static explicit operator BSTR(UIntPtr value) => new BSTR((char*)value.ToPointer());
 
-/// <summary>
-/// Gets the length of the BSTR in characters.
-/// </summary>
 			internal unsafe int Length => this.Value is null ? 0 : checked((int)(*(((uint*)this.Value) - 1) / sizeof(char)));
 
 

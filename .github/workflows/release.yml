@@ -1,0 +1,55 @@
+# Builds, tests and publishes TrayHub for every version tag. A branch named ci-* does all of it except publishing.
+name: Release
+on:
+  push:
+    tags: ['v*.*.*']
+    branches: ['ci-*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Work out the version
+        shell: pwsh
+        run: |
+          $version = $env:GITHUB_REF_TYPE -eq 'tag' ? $env:GITHUB_REF_NAME.TrimStart('v') : '0.0.1'
+          "VERSION=$version" >> $env:GITHUB_ENV
+      - name: Unit tests
+        run: dotnet test --project tests/TrayHub.Tests
+      - name: Build the app
+        run: dotnet publish src/TrayHub.App -c Release -r win-x64 --self-contained true -p:Version=${{ env.VERSION }} -o dist/TrayHub
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          $iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source ?? "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          & $iscc /Qp "/DAppVersion=$env:VERSION" installer\TrayHub.iss
+      - name: Install, upgrade and uninstall it
+        shell: pwsh
+        run: ./installer/Test-Installer.ps1 -Setup "$PWD\artifacts\TrayHub-Setup-x64.exe" -Version $env:VERSION
+      - uses: actions/upload-artifact@v7
+        with:
+          name: installer
+          path: artifacts/TrayHub-Setup-x64.exe
+
+  publish:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: installer
+      - run: gh release create "$GITHUB_REF_NAME" TrayHub-Setup-x64.exe --verify-tag --title "TrayHub ${GITHUB_REF_NAME#v}" --notes-file .github/release-notes.md --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

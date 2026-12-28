@@ -19,38 +19,15 @@ namespace Windows.Win32
 {
 	namespace UI.Shell
 	{
-		/// <summary>Contains information used by Shell_NotifyIconGetRect to identify the icon for which to retrieve the bounding rectangle.</summary>
-		/// <remarks>
-		/// <para>The icon can be identified to <a href="https://docs.microsoft.com/windows/desktop/api/shellapi/nf-shellapi-shell_notifyicongetrect">Shell_NotifyIconGetRect</a> through this structure in two ways:</para>
-		/// <para></para>
-		/// <para>This doc was truncated.</para>
-		/// <para><see href="https://learn.microsoft.com/windows/win32/api/shellapi/ns-shellapi-notifyiconidentifier#">Read more on learn.microsoft.com</see>.</para>
-		/// </remarks>
 		[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 		internal partial struct NOTIFYICONIDENTIFIER
 		{
-			/// <summary>
-			/// <para>Type: <b>DWORD</b> The size of this structure, in bytes.</para>
-			/// <para><see href="https://learn.microsoft.com/windows/win32/api/shellapi/ns-shellapi-notifyiconidentifier#members">Read more on learn.microsoft.com</see>.</para>
-			/// </summary>
 			internal uint cbSize;
 
-			/// <summary>
-			/// <para>Type: <b>HWND</b> A handle to the parent window used by the notification's callback function. For more information, see the <i>hWnd</i> member of the <a href="https://docs.microsoft.com/windows/desktop/api/shellapi/ns-shellapi-notifyicondataa">NOTIFYICONDATA</a> structure.</para>
-			/// <para><see href="https://learn.microsoft.com/windows/win32/api/shellapi/ns-shellapi-notifyiconidentifier#members">Read more on learn.microsoft.com</see>.</para>
-			/// </summary>
 			internal winmdroot.Foundation.HWND hWnd;
 
-			/// <summary>
-			/// <para>Type: <b>UINT</b> The application-defined identifier of the notification icon. Multiple icons can be associated with a single <i>hWnd</i>, each with their own <i>uID</i>.</para>
-			/// <para><see href="https://learn.microsoft.com/windows/win32/api/shellapi/ns-shellapi-notifyiconidentifier#members">Read more on learn.microsoft.com</see>.</para>
-			/// </summary>
 			internal uint uID;
 
-			/// <summary>
-			/// <para>Type: <b>GUID</b> A registered GUID that identifies the icon. Use <b>GUID_NULL</b> if the icon is not identified by a GUID.</para>
-			/// <para><see href="https://learn.microsoft.com/windows/win32/api/shellapi/ns-shellapi-notifyiconidentifier#members">Read more on learn.microsoft.com</see>.</para>
-			/// </summary>
 			internal global::System.Guid guidItem;
 		}
 	}

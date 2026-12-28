@@ -19,9 +19,6 @@ namespace Windows.Win32
 {
 	namespace Foundation
 	{
-/// <summary>
-/// A pointer to a null-terminated, constant, ANSI character string.
-/// </summary>
 		[DebuggerDisplay("{" + nameof(DebuggerDisplay) + "}")]
 		[global::System.CodeDom.Compiler.GeneratedCode("Microsoft.Windows.CsWin32", "0.3.382+8475a466e1.RR")]
 		public unsafe readonly partial struct PCSTR
@@ -55,10 +52,6 @@ namespace Windows.Win32
 			}
 
 
-/// <summary>
-/// Returns a <see langword="string"/> with a copy of this character array, decoding as UTF-8.
-/// </summary>
-/// <returns>A <see langword="string"/>, or <see langword="null"/> if <see cref="Value"/> is <see langword="null"/>.</returns>
 			public override string ToString() => this.Value is null ? null : new string((sbyte*)this.Value, 0, this.Length, global::System.Text.Encoding.Default);
 
 			public ReadOnlySpan<byte> AsSpan() => this.Value is null ? default(ReadOnlySpan<byte>) : new ReadOnlySpan<byte>(this.Value, this.Length);

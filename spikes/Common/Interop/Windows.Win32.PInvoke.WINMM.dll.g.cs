@@ -18,12 +18,8 @@ using winmdroot = global::Windows.Win32;
 namespace Windows.Win32
 {
 
-	/// <content>
-	/// Contains extern methods from "WINMM.dll".
-	/// </content>
 	public static partial class PInvoke
 	{
-		/// <inheritdoc cref="PlaySound(winmdroot.Foundation.PCWSTR, winmdroot.Foundation.HMODULE, winmdroot.Media.Audio.SND_FLAGS)"/>
 		[OverloadResolutionPriority(1)]
 		public static unsafe winmdroot.Foundation.BOOL PlaySound([Optional] string pszSound, [Optional] SafeHandle hmod, winmdroot.Media.Audio.SND_FLAGS fdwSound)
 		{
