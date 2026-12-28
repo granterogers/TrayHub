@@ -10,7 +10,7 @@
             <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:SoundDeviceRow">
                     <Grid>
-                    <CheckBox Margin="12,0" VerticalContentAlignment="Center" MinHeight="48" IsChecked="{x:Bind IsShown, Mode=OneWay}" Click="OnShown" Visibility="{x:Bind IsChoosing, Mode=OneWay}"
+                    <CheckBox Margin="12,6" IsChecked="{x:Bind IsShown, Mode=OneWay}" Click="OnShown" Visibility="{x:Bind IsChoosing, Mode=OneWay}"
                               AutomationProperties.Name="{x:Bind Name, Mode=OneWay}">
                         <TextBlock Text="{x:Bind Name, Mode=OneWay}" TextWrapping="Wrap" />
                     </CheckBox>
@@ -34,7 +34,7 @@
         <TextBlock Text="{x:Bind Sound.EmptyText, Mode=OneWay}" Style="{StaticResource DetailTextStyle}" Margin="12"
                    Visibility="{x:Bind vm:Say.ShowIfAny(Sound.EmptyText), Mode=OneWay}" />
         <Border Height="1" Margin="8" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
-        <CheckBox Content="Also use for calls" Margin="12,0" VerticalContentAlignment="Center" IsChecked="{x:Bind Model.AlsoUseForCalls, Mode=TwoWay}" />
+        <CheckBox Content="Also use for calls" Margin="12,0" IsChecked="{x:Bind Model.AlsoUseForCalls, Mode=TwoWay}" />
         <HyperlinkButton Content="{x:Bind Sound.ChooseLabel, Mode=OneWay}" Margin="0,4,0,0" Click="OnChoose" />
         <HyperlinkButton Content="Sound settings" Click="OnSettings" />
     </StackPanel>
