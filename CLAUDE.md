@@ -39,7 +39,7 @@ Read `docs/BRIEF.md` for scope, technical guidance and milestones, and `PROGRESS
 ## Commands
 ```powershell
 dotnet build TrayHub.slnx
-dotnet test tests/TrayHub.Tests
+dotnet test --project tests/TrayHub.Tests
 dotnet run --project tests/LiveCheck
 dotnet publish src/TrayHub.App -c Release -r win-x64 --self-contained true -o dist/TrayHub
 ```

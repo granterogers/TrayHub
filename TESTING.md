@@ -5,7 +5,7 @@ Record results in `PROGRESS.md` with the Windows build, which every spike prints
 ## Automatic and live checks
 | Check | Command | Effect |
 |---|---|---|
-| Unit tests | `dotnet test tests/TrayHub.Tests` | None |
+| Unit tests | `dotnet test --project tests/TrayHub.Tests` | None |
 | Live volume | `dotnet run --project tests/LiveCheck -- sound` | Nudges both volumes by 5%, then restores them. Adding `--mute` cuts sound for a moment |
 | Headset, 10 cycles | `dotnet run --project tests/LiveCheck -- headset "<name>"` | Connects and disconnects that headset. Turn it on first |
 | Wi-Fi failure and recovery | `dotnet run --project tests/LiveCheck -- wifi --go` | **Drops Wi-Fi** for up to a minute, then reconnects |
