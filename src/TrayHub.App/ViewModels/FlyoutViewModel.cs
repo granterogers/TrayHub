@@ -14,25 +14,38 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
     private readonly ISoundService _sound;
     private readonly IBluetoothService _bluetooth;
     private readonly IWifiService _wifi;
+    private readonly IBrightnessService _brightness;
+    private readonly DispatcherQueueTimer _brightnessCheck;
     private bool _isOpen;
     private readonly AutoOutputRule _autoOutput = new();
     private SettingsPage _messageSettings;
     private OperationResult? _missed;
 
-    public FlyoutViewModel(ISoundService sound, IBluetoothService bluetooth, IWifiService wifi)
+    public FlyoutViewModel(ISoundService sound, IBluetoothService bluetooth, IWifiService wifi, IBrightnessService brightness)
     {
-        (_sound, _bluetooth, _wifi) = (sound, bluetooth, wifi);
+        (_sound, _bluetooth, _wifi, _brightness) = (sound, bluetooth, wifi, brightness);
         Settings = AppSettings.Load(AppSettings.DefaultPath);
         Output = new SoundViewModel(this, sound, SoundDirection.Output);
         Input = new SoundViewModel(this, sound, SoundDirection.Input);
         Bluetooth = new BluetoothViewModel(this, bluetooth);
         Wifi = new WifiViewModel(this, wifi);
+        Brightness = new BrightnessViewModel(brightness);
         Page = FlyoutPage.Home;
         Message = "";
         sound.Changed += FollowHeadsets;
         sound.Changed += Follow(() => { Output.Update(); Input.Update(); });
         bluetooth.Changed += Follow(Bluetooth.Update);
         wifi.Changed += Follow(Wifi.Update);
+        brightness.Changed += Follow(Brightness.Update);
+
+        // The brightness keys do not announce themselves here, so look while the flyout is open. A read takes under 1 ms.
+        _brightnessCheck = _dispatcher.CreateTimer();
+        _brightnessCheck.Interval = TimeSpan.FromMilliseconds(500);
+        _brightnessCheck.Tick += (_, _) =>
+        {
+            Brightness.Update();
+            _brightness.Refresh();
+        };
     }
 
     /// <summary>Text for Narrator to speak that needs no visible message.</summary>
@@ -49,6 +62,8 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
     public BluetoothViewModel Bluetooth { get; }
 
     public WifiViewModel Wifi { get; }
+
+    public BrightnessViewModel Brightness { get; }
 
     public AppSettings Settings { get; private set; }
 
@@ -151,6 +166,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         _sound.Start();
         _bluetooth.Start();
         _wifi.Start();
+        _brightness.Refresh();
         _wifi.SetAutoSwitch(Settings.StrongestWifi);
     }
 
@@ -159,6 +175,8 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         _sound.Dispose();
         _bluetooth.Dispose();
         _wifi.Dispose();
+        _brightnessCheck.Stop();
+        _brightness.Dispose();
     }
 
     /// <summary>Brings every section up to date. While closed, changes are ignored so the app stays idle.</summary>
@@ -168,6 +186,8 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         Page = page;
         UpdateAll();
         _bluetooth.RefreshBatteries();
+        _brightness.Refresh();
+        _brightnessCheck.Start();
         if (_missed is OperationResult missed)
         {
             _missed = null;
@@ -180,6 +200,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
     public void Closed()
     {
         _isOpen = false;
+        _brightnessCheck.Stop();
         ClearMessage();
         Wifi.Collapse();
         StopChoosing();
@@ -192,6 +213,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         Input.Update();
         Bluetooth.Update();
         Wifi.Update();
+        Brightness.Update();
     }
 
     public void GoTo(FlyoutPage page)

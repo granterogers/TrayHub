@@ -22,7 +22,7 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 
 | Check | Result |
 |---|---|
-| Unit tests | Pass: 65 of 65 |
+| Unit tests | Pass: 69 of 69 |
 | Flyout opens and closes from the icon messages, menu, second launch, Exit | Pass, using simulated icon messages |
 | Closes when another window takes focus | Pass |
 | Home, sound output, Bluetooth, Wi-Fi and menu pages | Pass in the dark theme at 125% |
@@ -32,6 +32,8 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 | Move to another network and back (`LiveCheck strongest --go`) | Not run |
 | Fade in about 150 ms, out about 100 ms, and reopening part-way | Pass |
 | Mouse wheel over output and input levels, up and down | Pass |
+| Built-in screen brightness: slider, wheel, ten fast drags, and a change made outside the app | Pass (build 26300) |
+| Brightness with the lid closed, on battery, or on an external monitor | Not run; external monitors are not supported yet |
 | "Play sound here when it connects" tick box saves | Pass |
 | Sound moving to a real headset when it connects | Not run: no headset on |
 | Volume changes made elsewhere arrive live, output and input | Pass |
@@ -56,7 +58,9 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 - CsWin32 is no longer used. The definitions it had generated are now source files in each project's `Interop` folder. Do not add the package back.
 
 - A chosen headset takes the sound output when its "Headphones" output appears, once per connection. Its "Headset" (hands-free) output and all microphones are ignored. A failure, such as another app switching back, shows when the flyout next opens.
-- The home page is two-column tiles (icon toggles, the rest opens the page), then one line per level with a button that opens the device list. New features go in as further tiles.
+- The home page is two-column tiles (icon toggles, the rest opens the page), then one line per level. The button left of mute opens the device list. New features go in as further tiles.
+
+- Brightness uses Windows' `\\.\LCD` interface, not WMI, and sets the plugged-in and battery levels together. Windows can lose changes that come close together, so `BrightnessService` spaces them out and checks the result.
 
 ## Findings
 - Building `TrayHub.slnx` puts the tests in `bin/x64`, but `dotnet test --project` runs `bin`. Never add `--no-build`, or old tests run.

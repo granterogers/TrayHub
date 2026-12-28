@@ -119,5 +119,20 @@
             <TextBlock Grid.Column="3" VerticalAlignment="Center" TextAlignment="Right" Text="{x:Bind Model.Input.VolumeText, Mode=OneWay}"
                        Margin="0,0,4,0" Style="{StaticResource DetailTextStyle}" AutomationProperties.AccessibilityView="Raw" />
         </Grid>
+
+        <!-- The first column is empty so that this lines up with the sound levels. -->
+        <Grid Background="Transparent" PointerWheelChanged="OnBrightnessWheel" Visibility="{x:Bind Model.Brightness.IsAvailable, Mode=OneWay}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="40" />
+                <ColumnDefinition Width="40" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="32" />
+            </Grid.ColumnDefinitions>
+            <FontIcon Grid.Column="1" MinHeight="40" Style="{StaticResource GlyphStyle}" Glyph="&#xE706;" ToolTipService.ToolTip="Screen brightness" />
+            <Slider Grid.Column="2" Margin="8,0" VerticalAlignment="Center" Minimum="0" Maximum="100" StepFrequency="1" LargeChange="10"
+                    Value="{x:Bind Model.Brightness.Level, Mode=TwoWay}" AutomationProperties.Name="Screen brightness" />
+            <TextBlock Grid.Column="3" VerticalAlignment="Center" TextAlignment="Right" Text="{x:Bind Model.Brightness.LevelText, Mode=OneWay}"
+                       Margin="0,0,4,0" Style="{StaticResource DetailTextStyle}" AutomationProperties.AccessibilityView="Raw" />
+        </Grid>
     </StackPanel>
 </UserControl>

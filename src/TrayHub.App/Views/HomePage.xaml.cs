@@ -33,6 +33,12 @@ public sealed partial class HomePage : UserControl
 
     private void OnInputWheel(object sender, PointerRoutedEventArgs e) => Scroll(Model.Input, e);
 
+    private void OnBrightnessWheel(object sender, PointerRoutedEventArgs e)
+    {
+        e.Handled = true;
+        Model.Brightness.Scroll(e.GetCurrentPoint(this).Properties.MouseWheelDelta);
+    }
+
     private void Scroll(SoundViewModel sound, PointerRoutedEventArgs e)
     {
         e.Handled = true;

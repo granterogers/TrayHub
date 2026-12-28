@@ -42,6 +42,7 @@ Build first: `dotnet build TrayHub.slnx`
 - [ ] Captive portal
 - [ ] Airplane mode
 - [ ] Multiple monitors
+- [ ] Brightness: keyboard keys move the slider while the flyout is open; the slider goes away with the lid closed and an external monitor in use
 - [ ] Scaling from 100% to 225%, and 200% text size
 - [ ] Theme changes while the flyout is open
 - [ ] Sleep and resume

@@ -43,7 +43,7 @@ public sealed partial class SoundViewModel(FlyoutViewModel flyout, ISoundService
 {
     private bool _updating;
     private double _volume;
-    private int _wheel;
+    private readonly WheelSteps _wheel = new();
     private long _setByUser = long.MinValue / 2;
 
     public ObservableCollection<SoundDeviceRow> Devices { get; } = [];
@@ -141,15 +141,7 @@ public sealed partial class SoundViewModel(FlyoutViewModel flyout, ISoundService
         _updating = false;
     }
 
-    /// <summary>One wheel notch (120) is 2%, as in Windows. Touchpads send smaller amounts, which add up.</summary>
-    public void Scroll(int wheelDelta)
-    {
-        const int PerPercent = 60;
-        _wheel += wheelDelta;
-        int steps = _wheel / PerPercent;
-        _wheel -= steps * PerPercent;
-        Volume = Math.Clamp(Volume + steps, 0, 100);
-    }
+    public void Scroll(int wheelDelta) => Volume = Math.Clamp(Volume + _wheel.Add(wheelDelta), 0, 100);
 
     public void ToggleMute() => service.SetMuted(direction, !IsMuted);
 
