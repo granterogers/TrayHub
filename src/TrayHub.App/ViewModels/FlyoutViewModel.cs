@@ -23,6 +23,8 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
     private bool _isOpen;
     private bool _opacityUnsaved;
     private readonly AutoOutputRule _autoOutput = new();
+    private int _outputPicks;
+    private int _inputPicks;
     private SettingsPage _messageSettings;
     private OperationResult? _missed;
 
@@ -405,6 +407,9 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
 
     public void RequestExit() => ExitRequested?.Invoke();
 
+    /// <summary>The user is choosing a device, which overrules anything a connecting headset would change.</summary>
+    public void NotePick(SoundDirection direction) => Interlocked.Increment(ref direction == SoundDirection.Output ? ref _outputPicks : ref _inputPicks);
+
     // Runs on the sound thread, whether or not the flyout is open.
     private void FollowHeadsets()
     {
@@ -416,8 +421,13 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
             async Task SwitchAsync()
             {
                 Log.Info("App", "A chosen headset connected, so the sound output is moving to it");
-                OperationResult result = await _sound.SetDefaultAsync(SoundDirection.Output, headset.Id);
-                if (!result.Succeeded)
+                (int outputPicks, int inputPicks) = (Volatile.Read(ref _outputPicks), Volatile.Read(ref _inputPicks));
+                HeadsetArrival arrival = new(_sound, headset, d => d == SoundDirection.Output
+                    ? Volatile.Read(ref _outputPicks) != outputPicks
+                    : Volatile.Read(ref _inputPicks) != inputPicks, Task.Delay);
+                OperationResult? result = await arrival.RunAsync();
+                Log.Info("App", result is null ? "The headset left or the user chose another output" : result.Succeeded ? "The sound output stayed on the headset" : "The sound output did not stay on the headset");
+                if (result is { Succeeded: false })
                 {
                     result = result with { Message = result.Message.Replace(headset.Name, settings.NameFor(headset.Id, headset.Name)) };
                     _dispatcher.TryEnqueue(() =>

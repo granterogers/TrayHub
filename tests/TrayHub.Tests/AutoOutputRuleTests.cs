@@ -42,10 +42,10 @@ public class AutoOutputRuleTests
     }
 
     [Fact]
-    public void Does_nothing_when_windows_already_switched()
+    public void Acts_even_when_windows_already_switched_as_another_program_may_undo_it()
     {
         Next(0, Speakers);
-        Assert.Null(Next(10, Speakers with { IsDefault = false }, Music with { IsDefault = true }));
+        Assert.Equal("music", Next(10, Speakers with { IsDefault = false }, Music with { IsDefault = true }));
     }
 
     [Theory]

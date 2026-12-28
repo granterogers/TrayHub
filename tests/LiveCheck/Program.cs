@@ -18,6 +18,9 @@ switch (args.FirstOrDefault())
     case "headset" when args.Length > 1:
         await HeadsetAsync(args[1], args.Length > 2 ? int.Parse(args[2]) : 10);
         break;
+    case "arrival" when args.Length > 1:
+        await ArrivalAsync(args[1]);
+        break;
     case "strongest":
         await StrongestAsync(args.Contains("--go"));
         break;
@@ -29,6 +32,7 @@ switch (args.FirstOrDefault())
             sound [--mute]           Nudge the volume, then restore it. --mute also CUTS SOUND for a moment
             levels                   Show the live sound levels for 4 seconds. Listens to the microphone, keeps nothing
             headset <name> [count]   Connect and disconnect a headset repeatedly
+            arrival <name>           MOVES THE SOUND: connects a headset, then checks the output moves and the microphones do not
             strongest                Compare the networks auto-switching may use. Changes nothing
             strongest --go           DROPS WI-FI briefly: moves to the strongest other one, then comes back
             wifi --go                DROPS WI-FI for up to a minute. Checks failure clean-up and reconnecting
@@ -146,6 +150,50 @@ async Task HeadsetAsync(string name, int count)
     {
         BluetoothItem[] matches = [.. bluetooth.State.Devices.Where(d => d.Name.Contains(name, StringComparison.OrdinalIgnoreCase))];
         return matches.Length == 1 ? matches[0] : null;
+    }
+}
+
+async Task ArrivalAsync(string name)
+{
+    using BluetoothService bluetooth = new();
+    using SoundService sound = new();
+    bluetooth.Start();
+    sound.Start();
+    await UntilAsync(() => bluetooth.State.Devices.Any(Matches) && sound.State.Output.Devices.Count > 0, 8);
+    BluetoothItem[] items = [.. bluetooth.State.Devices.Where(Matches)];
+    Check("found one matching device, not connected yet", items is [{ CanConnect: true, Connected: false }]);
+    if (!passed)
+    {
+        return;
+    }
+
+    AutoOutputRule rule = new();
+    TaskCompletionSource<SoundDevice> arrived = new();
+    sound.Changed += Follow;
+    Follow();
+    string? microphone = sound.State.Input.Default?.Id;
+    OperationResult on = await bluetooth.ConnectAsync(items[0].Key);
+    Check("connect", on.Succeeded, on.Message);
+    Check("its output appeared", await UntilAsync(() => arrived.Task.IsCompleted, 10));
+    if (!arrived.Task.IsCompleted)
+    {
+        return;
+    }
+
+    SoundDevice headset = await arrived.Task;
+    OperationResult? result = await new HeadsetArrival(sound, headset, _ => false, Task.Delay).RunAsync();
+    Check("the output moved", result is { Succeeded: true } && sound.State.Output.Default?.Id == headset.Id, result?.Message ?? "the headset left");
+    Check("the microphone did not", sound.State.Input.Default?.Id == microphone);
+    Console.WriteLine("  The microphone for calls is checked too: see the log for what was put back.");
+
+    bool Matches(BluetoothItem d) => d.Name.Contains(name, StringComparison.OrdinalIgnoreCase);
+
+    void Follow()
+    {
+        if (rule.Next(TimeSpan.FromMilliseconds(Environment.TickCount64), sound.State.Output, _ => true) is SoundDevice d)
+        {
+            arrived.TrySetResult(d);
+        }
     }
 }
 

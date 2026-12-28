@@ -30,7 +30,7 @@ public sealed class AutoOutputRule
         }
 
         return output.Devices.FirstOrDefault(d =>
-            !before.Contains(d.Id) && !d.IsDefault && !d.CallQuality
+            !before.Contains(d.Id) && !d.CallQuality
             && d.Owner is string owner && isChosen(owner)
             && !(_lastSeen.TryGetValue(d.Id, out TimeSpan gone) && now - gone < BriefDropout));
     }

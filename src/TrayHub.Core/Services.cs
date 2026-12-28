@@ -28,6 +28,9 @@ public interface ISoundService : IStateService<SoundState>
     void StopMetering();
 
     Task<OperationResult> SetDefaultAsync(SoundDirection direction, string deviceId);
+
+    /// <summary>Where a microphone of this device has become a default, puts back the one used before it.</summary>
+    Task LeaveMicrophoneAsync(string owner);
 }
 
 public interface IBluetoothService : IStateService<BluetoothState>

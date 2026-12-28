@@ -27,7 +27,7 @@ To undo it, turn the mod off. Windhawk works by changing Windows Explorer while 
 ## Use it
 - **Click the icon** to open or close the flyout. Esc or a click elsewhere also closes it.
 - **Hide or rename devices:** on a sound page click the pencil beside a device, or on the Bluetooth page "Edit devices". Untick a device to hide it, or type a new name. Clear the name to get the original back. For a Wi-Fi network, click it and then the pencil. Names apply only inside TrayHub.
-- **Send sound to a headset when it connects:** on the Bluetooth page click "Edit devices" and tick "Play sound here when it connects" under it. The microphone is never changed.
+- **Send sound to a headset when it connects:** on the Bluetooth page click "Edit devices" and tick "Play sound here when it connects" under it. Your microphone stays as it was. Programs that listen all the time can make a Bluetooth headset sound poor, because using its microphone drops it to call quality. If that happens, choose another microphone in that program.
 - **Tray icon:** shows the battery level, from green when full to red when empty, with a bolt when plugged in. Hover over it for the percentage.
 - **Volume:** scroll the mouse wheel over either level.
 - **Brightness:** drag or scroll the bottom slider. It controls the built-in screen only.

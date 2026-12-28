@@ -19,6 +19,10 @@ public sealed class SoundService : ISoundService, IMMNotificationClient
     private static readonly TimeSpan MeterTime = TimeSpan.FromMilliseconds(33);
     private static readonly TimeSpan WatchTime = TimeSpan.FromSeconds(3);
 
+    private static readonly ERole[] Roles = [ERole.eConsole, ERole.eMultimedia, ERole.eCommunications];
+
+    // For each role, the microphones that have been its default, newest first. Used only on the worker.
+    private readonly Dictionary<ERole, List<string>> _pastMicrophones = Roles.ToDictionary(r => r, _ => new List<string>());
     private readonly SerialWorker _worker = new("Sound");
     private readonly VolumeControl _output;
     private readonly VolumeControl _input;
@@ -112,12 +116,11 @@ public sealed class SoundService : ISoundService, IMMNotificationClient
     {
         // Windows keeps a separate default for calls. Moving it too means a call plays where everything else does.
         // Output and input stay independent: this only ever changes the direction asked for.
-        ERole[] roles = [ERole.eConsole, ERole.eMultimedia, ERole.eCommunications];
         string name = State[direction].Devices.FirstOrDefault(d => d.Id == deviceId)?.Name ?? "that device";
         OperationResult failed = OperationResult.Failure($"Couldn't switch to {name}.", SettingsPage.Sound);
         try
         {
-            int error = await _worker.Run(() => roles.Select(r => DefaultDeviceSwitcher.SetDefault(deviceId, r)).FirstOrDefault(hr => hr < 0));
+            int error = await _worker.Run(() => Roles.Select(r => DefaultDeviceSwitcher.SetDefault(deviceId, r)).FirstOrDefault(hr => hr < 0));
             if (error < 0)
             {
                 Log.Error(Area, "SetDefaultEndpoint was refused", error);
@@ -151,7 +154,7 @@ public sealed class SoundService : ISoundService, IMMNotificationClient
         {
             for (long end = Environment.TickCount64 + (long)limit.TotalMilliseconds; ; await Task.Delay(100))
             {
-                bool all = await _worker.Run(() => roles.All(r => DefaultId(Flow(direction), r) == deviceId));
+                bool all = await _worker.Run(() => Roles.All(r => DefaultId(Flow(direction), r) == deviceId));
                 if (all == wanted)
                 {
                     return true;
@@ -162,6 +165,42 @@ public sealed class SoundService : ISoundService, IMMNotificationClient
                     return false;
                 }
             }
+        }
+    }
+
+    public async Task LeaveMicrophoneAsync(string owner)
+    {
+        try
+        {
+            await _worker.Run(() =>
+            {
+                SoundDevice[] microphones = [.. Read(SoundDirection.Input).Devices];
+                foreach (ERole role in Roles)
+                {
+                    string? now = DefaultId(EDataFlow.eCapture, role);
+                    string? before = _pastMicrophones[role].FirstOrDefault(id => microphones.Any(m => m.Id == id && m.Owner != owner));
+                    if (before is null || !microphones.Any(m => m.Id == now && m.Owner == owner))
+                    {
+                        continue;
+                    }
+
+                    int error = DefaultDeviceSwitcher.SetDefault(before, role);
+                    if (error < 0 || DefaultId(EDataFlow.eCapture, role) != before)
+                    {
+                        Log.Error(Area, "The microphone used before could not be put back", error);
+                    }
+                    else
+                    {
+                        Log.Info(Area, $"Put back the microphone used before ({role})");
+                    }
+                }
+
+                return true;
+            });
+        }
+        catch (COMException ex)
+        {
+            Log.Error(Area, "Putting back the microphone failed", ex);
         }
     }
 
@@ -223,6 +262,15 @@ public sealed class SoundService : ISoundService, IMMNotificationClient
 
         SoundState next = new(Read(SoundDirection.Output), Read(SoundDirection.Input));
         State = next;
+        foreach (ERole role in Roles)
+        {
+            if (DefaultId(EDataFlow.eCapture, role) is string id)
+            {
+                _pastMicrophones[role].Remove(id);
+                _pastMicrophones[role].Insert(0, id);
+            }
+        }
+
         BindMeters();
         Changed?.Invoke();
     }

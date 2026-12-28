@@ -57,7 +57,7 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 | Battery icon changing as the real battery drains, and on unplugging | Not run: needs the charger unplugged |
 | Brightness with the lid closed, on battery, or on an external monitor | Not run; external monitors are not supported yet |
 | "Play sound here when it connects" tick box saves | Pass |
-| Sound moving to a real headset when it connects | Not run: no headset on |
+| Sound moving to a real headset when it connects | Failed in 1.3.0 (build 26300): it moved, was moved back 0.2 s later, and the app did not try again. Fix written, not yet checked with a headset |
 | Volume changes made elsewhere arrive live, output and input | Pass |
 | Time from open request to first frame callback | 4 to 38 ms over 13 openings in the release build (target 150). Not measured on the screen itself |
 | CPU while hidden | 47 ms in 30 s, about 0.2% of one core |
@@ -79,7 +79,7 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 
 - CsWin32 is no longer used. The definitions it had generated are now source files in each project's `Interop` folder. Do not add the package back.
 
-- A chosen headset takes the sound output when its "Headphones" output appears, once per connection. Its "Headset" (hands-free) output and all microphones are ignored. A failure, such as another app switching back, shows when the flyout next opens.
+- A chosen headset takes the sound output when its "Headphones" output appears, once per connection. Its "Headset" (hands-free) output is ignored. Windows and other programs also choose devices in the first seconds, so `HeadsetArrival` tries up to five times. Windows gives calls the headset's microphone, which drops the headset to call quality once any program listens to it, so the microphone used before is put back. A device the user picks stops both. A failure, such as another app switching back, shows when the flyout next opens.
 - `GlassBackdrop` is frosted glass with an adjustable strength, set in the right-click menu: 30 to 100%, 80% by default. Only the background is see-through; text and controls stay solid.
 - Opening is a glide up from zero height and closing is a glide down to zero. Changing between the home controls and the right-click menu starts afresh, as their widths differ.
 - The window is see-through, as tall as the screen allows, and never resizes while open. Only `Panel` inside it changes height. Resizing the window itself made the controls jump by up to 70 pixels, because Windows moves the edge before the app redraws. `Screens.SetShape` cuts the window to the panel so clicks elsewhere pass through.
@@ -96,7 +96,7 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 - The installer starts TrayHub through Explorer. As a child of the installer it made winget and `Start-Process -Wait` wait until TrayHub closed.
 - Windows 11 has no confirmed official way to hide its network, volume and battery icons. The Windhawk mod that does it runs inside `explorer.exe`, finds unnamed functions through Microsoft's debug symbols, and is GPL v3, so none of its code can go in this MIT project. The README points to it instead.
 - After a release, update the version and hash in `winget/`, run the "Check install" workflow, then submit them to `microsoft/winget-pkgs`.
-- "Also use for calls" is gone, at the user's request. Picking a device always moves the calls default too, for that direction only. The headset rule changes the output and never the microphone.
+- "Also use for calls" is gone, at the user's request. Picking a device always moves the calls default too, for that direction only. The headset rule changes the output. It touches microphones only to put back the one used before the headset connected.
 - Wi-Fi names are stored in `settings.json` under `wifi:` plus the SSID. The list is not re-sorted while a name is being typed.
 - A microphone has no level unless something listens, so `SoundService` opens it while the flyout is open and never reads the sound. It leaves headset and Bluetooth microphones alone, as opening one drops music to call quality.
 - The hidden network form was removed at the user's request. `ConnectNewAsync` still supports it.
