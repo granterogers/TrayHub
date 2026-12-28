@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using TrayHub.App.ViewModels;
 
 namespace TrayHub.App.Views;
@@ -27,6 +28,16 @@ public sealed partial class HomePage : UserControl
     private async void OnWifiToggle(object sender, RoutedEventArgs e) => await Model.Wifi.ToggleRadioAsync();
 
     private void OnSignIn(object sender, RoutedEventArgs e) => Model.Wifi.SignIn();
+
+    private void OnOutputWheel(object sender, PointerRoutedEventArgs e) => Scroll(Model.Output, e);
+
+    private void OnInputWheel(object sender, PointerRoutedEventArgs e) => Scroll(Model.Input, e);
+
+    private void Scroll(SoundViewModel sound, PointerRoutedEventArgs e)
+    {
+        e.Handled = true;
+        sound.Scroll(e.GetCurrentPoint(this).Properties.MouseWheelDelta);
+    }
 
     private void OnOutputMute(object sender, RoutedEventArgs e) => Model.Output.ToggleMute();
 

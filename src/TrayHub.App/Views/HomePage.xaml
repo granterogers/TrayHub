@@ -77,7 +77,7 @@
                 <FontIcon Grid.Column="1" Style="{StaticResource GlyphStyle}" FontSize="12" Glyph="&#xE76C;" />
             </Grid>
         </Button>
-        <Grid ColumnSpacing="8" Padding="8,0,12,4" Visibility="{x:Bind Model.Output.HasDevice, Mode=OneWay}">
+        <Grid ColumnSpacing="8" Padding="8,0,12,4" Background="Transparent" PointerWheelChanged="OnOutputWheel" Visibility="{x:Bind Model.Output.HasDevice, Mode=OneWay}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
@@ -106,7 +106,7 @@
                 <FontIcon Grid.Column="1" Style="{StaticResource GlyphStyle}" FontSize="12" Glyph="&#xE76C;" />
             </Grid>
         </Button>
-        <Grid ColumnSpacing="8" Padding="8,0,12,0" Visibility="{x:Bind Model.Input.HasDevice, Mode=OneWay}">
+        <Grid ColumnSpacing="8" Padding="8,0,12,0" Background="Transparent" PointerWheelChanged="OnInputWheel" Visibility="{x:Bind Model.Input.HasDevice, Mode=OneWay}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />

@@ -64,6 +64,11 @@ async Task SoundAsync()
     a.Start();
     b.Start();
     Check("both services see a default device", await UntilAsync(() => a.State.Output.Default is not null && b.State.Output.Default is not null, 5));
+    foreach (SoundDevice o in a.State.Output.Devices)
+    {
+        Console.WriteLine($"        {o.Name}: owner {o.Owner ?? "unknown"}{(o.CallQuality ? ", call quality" : "")}");
+    }
+
     foreach (SoundDirection d in Enum.GetValues<SoundDirection>())
     {
         (float volume, bool muted) = (a.State[d].Volume, a.State[d].Muted);

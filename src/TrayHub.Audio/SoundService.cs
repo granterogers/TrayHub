@@ -189,7 +189,7 @@ public sealed class SoundService : ISoundService, IMMNotificationClient
                 try
                 {
                     string id = IdOf(device);
-                    devices.Add(new SoundDevice(id, NameOf(device), id == defaultId));
+                    devices.Add(Describe(device, id, id == defaultId));
                 }
                 catch (COMException ex)
                 {
@@ -247,7 +247,7 @@ public sealed class SoundService : ISoundService, IMMNotificationClient
         }
     }
 
-    private static string NameOf(IMMDevice device)
+    private static unsafe SoundDevice Describe(IMMDevice device, string id, bool isDefault)
     {
         device.OpenPropertyStore(STGM.STGM_READ, out IPropertyStore store);
         try
@@ -255,7 +255,15 @@ public sealed class SoundService : ISoundService, IMMNotificationClient
             store.GetValue(PInvoke.PKEY_Device_FriendlyName, out PROPVARIANT value);
             string name = value.vt == VARENUM.VT_LPWSTR ? value.pwszVal.ToString() : "Unknown device";
             PInvoke.PropVariantClear(ref value);
-            return name;
+
+            store.GetValue(EndpointKeys.ContainerId, out value);
+            string? owner = value.vt == VARENUM.VT_CLSID ? value.puuid->ToString() : null;
+            PInvoke.PropVariantClear(ref value);
+
+            store.GetValue(EndpointKeys.FormFactor, out value);
+            bool callQuality = value.vt == VARENUM.VT_UI4 && value.uintVal == EndpointKeys.Headset;
+            PInvoke.PropVariantClear(ref value);
+            return new SoundDevice(id, name, isDefault, owner, callQuality);
         }
         finally
         {

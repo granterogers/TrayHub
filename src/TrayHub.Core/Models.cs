@@ -12,7 +12,9 @@ public sealed record BluetoothState(RadioStatus Radio, IReadOnlyList<BluetoothIt
     public static readonly BluetoothState Empty = new(RadioStatus.Missing, []);
 }
 
-public sealed record SoundDevice(string Id, string Name, bool IsDefault);
+/// <param name="Owner">The physical device this belongs to. A Bluetooth headset's matches its <see cref="BluetoothItem.Key"/>.</param>
+/// <param name="CallQuality">The low-quality half of a Bluetooth headset, meant for calls.</param>
+public sealed record SoundDevice(string Id, string Name, bool IsDefault, string? Owner = null, bool CallQuality = false);
 
 /// <summary>One direction of sound: every active device, and the volume of the default one.</summary>
 public sealed record SoundChannel(IReadOnlyList<SoundDevice> Devices, float Volume, bool Muted)

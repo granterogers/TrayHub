@@ -3,18 +3,20 @@ using System.Text.Json;
 namespace TrayHub.Core;
 
 /// <param name="Hidden">Devices left out of the lists. Hidden ones are stored, not shown ones, so new devices appear by themselves.</param>
+/// <param name="AutoOutput">Bluetooth devices that take over the sound output when they connect.</param>
 /// <param name="Names">The user's own device names, by device ID.</param>
-public sealed record AppSettings(bool AlsoUseForCalls = true, IReadOnlyList<string>? Hidden = null, IReadOnlyDictionary<string, string>? Names = null, bool StrongestWifi = false)
+public sealed record AppSettings(bool AlsoUseForCalls = true, IReadOnlyList<string>? Hidden = null, IReadOnlyDictionary<string, string>? Names = null, bool StrongestWifi = false,
+    IReadOnlyList<string>? AutoOutput = null)
 {
     public static string DefaultPath => Path.Combine(Log.AppFolder, "settings.json");
 
     public bool Hides(string id) => Hidden?.Contains(id, StringComparer.OrdinalIgnoreCase) ?? false;
 
-    public AppSettings WithHidden(string id, bool hidden)
-    {
-        IEnumerable<string> others = (Hidden ?? []).Where(h => !h.Equals(id, StringComparison.OrdinalIgnoreCase));
-        return this with { Hidden = [.. hidden ? others.Append(id) : others] };
-    }
+    public AppSettings WithHidden(string id, bool hidden) => this with { Hidden = Change(Hidden, id, hidden) };
+
+    public bool TakesOutput(string id) => AutoOutput?.Contains(id, StringComparer.OrdinalIgnoreCase) ?? false;
+
+    public AppSettings WithAutoOutput(string id, bool on) => this with { AutoOutput = Change(AutoOutput, id, on) };
 
     public string NameFor(string id, string original) => Names?.GetValueOrDefault(id) ?? original;
 
@@ -46,6 +48,12 @@ public sealed record AppSettings(bool AlsoUseForCalls = true, IReadOnlyList<stri
             Log.Error("Settings", "Could not read settings, so defaults are in use", ex);
             return new();
         }
+    }
+
+    private static string[] Change(IReadOnlyList<string>? list, string id, bool include)
+    {
+        IEnumerable<string> others = (list ?? []).Where(x => !x.Equals(id, StringComparison.OrdinalIgnoreCase));
+        return [.. include ? others.Append(id) : others];
     }
 
     public void Save(string path)

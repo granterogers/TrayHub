@@ -15,7 +15,9 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
     private readonly IBluetoothService _bluetooth;
     private readonly IWifiService _wifi;
     private bool _isOpen;
+    private readonly AutoOutputRule _autoOutput = new();
     private SettingsPage _messageSettings;
+    private OperationResult? _missed;
 
     public FlyoutViewModel(ISoundService sound, IBluetoothService bluetooth, IWifiService wifi)
     {
@@ -27,6 +29,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         Wifi = new WifiViewModel(this, wifi);
         Page = FlyoutPage.Home;
         Message = "";
+        sound.Changed += FollowHeadsets;
         sound.Changed += Follow(() => { Output.Update(); Input.Update(); });
         bluetooth.Changed += Follow(Bluetooth.Update);
         wifi.Changed += Follow(Wifi.Update);
@@ -110,6 +113,14 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         Settings.Save(AppSettings.DefaultPath);
     }
 
+    public bool TakesOutput(string id) => Settings.TakesOutput(id);
+
+    public void SetTakesOutput(string id, bool on)
+    {
+        Settings = Settings.WithAutoOutput(id, on);
+        Settings.Save(AppSettings.DefaultPath);
+    }
+
     public string NameFor(string id, string original) => Settings.NameFor(id, original);
 
     public void SetName(string id, string original, string name)
@@ -157,6 +168,12 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         Page = page;
         UpdateAll();
         _bluetooth.RefreshBatteries();
+        if (_missed is OperationResult missed)
+        {
+            _missed = null;
+            Report(missed);
+        }
+
         OnPropertyChanged(nameof(StartsWithWindows));
     }
 
@@ -243,6 +260,38 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
     }
 
     public void RequestExit() => ExitRequested?.Invoke();
+
+    // Runs on the sound thread, whether or not the flyout is open.
+    private void FollowHeadsets()
+    {
+        AppSettings settings = Settings;
+        if (_autoOutput.Next(TimeSpan.FromMilliseconds(Environment.TickCount64), _sound.State.Output, settings.TakesOutput) is SoundDevice headset)
+        {
+            _ = SwitchAsync();
+
+            async Task SwitchAsync()
+            {
+                Log.Info("App", "A chosen headset connected, so the sound output is moving to it");
+                OperationResult result = await _sound.SetDefaultAsync(SoundDirection.Output, headset.Id, settings.AlsoUseForCalls);
+                if (!result.Succeeded)
+                {
+                    result = result with { Message = result.Message.Replace(headset.Name, settings.NameFor(headset.Id, headset.Name)) };
+                    _dispatcher.TryEnqueue(() =>
+                    {
+                        // Nobody may be looking, so keep a failure until the flyout next opens.
+                        if (_isOpen)
+                        {
+                            Report(result);
+                        }
+                        else
+                        {
+                            _missed = result;
+                        }
+                    });
+                }
+            }
+        }
+    }
 
     // Services raise Changed on their own threads, often in bursts. Move to the UI thread and merge each burst.
     private Action Follow(Action update)

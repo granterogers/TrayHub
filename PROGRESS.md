@@ -22,7 +22,7 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 
 | Check | Result |
 |---|---|
-| Unit tests | Pass: 57 of 57 |
+| Unit tests | Pass: 65 of 65 |
 | Flyout opens and closes from the icon messages, menu, second launch, Exit | Pass, using simulated icon messages |
 | Closes when another window takes focus | Pass |
 | Home, sound output, Bluetooth, Wi-Fi and menu pages | Pass in the dark theme at 125% |
@@ -30,6 +30,10 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 | Compare networks for auto-switching (`LiveCheck strongest`), tick box saves | Pass |
 | CPU while hidden with auto-switching on | 188 ms in 65 s, about 0.3% of one core; 112 MB private |
 | Move to another network and back (`LiveCheck strongest --go`) | Not run |
+| Fade in about 150 ms, out about 100 ms, and reopening part-way | Pass |
+| Mouse wheel over output and input levels, up and down | Pass |
+| "Play sound here when it connects" tick box saves | Pass |
+| Sound moving to a real headset when it connects | Not run: no headset on |
 | Volume changes made elsewhere arrive live, output and input | Pass |
 | Time from open request to first frame callback | 4 to 38 ms over 13 openings in the release build (target 150). Not measured on the screen itself |
 | CPU while hidden | 47 ms in 30 s, about 0.2% of one core |
@@ -47,9 +51,11 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 - The release build is not precompiled (ReadyToRun). It raised memory to 116 MB and the folder from 172 to 217 MB.
 
 - Hidden devices and custom names are stored by ID in `settings.json`; Windows keeps its own names. New devices show by default. If only hidden devices are connected, the Bluetooth summary says "On".
-- The flyout sits in the corner by the clock, 8 dips from the edges, not centred on the icon. It has no scroll bar and may use the full screen height; a longer list still scrolls with the wheel.
+- The flyout sits in the corner by the clock, 8 dips from the taskbar and 24 from the right edge, clear of a maximised window's scroll bar. It has no scroll bar and may use the full screen height; a longer list still scrolls with the wheel.
 
 - CsWin32 is no longer used. The definitions it had generated are now source files in each project's `Interop` folder. Do not add the package back.
+
+- A chosen headset takes the sound output when its "Headphones" output appears, once per connection. Its "Headset" (hands-free) output and all microphones are ignored. A failure, such as another app switching back, shows when the flyout next opens.
 
 ## Findings
 - Building `TrayHub.slnx` puts the tests in `bin/x64`, but `dotnet test --project` runs `bin`. Never add `--no-build`, or old tests run.

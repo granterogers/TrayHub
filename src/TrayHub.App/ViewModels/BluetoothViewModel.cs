@@ -32,6 +32,13 @@ public sealed partial class BluetoothRow(string key) : ObservableObject
     [ObservableProperty]
     public partial bool IsShown { get; set; }
 
+    /// <summary>Headphones and speakers can take over the sound output when they connect.</summary>
+    [ObservableProperty]
+    public partial bool PlaysSound { get; set; }
+
+    [ObservableProperty]
+    public partial bool TakesOutput { get; set; }
+
     /// <summary>What Windows calls the device.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(EditLabel))]
@@ -71,7 +78,7 @@ public sealed partial class BluetoothViewModel(FlyoutViewModel flyout, IBluetoot
     [NotifyPropertyChangedFor(nameof(ChooseLabel))]
     public partial bool IsChoosing { get; set; }
 
-    public string ChooseLabel => IsChoosing ? "Done" : "Hide or rename";
+    public string ChooseLabel => IsChoosing ? "Done" : "Edit devices";
 
     public void Update()
     {
@@ -102,6 +109,8 @@ public sealed partial class BluetoothViewModel(FlyoutViewModel flyout, IBluetoot
                 row.EditedName = row.Name;
             }
 
+            row.PlaysSound = d.CanConnect && d.Kind is DeviceKind.Headphones or DeviceKind.Speaker;
+            row.TakesOutput = flyout.TakesOutput(d.Key);
             (row.IsChoosing, row.IsShown) = (IsChoosing, !flyout.IsHidden(d.Key));
             row.Action = !d.CanConnect ? "Settings" : d.Connected ? "Disconnect" : "Connect";
             if (!row.IsBusy)

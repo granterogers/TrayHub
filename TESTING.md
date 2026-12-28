@@ -33,6 +33,7 @@ Build first: `dotnet build TrayHub.slnx`
 - [ ] Narrator
 - [ ] Location turned off
 - [ ] Headset
+- [ ] Headset ticked "Play sound here when it connects": output moves, microphone does not; choosing other speakers afterwards sticks
 - [ ] Bluetooth speaker
 - [ ] USB audio
 - [ ] HDMI audio

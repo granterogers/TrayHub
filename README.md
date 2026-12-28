@@ -6,7 +6,9 @@ One Windows 11 tray flyout for Bluetooth, Wi-Fi, sound output and sound input.
 Run `dist\TrayHub\TrayHub.exe`. Nothing needs installing, but keep the whole folder together.
 
 - **Click the icon** to open or close the flyout. Esc or a click elsewhere also closes it.
-- **Hide or rename devices:** on the Bluetooth or a sound page, click "Hide or rename". Untick a device to hide it, or type a new name. Clear the name to get the original back. Names apply only inside TrayHub.
+- **Hide or rename devices:** on a sound page click "Hide or rename", or on the Bluetooth page "Edit devices". Untick a device to hide it, or type a new name. Clear the name to get the original back. Names apply only inside TrayHub.
+- **Send sound to a headset when it connects:** on the Bluetooth page click "Edit devices" and tick "Play sound here when it connects" under it. The microphone is never changed.
+- **Volume:** scroll the mouse wheel over either level.
 - **Strongest Wi-Fi:** tick "Switch to the strongest network" on the Wi-Fi page. It moves only between networks Windows connects to automatically, when another is clearly stronger for two checks a minute apart.
 - **Right-click** for Windows settings, "Start with Windows" and Exit.
 - If the icon is hidden, open the `^` menu by the clock and drag it onto the taskbar.

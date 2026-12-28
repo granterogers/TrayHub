@@ -20,6 +20,12 @@ public sealed partial class BluetoothPage : UserControl
 
     private void OnChoose(object sender, RoutedEventArgs e) => Model.Bluetooth.IsChoosing = !Model.Bluetooth.IsChoosing;
 
+    private void OnTakesOutput(object sender, RoutedEventArgs e)
+    {
+        CheckBox box = (CheckBox)sender;
+        Model.SetTakesOutput(((BluetoothRow)box.DataContext).Key, box.IsChecked == true);
+    }
+
     private void OnNameKey(object sender, KeyRoutedEventArgs e)
     {
         if (e.Key == Windows.System.VirtualKey.Enter)

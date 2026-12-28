@@ -22,6 +22,8 @@
                                      MaxLength="60" KeyDown="OnNameKey" ToolTipService.ToolTip="{x:Bind OriginalName, Mode=OneWay}"
                                      AutomationProperties.Name="{x:Bind EditLabel, Mode=OneWay}" />
                             <TextBlock Text="{x:Bind Detail, Mode=OneWay}" Style="{StaticResource DetailTextStyle}" Margin="2,2,0,0" />
+                            <CheckBox Content="Play sound here when it connects" IsChecked="{x:Bind TakesOutput, Mode=OneWay}" Click="OnTakesOutput"
+                                      Visibility="{x:Bind PlaysSound, Mode=OneWay}" AutomationProperties.Name="{x:Bind vm:Say.Row('Play sound here when it connects', Name), Mode=OneWay}" />
                         </StackPanel>
                     </Grid>
                     <Grid ColumnSpacing="12" Padding="12,6" MinHeight="52" Visibility="{x:Bind vm:Say.ShowUnless(IsChoosing), Mode=OneWay}">

@@ -21,6 +21,8 @@ namespace TrayHub.App;
 public sealed partial class FlyoutWindow : Window
 {
     private static readonly TimeSpan ReopenGuard = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan FadeIn = TimeSpan.FromMilliseconds(140);
+    private static readonly TimeSpan FadeOut = TimeSpan.FromMilliseconds(100);
     private readonly TrayIcon _tray;
     private readonly nint _handle;
     private readonly Windows.UI.ViewManagement.UISettings _uiSettings = new();
@@ -28,6 +30,9 @@ public sealed partial class FlyoutWindow : Window
     private PixelRect _anchor;
     private bool _isOpen;
     private long _closedByIconClick;
+    private EventHandler<object>? _fade;
+    private double _opacity = 1;
+    private bool _isClosing;
 
     public FlyoutWindow(FlyoutViewModel model, TrayIcon tray)
     {
@@ -91,6 +96,12 @@ public sealed partial class FlyoutWindow : Window
     {
         long started = Stopwatch.GetTimestamp();
         _closedByIconClick = 0;
+        if (_isClosing)
+        {
+            // Reopened while still fading away, so finish closing first.
+            FinishClosing();
+        }
+
         _anchor = _tray.Bounds ?? Screens.DefaultAnchor();
         Model.Opened(page);
         Root.UpdateLayout();
@@ -105,7 +116,9 @@ public sealed partial class FlyoutWindow : Window
                 Log.Info("App", $"Flyout shown in {Stopwatch.GetElapsedTime(started).TotalMilliseconds:F0} ms");
             };
             CompositionTarget.Rendering += firstFrame;
+            SetOpacity(_uiSettings.AnimationsEnabled ? 0 : 1);
             AppWindow.Show();
+            Fade(1, FadeIn, null);
         }
 
         Activate();
@@ -129,10 +142,56 @@ public sealed partial class FlyoutWindow : Window
         if (_isOpen)
         {
             _isOpen = false;
-            AppWindow.Hide();
-            Model.Closed();
+            _isClosing = true;
+            Fade(0, FadeOut, FinishClosing);
         }
     }
+
+    private void FinishClosing()
+    {
+        StopFade();
+        _isClosing = false;
+        AppWindow.Hide();
+        SetOpacity(1);
+        Model.Closed();
+    }
+
+    /// <summary>Fades from the current opacity, or jumps there when animations are turned off in Windows.</summary>
+    private void Fade(double target, TimeSpan duration, Action? done)
+    {
+        StopFade();
+        double from = _opacity;
+        long started = Stopwatch.GetTimestamp();
+        if (!_uiSettings.AnimationsEnabled)
+        {
+            SetOpacity(target);
+            done?.Invoke();
+            return;
+        }
+
+        _fade = (_, _) =>
+        {
+            double t = Math.Min(Stopwatch.GetElapsedTime(started) / duration, 1);
+            SetOpacity(from + (target - from) * (1 - (1 - t) * (1 - t)));   // Quick at first, then gentle.
+            if (t >= 1)
+            {
+                StopFade();
+                done?.Invoke();
+            }
+        };
+        CompositionTarget.Rendering += _fade;
+    }
+
+    private void StopFade()
+    {
+        if (_fade is not null)
+        {
+            CompositionTarget.Rendering -= _fade;
+            _fade = null;
+        }
+    }
+
+    private void SetOpacity(double opacity) => Screens.SetOpacity(_handle, _opacity = opacity);
 
     private void OnActivated(object sender, WindowActivatedEventArgs args)
     {

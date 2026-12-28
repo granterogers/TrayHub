@@ -38,6 +38,18 @@ public static unsafe class Screens
         PInvoke.DwmSetWindowAttribute(new HWND((void*)window), DWMWINDOWATTRIBUTE.DWMWA_CLOAK, &value, (uint)sizeof(BOOL));
     }
 
+    /// <summary>Fades the whole window, including its background. 0 is invisible and 1 is solid.</summary>
+    public static void SetOpacity(nint window, double opacity)
+    {
+        nint style = LayeredWindow.GetWindowLongPtrW(window, LayeredWindow.GWL_EXSTYLE);
+        if ((style & LayeredWindow.WS_EX_LAYERED) == 0)
+        {
+            LayeredWindow.SetWindowLongPtrW(window, LayeredWindow.GWL_EXSTYLE, style | LayeredWindow.WS_EX_LAYERED);
+        }
+
+        LayeredWindow.SetLayeredWindowAttributes(window, 0, (byte)Math.Round(Math.Clamp(opacity, 0, 1) * 255), LayeredWindow.LWA_ALPHA);
+    }
+
     public static void RoundCorners(nint window)
     {
         DWM_WINDOW_CORNER_PREFERENCE value = DWM_WINDOW_CORNER_PREFERENCE.DWMWCP_ROUND;

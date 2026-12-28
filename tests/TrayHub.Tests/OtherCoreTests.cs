@@ -101,6 +101,17 @@ public sealed class SettingsAndLogTests : IDisposable
     }
 
     [Fact]
+    public void Headsets_that_take_the_sound_are_remembered()
+    {
+        string path = Path.Combine(_folder, "settings.json");
+        new AppSettings().WithAutoOutput("a", true).WithAutoOutput("b", true).WithAutoOutput("b", false).Save(path);
+        AppSettings saved = AppSettings.Load(path);
+        Assert.True(saved.TakesOutput("A"));
+        Assert.False(saved.TakesOutput("b"));
+        Assert.False(saved.Hides("a"));
+    }
+
+    [Fact]
     public void Logs_roll_over_and_stay_small()
     {
         Log.Folder = _folder;

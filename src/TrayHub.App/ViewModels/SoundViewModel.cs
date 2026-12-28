@@ -43,6 +43,8 @@ public sealed partial class SoundViewModel(FlyoutViewModel flyout, ISoundService
 {
     private bool _updating;
     private double _volume;
+    private int _wheel;
+    private long _setByUser = long.MinValue / 2;
 
     public ObservableCollection<SoundDeviceRow> Devices { get; } = [];
 
@@ -95,6 +97,7 @@ public sealed partial class SoundViewModel(FlyoutViewModel flyout, ISoundService
             OnPropertyChanged(nameof(VolumeText));
             if (!_updating)
             {
+                _setByUser = Environment.TickCount64;
                 service.SetVolume(direction, (float)(value / 100));
             }
         }
@@ -108,7 +111,13 @@ public sealed partial class SoundViewModel(FlyoutViewModel flyout, ISoundService
         DeviceName = channel.Default is SoundDevice current ? flyout.NameFor(current.Id, current.Name) : $"No sound {(IsOutput ? "output" : "input")}";
         IsMuted = channel.Muted;
         Glyph = IsOutput ? (IsMuted ? Glyphs.Mute : Glyphs.Volume) : (IsMuted ? Glyphs.MicrophoneOff : Glyphs.Microphone);
-        Volume = Math.Round(channel.Volume * 100);
+
+        // While the user is moving it, reports of slightly older values must not pull it back.
+        if (Environment.TickCount64 - _setByUser > 300)
+        {
+            Volume = Math.Round(channel.Volume * 100);
+        }
+
         // While names are being edited the order stays put, so rows do not jump about.
         SoundDevice[] listed = IsChoosing
             ? [.. channel.Devices]
@@ -130,6 +139,16 @@ public sealed partial class SoundViewModel(FlyoutViewModel flyout, ISoundService
         // A toggle button flips itself when clicked, so always restate the real value.
         OnPropertyChanged(nameof(IsMuted));
         _updating = false;
+    }
+
+    /// <summary>One wheel notch (120) is 2%, as in Windows. Touchpads send smaller amounts, which add up.</summary>
+    public void Scroll(int wheelDelta)
+    {
+        const int PerPercent = 60;
+        _wheel += wheelDelta;
+        int steps = _wheel / PerPercent;
+        _wheel -= steps * PerPercent;
+        Volume = Math.Clamp(Volume + steps, 0, 100);
     }
 
     public void ToggleMute() => service.SetMuted(direction, !IsMuted);
