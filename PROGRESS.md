@@ -47,6 +47,7 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 | Headset microphone left alone, so music keeps its quality | Not run: no headset on |
 | CPU while the flyout is open, four readings each in an unseen test window | Average of one core (this PC has 20): old level bars 6%, current ones 3%, levels off 4%. Readings vary by a few percent, so the current ones cost too little to see |
 | Real memory in use while closed | 16 to 26 MB after ten seconds, was 163 MB (build 26300) |
+| Sound pages: gear at the top right, a pencil beside each device, tick to finish; Bluetooth: plus for Add device | Pass for pencil and tick, pressed by a test copy in an unseen window (build 26300). The gear and plus were seen but not pressed |
 | "Live sound levels" switch and matching slider lines | Pass, from pictures of an unseen window (build 26300). The switch itself was not clicked |
 | Compact layout of every panel at 125% | Pass, by eye (build 26300) |
 | Wi-Fi icon with fewer bars on a weak signal | Not run: the signal here is strong |

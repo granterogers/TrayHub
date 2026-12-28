@@ -44,6 +44,10 @@
                 <ToggleSwitch Grid.Column="1" MinWidth="0" OnContent="" OffContent="" Visibility="{x:Bind Model.ShowsWifi, Mode=OneWay}"
                               IsOn="{x:Bind Model.Wifi.IsOn, Mode=OneWay}" IsEnabled="{x:Bind Model.Wifi.CanToggle, Mode=OneWay}"
                               Toggled="OnWifiSwitch" AutomationProperties.Name="Wi-Fi" />
+                <Button Grid.Column="1" Style="{StaticResource IconButtonStyle}" Click="OnSoundSettings" Visibility="{x:Bind Model.ShowsSound, Mode=OneWay}"
+                        AutomationProperties.Name="Sound settings" ToolTipService.ToolTip="Sound settings">
+                    <FontIcon Style="{StaticResource GlyphStyle}" Glyph="&#xE713;" />
+                </Button>
                 <StackPanel Orientation="Horizontal" Spacing="0">
                     <TextBlock Text="{x:Bind Model.Title, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}"
                                VerticalAlignment="Center" Margin="0,0,8,0" AutomationProperties.HeadingLevel="Level1" />

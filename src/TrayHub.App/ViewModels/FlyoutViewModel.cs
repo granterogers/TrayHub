@@ -146,7 +146,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
 
     /// <summary>The panel still in view. While one closes, this lags behind <see cref="Page"/> until it has faded.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Title), nameof(HasHeader), nameof(ShowsBluetooth), nameof(ShowsWifi))]
+    [NotifyPropertyChangedFor(nameof(Title), nameof(HasHeader), nameof(ShowsBluetooth), nameof(ShowsWifi), nameof(ShowsSound))]
     public partial FlyoutPage Visible { get; set; }
 
     public bool HasHeader => Visible is not (FlyoutPage.Home or FlyoutPage.Menu);
@@ -154,6 +154,8 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
     public bool ShowsBluetooth => Visible == FlyoutPage.Bluetooth;
 
     public bool ShowsWifi => Visible == FlyoutPage.Wifi;
+
+    public bool ShowsSound => Visible is FlyoutPage.Output or FlyoutPage.Input;
 
     /// <summary>A panel is open above the home controls.</summary>
     public bool IsPanelOpen => Page is not (FlyoutPage.Home or FlyoutPage.Menu);

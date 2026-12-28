@@ -411,6 +411,8 @@ public sealed partial class FlyoutWindow : Window
 
     private void OnWifiSettings(object sender, RoutedEventArgs e) => Model.OpenSettings(SettingsPage.Wifi);
 
+    private void OnSoundSettings(object sender, RoutedEventArgs e) => Model.OpenSettings(SettingsPage.Sound);
+
     private void OnWifiScan(object sender, RoutedEventArgs e) => Model.Wifi.Rescan();
 
     // The switches also report changes that came from Windows, which need no action.

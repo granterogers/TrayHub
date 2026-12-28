@@ -9,6 +9,7 @@ public sealed partial class SoundDeviceRow(string id) : ObservableObject
     public string Id { get; } = id;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SpokenName), nameof(RenameLabel))]
     public partial string Name { get; set; } = "";
 
     [ObservableProperty]
@@ -35,6 +36,8 @@ public sealed partial class SoundDeviceRow(string id) : ObservableObject
     public partial string EditedName { get; set; } = "";
 
     public string EditLabel => $"Name for {OriginalName}";
+
+    public string RenameLabel => $"Hide or rename, {Name}";
 
     public string SpokenName => IsDefault ? $"{Name}, in use" : Name;
 }
@@ -69,10 +72,11 @@ public sealed partial class SoundViewModel(FlyoutViewModel flyout, ISoundService
 
     /// <summary>Choosing which devices the list includes.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ChooseLabel))]
     public partial bool IsChoosing { get; set; }
 
-    public string ChooseLabel => IsChoosing ? "Done" : "Hide or rename";
+    /// <summary>With every device hidden there is no row, and so no pencil, to bring them back with.</summary>
+    [ObservableProperty]
+    public partial bool AllHidden { get; private set; }
 
     [ObservableProperty]
     public partial string EmptyText { get; private set; } = "";
@@ -137,6 +141,7 @@ public sealed partial class SoundViewModel(FlyoutViewModel flyout, ISoundService
         SoundDevice[] listed = IsChoosing
             ? [.. channel.Devices]
             : [.. channel.Devices.Where(d => !flyout.IsHidden(d.Id)).OrderBy(d => flyout.NameFor(d.Id, d.Name), StringComparer.CurrentCultureIgnoreCase)];
+        AllHidden = listed.Length == 0 && channel.Devices.Count > 0;
         EmptyText = listed.Length > 0 ? "" : channel.Devices.Count > 0 ? "All devices are hidden" : "No devices";
         ListSync.Apply(Devices, listed, (row, d) => row.Id == d.Id, d => new SoundDeviceRow(d.Id),
             (row, d) =>

@@ -55,7 +55,10 @@
         <Border Height="1" Margin="8,4" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
         <Grid>
             <HyperlinkButton Padding="8,4" Content="{x:Bind Model.Bluetooth.ChooseLabel, Mode=OneWay}" Click="OnChoose" />
-            <HyperlinkButton Padding="8,4" HorizontalAlignment="Right" Content="Add device" Click="OnAddDevice" />
+            <Button HorizontalAlignment="Right" Margin="0,0,10,0" Style="{StaticResource IconButtonStyle}" Click="OnAddDevice"
+                    AutomationProperties.Name="Add device" ToolTipService.ToolTip="Add device">
+                <FontIcon Style="{StaticResource GlyphStyle}" Glyph="&#xE710;" />
+            </Button>
         </Grid>
     </StackPanel>
 </UserControl>
