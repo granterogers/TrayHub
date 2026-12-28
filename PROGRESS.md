@@ -57,6 +57,7 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 | Battery icon changing as the real battery drains, and on unplugging | Not run: needs the charger unplugged |
 | Brightness with the lid closed, on battery, or on an external monitor | Not run; external monitors are not supported yet |
 | "Play sound here when it connects" tick box saves | Pass |
+| Light and dark mode button: pressed three times, both ways | Pass on GitHub's Windows Server 2025 machine (build 26100): taskbar, flyout and icon all follow. Not yet pressed on build 26300 |
 | Sound moving to a real headset when it connects | Failed in 1.3.0 (build 26300): it moved, was moved back 0.2 s later, and the app did not try again. Fix written, not yet checked with a headset |
 | Volume changes made elsewhere arrive live, output and input | Pass |
 | Time from open request to first frame callback | 4 to 38 ms over 13 openings in the release build (target 150). Not measured on the screen itself |
@@ -96,6 +97,7 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 - The installer starts TrayHub through Explorer. As a child of the installer it made winget and `Start-Process -Wait` wait until TrayHub closed.
 - Windows 11 has no confirmed official way to hide its network, volume and battery icons. The Windhawk mod that does it runs inside `explorer.exe`, finds unnamed functions through Microsoft's debug symbols, and is GPL v3, so none of its code can go in this MIT project. The README points to it instead.
 - After a release, update the version and hash in `winget/`, run the "Check install" workflow, then submit them to `microsoft/winget-pkgs`.
+- Windows has no API to change light and dark mode. `SystemTheme` sets the two registry values and broadcasts the change, as Microsoft's PowerToys does.
 - "Also use for calls" is gone, at the user's request. Picking a device always moves the calls default too, for that direction only. The headset rule changes the output. It touches microphones only to put back the one used before the headset connected.
 - Wi-Fi names are stored in `settings.json` under `wifi:` plus the SSID. The list is not re-sorted while a name is being typed.
 - A microphone has no level unless something listens, so `SoundService` opens it while the flyout is open and never reads the sound. It leaves headset and Bluetooth microphones alone, as opening one drops music to call quality.
