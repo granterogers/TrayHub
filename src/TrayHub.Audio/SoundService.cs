@@ -16,6 +16,7 @@ public sealed class SoundService : ISoundService, IMMNotificationClient
 {
     private const string Area = "Sound";
     private static readonly TimeSpan ReadBackTime = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan AskAgainTime = TimeSpan.FromMilliseconds(100);
     private static readonly TimeSpan MeterTime = TimeSpan.FromMilliseconds(33);
     private static readonly TimeSpan WatchTime = TimeSpan.FromSeconds(3);
 
@@ -120,15 +121,24 @@ public sealed class SoundService : ISoundService, IMMNotificationClient
         OperationResult failed = OperationResult.Failure($"Couldn't switch to {name}.", SettingsPage.Sound);
         try
         {
-            int error = await _worker.Run(() => Roles.Select(r => DefaultDeviceSwitcher.SetDefault(deviceId, r)).FirstOrDefault(hr => hr < 0));
+            long started = Environment.TickCount64;
+            int error = await _worker.Run(Request);
             if (error < 0)
             {
                 Log.Error(Area, "SetDefaultEndpoint was refused", error);
                 return failed with { Code = error };
             }
 
-            // Success codes are not proof, so read every role back.
-            if (!await HoldsAsync(true, ReadBackTime))
+            // Success codes are not proof, so read every role back. Windows can ignore a request for a device that has
+            // only just connected, so ask again each time it has not taken.
+            bool taken;
+            while (!(taken = await HoldsAsync(true, AskAgainTime)) && Environment.TickCount64 - started < ReadBackTime.TotalMilliseconds)
+            {
+                await _worker.Run(Request);
+            }
+
+            Log.Info(Area, $"{(taken ? "The new default took" : "Gave up on the new default after")} {Environment.TickCount64 - started} ms");
+            if (!taken)
             {
                 Log.Error(Area, "The new default did not read back", 0);
                 return failed with { Message = $"Windows didn't switch to {name}. Another app may be choosing the sound device." };
@@ -148,6 +158,8 @@ public sealed class SoundService : ISoundService, IMMNotificationClient
             Log.Error(Area, "Switching the default device failed", ex);
             return failed with { Code = ex.HResult };
         }
+
+        int Request() => Roles.Select(r => DefaultDeviceSwitcher.SetDefault(deviceId, r)).FirstOrDefault(hr => hr < 0);
 
         // Waits until "every role uses this device" equals the wanted answer, or time runs out.
         async Task<bool> HoldsAsync(bool wanted, TimeSpan limit)
