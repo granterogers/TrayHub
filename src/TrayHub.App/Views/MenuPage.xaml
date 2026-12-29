@@ -43,17 +43,6 @@
                 <TextBlock Grid.Column="1" Text="Sound settings" Style="{StaticResource NameTextStyle}" />
             </Grid>
         </Button>
-        <Button Click="OnPower" AutomationProperties.Name="Power saving settings" ToolTipService.ToolTip="Opens Travel Mode, where you choose what power saving does"
-                Visibility="{x:Bind Model.Power.IsInstalled, Mode=OneWay}">
-            <Grid ColumnSpacing="12">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="16" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <FontIcon Style="{StaticResource GlyphStyle}" FontSize="14" Glyph="&#xE8BE;" />
-                <TextBlock Grid.Column="1" Text="Power saving settings" Style="{StaticResource NameTextStyle}" />
-            </Grid>
-        </Button>
         <Border Height="1" Margin="0,4" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
         <Grid ColumnSpacing="12" Padding="8,0" MinHeight="34" ToolTipService.ToolTip="How solid the background is">
             <Grid.ColumnDefinitions>

@@ -29,8 +29,11 @@ public interface IPowerSavingService : IDisposable
     /// <summary>Done once Travel Mode has finished, which can take many seconds when it switches radios.</summary>
     Task<OperationResult> SetAsync(bool on);
 
-    /// <summary>Opens Travel Mode's own window, where the user chooses what power saving does.</summary>
-    Task<OperationResult> OpenSettingsAsync();
+    /// <summary>What power saving changes, or null when that cannot be read.</summary>
+    IReadOnlyList<PowerOption>? Options { get; }
+
+    /// <summary>Saves a choice. While power saving is on, it takes effect straight away.</summary>
+    Task<OperationResult> SetOptionAsync(PowerOptionKind kind, bool on);
 }
 
 public static class PowerSavingText
@@ -49,9 +52,9 @@ public static class PowerSavingText
     {
         (true, PowerSaving.On) or (false, PowerSaving.Off) => OperationResult.Success(Describe(now)),
         (_, PowerSaving.NotInstalled) => OperationResult.Failure("Power saving needs Travel Mode, which isn't installed.", SettingsPage.TravelMode),
-        (true, PowerSaving.TurningOn) => OperationResult.Failure("Power saving is taking longer than usual to turn on.", SettingsPage.PowerSaving),
-        (false, PowerSaving.TurningOff) => OperationResult.Failure("Travel Mode is still putting your settings back.", SettingsPage.PowerSaving),
-        (true, _) => OperationResult.Failure("Travel Mode didn't turn power saving on.", SettingsPage.PowerSaving),
-        _ => OperationResult.Failure("Travel Mode didn't turn power saving off.", SettingsPage.PowerSaving),
+        (true, PowerSaving.TurningOn) => OperationResult.Failure("Power saving is taking longer than usual to turn on.", SettingsPage.None),
+        (false, PowerSaving.TurningOff) => OperationResult.Failure("Travel Mode is still putting your settings back.", SettingsPage.None),
+        (true, _) => OperationResult.Failure("Travel Mode didn't turn power saving on.", SettingsPage.None),
+        _ => OperationResult.Failure("Travel Mode didn't turn power saving off.", SettingsPage.None),
     };
 }

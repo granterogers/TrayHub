@@ -16,7 +16,7 @@
             <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="Transparent" />
             <SolidColorBrush x:Key="SliderTrackValueFillDisabled" Color="Transparent" />
         </StackPanel.Resources>
-        <!-- Bluetooth and Wi-Fi open their panel above, and close it again. Power saving is a plain switch. Blue means on, and the bar means open. Add new ones as further columns. -->
+        <!-- Each button opens its panel above, and closes it again. Blue means on, and the bar means open. Add new ones as further columns. -->
         <Grid ColumnSpacing="6" Margin="0,0,0,6">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
@@ -49,13 +49,17 @@
                     </Grid>
                 </Grid>
             </Button>
-            <Button Grid.Column="2" HorizontalAlignment="Stretch" Height="40" Padding="0"
+            <Button Grid.Column="2" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Height="40" Padding="0"
                     Style="{x:Bind vm:Say.TileStyle(Model.Power.IsOn), Mode=OneWay}" Click="OnPower"
-                    AutomationProperties.Name="{x:Bind Model.Power.Description, Mode=OneWay}" ToolTipService.ToolTip="{x:Bind Model.Power.Description, Mode=OneWay}">
+                    AutomationProperties.Name="{x:Bind vm:Say.Tile(Model.Power.Description, Model.IsPowerOpen), Mode=OneWay}" ToolTipService.ToolTip="{x:Bind Model.Power.Description, Mode=OneWay}">
                 <Grid>
                     <FontIcon Style="{StaticResource GlyphStyle}" FontSize="20" Glyph="&#xE8BE;" Opacity="{x:Bind Model.Power.SymbolOpacity, Mode=OneWay}"
                               Visibility="{x:Bind vm:Say.ShowUnless(Model.Power.IsBusy), Mode=OneWay}" />
                     <ProgressRing Width="18" Height="18" MinWidth="0" MinHeight="0" IsActive="{x:Bind Model.Power.IsBusy, Mode=OneWay}" AutomationProperties.AccessibilityView="Raw" />
+                    <Grid Width="20" Height="3" Margin="0,0,0,2" VerticalAlignment="Bottom" Visibility="{x:Bind Model.IsPowerOpen, Mode=OneWay}">
+                        <Border CornerRadius="1.5" Background="{ThemeResource TextOnAccentFillColorPrimaryBrush}" Visibility="{x:Bind Model.Power.IsOn, Mode=OneWay}" />
+                        <Border CornerRadius="1.5" Background="{ThemeResource AccentFillColorDefaultBrush}" Visibility="{x:Bind vm:Say.ShowUnless(Model.Power.IsOn), Mode=OneWay}" />
+                    </Grid>
                 </Grid>
             </Button>
             <Button Grid.Column="3" HorizontalAlignment="Stretch" Height="40" Padding="0" Click="OnTheme"

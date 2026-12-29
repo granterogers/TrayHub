@@ -19,7 +19,7 @@ public sealed partial class HomePage : UserControl
 
     private void OnWifi(object sender, RoutedEventArgs e) => Model.TogglePanel(FlyoutPage.Wifi);
 
-    private async void OnPower(object sender, RoutedEventArgs e) => await Model.Power.ToggleAsync();
+    private void OnPower(object sender, RoutedEventArgs e) => Model.TogglePanel(FlyoutPage.Power);
 
     private async void OnTheme(object sender, RoutedEventArgs e) => await Model.ToggleThemeAsync();
 

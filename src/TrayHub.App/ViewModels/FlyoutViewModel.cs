@@ -7,7 +7,7 @@ using TrayHub.Shell;
 
 namespace TrayHub.App.ViewModels;
 
-public enum FlyoutPage { Home, Bluetooth, Wifi, Output, Input, Menu }
+public enum FlyoutPage { Home, Bluetooth, Wifi, Output, Input, Power, Menu }
 
 /// <summary>One thing the tray icon can show.</summary>
 /// <param name="example">A typical reading, or null for the battery, to show what the icon looks like.</param>
@@ -273,7 +273,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
     }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsMenu), nameof(IsBluetoothOpen), nameof(IsWifiOpen), nameof(OutputArrow), nameof(InputArrow))]
+    [NotifyPropertyChangedFor(nameof(IsMenu), nameof(IsBluetoothOpen), nameof(IsWifiOpen), nameof(IsPowerOpen), nameof(OutputArrow), nameof(InputArrow))]
     public partial FlyoutPage Page { get; private set; }
 
     [ObservableProperty]
@@ -290,7 +290,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
 
     /// <summary>The panel still in view. While one closes, this lags behind <see cref="Page"/> until it has faded.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Title), nameof(HasHeader), nameof(ShowsBluetooth), nameof(ShowsWifi), nameof(ShowsSound))]
+    [NotifyPropertyChangedFor(nameof(Title), nameof(HasHeader), nameof(ShowsBluetooth), nameof(ShowsWifi), nameof(ShowsSound), nameof(ShowsPower))]
     public partial FlyoutPage Visible { get; set; }
 
     public bool HasHeader => Visible is not (FlyoutPage.Home or FlyoutPage.Menu);
@@ -298,6 +298,8 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
     public bool ShowsBluetooth => Visible == FlyoutPage.Bluetooth;
 
     public bool ShowsWifi => Visible == FlyoutPage.Wifi;
+
+    public bool ShowsPower => Visible == FlyoutPage.Power;
 
     public bool ShowsSound => Visible is FlyoutPage.Output or FlyoutPage.Input;
 
@@ -311,6 +313,8 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
 
     public bool IsWifiOpen => Page == FlyoutPage.Wifi;
 
+    public bool IsPowerOpen => Page == FlyoutPage.Power;
+
     public string OutputArrow => Page == FlyoutPage.Output ? Glyphs.ChevronDown : Glyphs.ChevronUp;
 
     public string InputArrow => Page == FlyoutPage.Input ? Glyphs.ChevronDown : Glyphs.ChevronUp;
@@ -321,6 +325,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         FlyoutPage.Wifi => "Wi-Fi",
         FlyoutPage.Output => "Sound output",
         FlyoutPage.Input => "Sound input",
+        FlyoutPage.Power => "Power saving",
         _ => "TrayHub",
     };
 
@@ -524,35 +529,16 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
     public void OpenMessageSettings() => OpenSettings(_messageSettings);
 
     // Source: https://learn.microsoft.com/en-us/windows/apps/develop/launch/launch-settings
-    public void OpenSettings(SettingsPage page)
+    public void OpenSettings(SettingsPage page) => Launch(page switch
     {
-        if (page == SettingsPage.PowerSaving)
-        {
-            OpenPowerSaving();
-            return;
-        }
-
-        Launch(page switch
-        {
-            SettingsPage.Bluetooth => "ms-settings:bluetooth",
-            SettingsPage.Wifi => "ms-settings:network-wifi",
-            SettingsPage.Sound => "ms-settings:sound",
-            SettingsPage.Location => "ms-settings:privacy-location",
-            SettingsPage.AvailableNetworks => "ms-availablenetworks:",
-            SettingsPage.TravelMode => "https://github.com/granterogers/EnergySaverSwitch",
-            _ => "ms-settings:network-status",
-        }, page == SettingsPage.AvailableNetworks ? "ms-settings:network-wifi" : null);
-    }
-
-    private async void OpenPowerSaving()
-    {
-        CloseRequested?.Invoke();
-        OperationResult result = await _power.OpenSettingsAsync();
-        if (!result.Succeeded)
-        {
-            _missed = result;   // The flyout has closed, so show it next time.
-        }
-    }
+        SettingsPage.Bluetooth => "ms-settings:bluetooth",
+        SettingsPage.Wifi => "ms-settings:network-wifi",
+        SettingsPage.Sound => "ms-settings:sound",
+        SettingsPage.Location => "ms-settings:privacy-location",
+        SettingsPage.AvailableNetworks => "ms-availablenetworks:",
+        SettingsPage.TravelMode => "https://github.com/granterogers/EnergySaverSwitch",
+        _ => "ms-settings:network-status",
+    }, page == SettingsPage.AvailableNetworks ? "ms-settings:network-wifi" : null);
 
     public async void Launch(string uri, string? fallback = null)
     {

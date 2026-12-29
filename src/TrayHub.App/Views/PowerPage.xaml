@@ -1,0 +1,27 @@
+<UserControl
+    x:Class="TrayHub.App.Views.PowerPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:TrayHub.App.ViewModels">
+    <StackPanel Padding="4,2,4,6">
+        <TextBlock Text="{x:Bind Model.Power.Note, Mode=OneWay}" Style="{StaticResource DetailTextStyle}" Margin="8,2,8,4" />
+        <ItemsControl ItemsSource="{x:Bind Model.Power.Options}" IsTabStop="False">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:PowerOptionRow">
+                    <CheckBox Margin="8,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" IsChecked="{x:Bind IsTicked, Mode=OneWay}" Click="OnOption"
+                              AutomationProperties.Name="{x:Bind vm:Say.Row(Name, Detail), Mode=OneWay}" ToolTipService.ToolTip="{x:Bind Hint}">
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{x:Bind Name}" Style="{StaticResource NameTextStyle}" />
+                            <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{x:Bind Detail, Mode=OneWay}" Style="{StaticResource DetailTextStyle}" />
+                        </Grid>
+                    </CheckBox>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Button Content="See Travel Mode" Margin="8,4" Click="OnTravelMode" Visibility="{x:Bind vm:Say.ShowUnless(Model.Power.IsInstalled), Mode=OneWay}" />
+    </StackPanel>
+</UserControl>

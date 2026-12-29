@@ -80,6 +80,11 @@ async Task PowerAsync(bool go)
     power.Refresh();
     await Task.Delay(500);
     Console.WriteLine($"  {PowerSavingText.Describe(power.State)}");
+    foreach (PowerOption option in power.Options ?? [])
+    {
+        Console.WriteLine($"  [{(option.IsTicked ? "x" : " ")}] {option.Name} {option.Detail}");
+    }
+
     if (!go)
     {
         return;
@@ -93,6 +98,14 @@ async Task PowerAsync(bool go)
     }
 
     Check("starts off", power.State == PowerSaving.Off);
+    foreach (PowerOption option in power.Options ?? [])
+    {
+        OperationResult flipped = await power.SetOptionAsync(option.Kind, !option.IsTicked);
+        bool changed = power.Options?.First(o => o.Kind == option.Kind).IsTicked == !option.IsTicked;
+        await power.SetOptionAsync(option.Kind, option.IsTicked);
+        Check($"\"{option.Name}\" changes and goes back", flipped.Succeeded && changed && power.Options?.First(o => o.Kind == option.Kind).IsTicked == option.IsTicked, flipped.Message);
+    }
+
     for (int round = 1; round <= 5; round++)
     {
         foreach (bool on in new[] { true, false })

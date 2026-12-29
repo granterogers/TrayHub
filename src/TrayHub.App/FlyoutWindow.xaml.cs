@@ -268,6 +268,7 @@ public sealed partial class FlyoutWindow : Window
                 FlyoutPage.Wifi => new WifiPage(Model),
                 FlyoutPage.Output => new SoundPage(Model, Model.Output),
                 FlyoutPage.Input => new SoundPage(Model, Model.Input),
+                FlyoutPage.Power => new PowerPage(Model),
                 _ => new MenuPage(Model),
             };
         }
@@ -432,6 +433,15 @@ public sealed partial class FlyoutWindow : Window
         if (((ToggleSwitch)sender).IsOn != Model.Wifi.IsOn)
         {
             await Model.Wifi.ToggleRadioAsync();
+        }
+    }
+
+    private async void OnPowerSwitch(object sender, RoutedEventArgs e)
+    {
+        bool wanted = ((ToggleSwitch)sender).IsOn;
+        if (wanted != Model.Power.IsOn)
+        {
+            await Model.Power.SetAsync(wanted);
         }
     }
 

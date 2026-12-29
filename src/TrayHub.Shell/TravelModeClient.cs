@@ -7,7 +7,7 @@ using static TrayHub.Shell.CopyData;
 namespace TrayHub.Shell;
 
 /// <summary>
-/// Switches the installed Travel Mode on and off, and reads what it is doing. It changes no setting itself.
+/// Switches the installed Travel Mode on and off, reads what it is doing, and edits its choices. It changes no Windows setting itself.
 /// Copied from docs/trayhub in that project, with the Win32 definitions moved to Interop/CopyData.cs.
 /// Source: crates/core/src/command.rs, engine.rs and store.rs in github.com/granterogers/EnergySaverSwitch
 /// </summary>
@@ -88,16 +88,7 @@ public static class TravelModeClient
 
         // "endurance" is the internal name of the one power saving mode.
         byte[] request = on ? """{"activate":"endurance"}"""u8.ToArray() : "\"restore\""u8.ToArray();
-        bool accepted = false;
-        for (int attempt = 0; attempt < 5 && !accepted; attempt++)
-        {
-            // It turns a request down while it is in the middle of another one.
-            accepted = await Task.Run(() => Send(CommandTag, request, 3000)).ConfigureAwait(false) == 1;
-            if (!accepted)
-            {
-                await Task.Delay(100).ConfigureAwait(false);
-            }
-        }
+        bool accepted = await Task.Run(() => Ask(request)).ConfigureAwait(false);
 
         PowerSaving wanted = on ? PowerSaving.On : PowerSaving.Off;
         PowerSaving now = await Task.Run(TryRead).ConfigureAwait(false) ?? (on ? PowerSaving.TurningOn : PowerSaving.TurningOff);
@@ -110,14 +101,84 @@ public static class TravelModeClient
         return now;
     }
 
-    /// <summary>Opens Travel Mode's own window, with the tick boxes and the list of costly apps.</summary>
-    public static void OpenWindow()
+    /// <summary>What power saving is set to change, or null when the file's format is not one that can be changed here.</summary>
+    /// <exception cref="IOException">The file could not be read just now.</exception>
+    /// <exception cref="JsonException">The file is damaged.</exception>
+    public static TravelModeConfig? ReadConfig()
     {
-        if (Program is string exe)
+        string? json = null;
+        if (File.Exists(ConfigFile))
         {
-            // The first copy becomes the tray icon. Another one only opens the window.
-            Start(exe);
+            // Shared for the same reason as in Read.
+            using FileStream file = new(ConfigFile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            using StreamReader reader = new(file);
+            json = reader.ReadToEnd();
         }
+
+        // An older Travel Mode would refuse a file in the newer format, so leave that one alone.
+        return TravelModeConfig.FormatOf(json) == TravelModeConfig.Version || ReadsNewFormat() ? TravelModeConfig.Parse(json) : null;
+    }
+
+    /// <summary>Changes the settings and tells Travel Mode, if it is running. Otherwise it reads them when it starts.</summary>
+    /// <returns>False when the file's format is not one that can be changed here.</returns>
+    public static bool ChangeConfig(Func<TravelModeConfig, bool> change)
+    {
+        if (ReadConfig() is not TravelModeConfig config)
+        {
+            return false;
+        }
+
+        if (change(config))
+        {
+            SaveConfig(config.ToJson());
+            if (FindWindow(TrayWindow, null) != 0 && !Ask("\"reload\""u8.ToArray()))
+            {
+                throw new IOException("Travel Mode did not accept the change");
+            }
+        }
+
+        return true;
+    }
+
+    private static string ConfigFile => Path.Combine(DataFolder, "config.json");
+
+    private static bool ReadsNewFormat() => Program is string exe && FileVersionInfo.GetVersionInfo(exe) is var version
+        && new Version(version.FileMajorPart, version.FileMinorPart) >= TravelModeConfig.FirstProgram;
+
+    // As Travel Mode's own store.rs does: a power cut leaves either the old file or the new one, and the old one stays as a copy.
+    private static void SaveConfig(string json)
+    {
+        Directory.CreateDirectory(DataFolder);
+        string temporary = ConfigFile + ".tmp";
+        using (FileStream file = File.Create(temporary))
+        {
+            file.Write(System.Text.Encoding.UTF8.GetBytes(json));
+            file.Flush(flushToDisk: true);
+        }
+
+        if (File.Exists(ConfigFile))
+        {
+            File.Copy(ConfigFile, ConfigFile + ".bak.tmp", overwrite: true);
+            File.Move(ConfigFile + ".bak.tmp", ConfigFile + ".bak", overwrite: true);
+        }
+
+        File.Move(temporary, ConfigFile, overwrite: true);
+    }
+
+    // It turns a request down while it is in the middle of another one.
+    private static bool Ask(byte[] request)
+    {
+        for (int attempt = 0; attempt < 5; attempt++)
+        {
+            if (Send(CommandTag, request, 3000) == 1)
+            {
+                return true;
+            }
+
+            Thread.Sleep(100);
+        }
+
+        return false;
     }
 
     /// <summary>Average watts drawn from the battery, or null while plugged in or not known yet, which takes minutes.</summary>

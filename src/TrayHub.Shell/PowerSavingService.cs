@@ -12,8 +12,11 @@ public sealed class PowerSavingService : IPowerSavingService
     private int _state = (int)PowerSaving.Off;
     private int _switching;
     private int _reading;
+    private IReadOnlyList<PowerOption>? _options;
 
     public PowerSaving State => (PowerSaving)Volatile.Read(ref _state);
+
+    public IReadOnlyList<PowerOption>? Options => Volatile.Read(ref _options);
 
     public event Action? Changed;
 
@@ -28,6 +31,8 @@ public sealed class PowerSavingService : IPowerSavingService
                 {
                     Publish(now);
                 }
+
+                PublishOptions();
             });
         }
     }
@@ -58,7 +63,7 @@ public sealed class PowerSavingService : IPowerSavingService
         {
             Log.Error(Area, "Could not reach Travel Mode", ex);
             Publish(before);
-            return OperationResult.Failure("Couldn't reach Travel Mode.", SettingsPage.PowerSaving);
+            return OperationResult.Failure("Couldn't reach Travel Mode.", SettingsPage.None);
         }
         finally
         {
@@ -66,24 +71,49 @@ public sealed class PowerSavingService : IPowerSavingService
         }
     }
 
-    public async Task<OperationResult> OpenSettingsAsync()
+    public async Task<OperationResult> SetOptionAsync(PowerOptionKind kind, bool on)
     {
         try
         {
             return await _worker.Run(() =>
             {
-                TravelModeClient.OpenWindow();
-                return OperationResult.Success();
+                bool saved = TravelModeClient.ChangeConfig(c => c.Set(kind, on));
+                PublishOptions();
+                Log.Info(Area, saved ? $"{kind} is now {(on ? "ticked" : "unticked")}" : "Travel Mode's settings have a format that cannot be changed here");
+                return saved ? OperationResult.Success() : OperationResult.Failure("These settings are from another version of Travel Mode.", SettingsPage.TravelMode);
             });
         }
         catch (Exception ex)
         {
-            Log.Error(Area, "Could not open Travel Mode", ex);
-            return OperationResult.Failure("Couldn't open Travel Mode.", SettingsPage.None);
+            Log.Error(Area, "Could not save Travel Mode's settings", ex);
+            return OperationResult.Failure("Couldn't save that setting.", SettingsPage.None);
         }
     }
 
     public void Dispose() => _worker.Dispose();   // Saving stays on: Travel Mode looks after it.
+
+    private void PublishOptions()
+    {
+        IReadOnlyList<PowerOption>? options = null;
+        try
+        {
+            options = TravelModeClient.Program is null ? null : TravelModeClient.ReadConfig()?.Options;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return;   // Being replaced just now, so the last answer stands.
+        }
+        catch (JsonException)
+        {
+            // Damaged. Travel Mode falls back to its copy, and nothing is changed from here.
+        }
+
+        IReadOnlyList<PowerOption>? before = Interlocked.Exchange(ref _options, options);
+        if (options is null != before is null || !(options ?? []).SequenceEqual(before ?? []))
+        {
+            Changed?.Invoke();
+        }
+    }
 
     // Null when the file could not be read just now, so the last answer stands.
     private static PowerSaving? TryRead()
