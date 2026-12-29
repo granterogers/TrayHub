@@ -7,5 +7,5 @@ public sealed record BatteryState(int Percent, bool PluggedIn)
 
     public bool IsLow => Percent <= LowPercent && !PluggedIn;
 
-    public string Description => $"battery {Percent}%{(PluggedIn ? ", plugged in" : "")}";
+    public string Description => $"Battery {Percent}%{(PluggedIn ? ", plugged in" : "")}";
 }

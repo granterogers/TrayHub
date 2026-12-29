@@ -122,6 +122,7 @@
                 </Grid.ColumnDefinitions>
                 <FontIcon Style="{StaticResource GlyphStyle}" FontSize="14" Glyph="&#xE711;" />
                 <TextBlock Grid.Column="1" Text="Exit" Style="{StaticResource NameTextStyle}" />
+                <TextBlock Grid.Column="2" VerticalAlignment="Center" FontSize="11" Opacity="0.6" Text="{x:Bind Version}" />
             </Grid>
         </Button>
     </StackPanel>

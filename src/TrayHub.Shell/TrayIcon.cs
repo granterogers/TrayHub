@@ -206,7 +206,7 @@ public sealed unsafe class TrayIcon : IDisposable
             uFlags = NOTIFY_ICON_DATA_FLAGS.NIF_MESSAGE | NOTIFY_ICON_DATA_FLAGS.NIF_ICON | NOTIFY_ICON_DATA_FLAGS.NIF_TIP | NOTIFY_ICON_DATA_FLAGS.NIF_SHOWTIP,
             uCallbackMessage = IconMessage,
             hIcon = _icon,
-            szTip = (_reading?.Description ?? _battery?.Description) is string detail ? $"{_tip}, {detail}" : _tip,
+            szTip = _reading?.Description ?? _battery?.Description ?? _tip,   // The name only when there is nothing to show.
         };
     }
 

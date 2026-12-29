@@ -24,19 +24,19 @@ public sealed record TrayReading(TrayIconKind Kind, int Level, bool Off, string 
 
     /// <param name="milliseconds">How long the internet took to reply, or null when it did not.</param>
     public static TrayReading Internet(int? milliseconds) => milliseconds is int ms
-        ? new(TrayIconKind.Internet, ReplyScore(ms), false, $"internet replies in {ms} ms")
-        : new(TrayIconKind.Internet, 0, true, "no reply from the internet");
+        ? new(TrayIconKind.Internet, ReplyScore(ms), false, $"Internet replies in {ms} ms")
+        : new(TrayIconKind.Internet, 0, true, "No reply from the internet");
 
     public static TrayReading Download(double mbps) =>
-        new(TrayIconKind.Download, OnScale(mbps, LeastMbps, MostMbps), false, $"downloading at {(mbps < 10 ? $"{mbps:0.0}" : $"{mbps:0}")} Mbps");
+        new(TrayIconKind.Download, OnScale(mbps, LeastMbps, MostMbps), false, $"Downloading at {(mbps < 10 ? $"{mbps:0.0}" : $"{mbps:0}")} Mbps");
 
     public static TrayReading Volume(int percent, bool muted) =>
-        new(TrayIconKind.Volume, percent, muted, muted ? "sound muted" : $"volume {percent}%");
+        new(TrayIconKind.Volume, percent, muted, muted ? "Sound muted" : $"Volume {percent}%");
 
     /// <param name="name">Null when no headphones are connected.</param>
     /// <param name="battery">Null when they don't report it.</param>
     public static TrayReading Headphones(string? name, int? battery) => name is null
-        ? new(TrayIconKind.Headphones, 0, true, "no headphones connected")
+        ? new(TrayIconKind.Headphones, 0, true, "No headphones connected")
         : battery is int level ? new(TrayIconKind.Headphones, level, false, $"{name}: {level}%")
         : new(TrayIconKind.Headphones, 0, true, $"{name}: battery not reported");
 

@@ -12,6 +12,7 @@ Read `docs/BRIEF.md` for scope, technical guidance and milestones, and `PROGRESS
 - Never disconnect or unpair the mouse or keyboard, and never forget a Wi-Fi network, unless the user names it.
 - Open-source projects are for understanding only. Check the licence and ask before copying any code.
 - Keep this file, `PROGRESS.md` and `TESTING.md` current. Record the Windows build with every test result.
+- End every message that reports an update with the version now running on this PC, such as `Version 1.15.0`, as the very last line. The right-click menu shows the same number beside "Exit".
 - Do not create version tags. A hook does that on pushes to main, and each tag makes GitHub publish a release. Changes only to the paths in `.versionignore` make no tag.
 - The repo is public. Keep personal details, device names and network names out of files, pictures and commit messages.
 - Try installer or workflow changes on a `ci-*` branch first: it runs everything except publishing.
@@ -43,5 +44,5 @@ Read `docs/BRIEF.md` for scope, technical guidance and milestones, and `PROGRESS
 dotnet build TrayHub.slnx
 dotnet test --project tests/TrayHub.Tests
 dotnet run --project tests/LiveCheck
-dotnet publish src/TrayHub.App -c Release -r win-x64 --self-contained true -o dist/TrayHub
+dotnet publish src/TrayHub.App -c Release -r win-x64 --self-contained true -p:Version=X.Y.0 -o dist/TrayHub   # The version the push will get
 ```

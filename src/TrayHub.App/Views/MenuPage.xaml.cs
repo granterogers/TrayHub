@@ -23,6 +23,9 @@ public sealed partial class MenuPage : UserControl
 
     public FlyoutViewModel Model { get; }
 
+    /// <summary>The version GitHub gave this build, such as 1.2.0.</summary>
+    public string Version { get; } = typeof(MenuPage).Assembly.GetName().Version?.ToString(3) ?? "";
+
     private void DrawPictures()
     {
         if (XamlRoot is null)

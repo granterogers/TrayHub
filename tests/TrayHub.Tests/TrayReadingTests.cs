@@ -66,9 +66,9 @@ public class TrayReadingTests
     public void Says_what_it_shows()
     {
         Assert.Equal("Wi-Fi: home, 3 of 5 bars", TrayReading.Wifi("home", 3).Description);
-        Assert.Equal("internet replies in 23 ms", TrayReading.Internet(23).Description);
+        Assert.Equal("Internet replies in 23 ms", TrayReading.Internet(23).Description);
         Assert.Equal("buds: 45%", TrayReading.Headphones("buds", 45).Description);
-        Assert.Equal("sound muted", TrayReading.Volume(40, true).Description);
+        Assert.Equal("Sound muted", TrayReading.Volume(40, true).Description);
     }
 
     [Fact]
