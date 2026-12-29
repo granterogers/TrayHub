@@ -84,14 +84,14 @@ One click on the sun or moon switches Windows and your apps together. TrayHub fo
 </tr>
 <tr>
 <td width="50%" valign="top">
-<img src="docs/images/power.webp" alt="The flyout with the leaf button lit, meaning power saving is on">
+<img src="docs/images/power.webp" alt="The power saving panel, switched on, with a tick box for each thing it changes">
 <h3>🍃 Power saving</h3>
-The leaf switches <a href="https://github.com/granterogers/EnergySaverSwitch">Travel Mode</a>, a separate program, on and off. It stretches the battery, then puts your own settings back.
+One switch stretches the battery, then puts your own settings back. Tick what it may change: Wi-Fi, Bluetooth, the screen, the processor and more. It works through <a href="https://github.com/granterogers/EnergySaverSwitch">Travel Mode</a>, a separate program.
 </td>
 <td width="50%" valign="top">
-<img src="docs/images/menu.webp" alt="The right-click menu, and the same menu with the tray icon choices open">
+<img src="docs/images/menu.webp" alt="The right-click menu, and the same menu with the power saving choices open">
 <h3>⚙️ Yours to arrange</h3>
-Right-click for the icon, the hover lines, transparency, live levels and starting with Windows, plus shortcuts to the Windows settings behind each panel.
+Right-click for the icon, the hover lines, power saving, transparency, live levels and starting with Windows, plus shortcuts to the Windows settings behind each panel.
 </td>
 </tr>
 </table>
@@ -160,9 +160,11 @@ Right-click the icon and open "Hover summary". Download speed is off to begin wi
 <summary><b>Save power</b></summary>
 <br>
 
-The leaf needs [Travel Mode](https://github.com/granterogers/EnergySaverSwitch) installed. It is lit while power is being saved, and TrayHub rests its switching between Wi-Fi networks meanwhile.
+Click the leaf, then the switch at the top of its panel. The leaf is lit while power is being saved, and TrayHub rests its switching between Wi-Fi networks meanwhile.
 
-> **By default Travel Mode turns Wi-Fi and Bluetooth off, including a Bluetooth mouse or keyboard.** To choose what it does, right-click the tray icon and open "Power saving settings".
+The tick boxes choose what changes. They are also in the right-click menu, under "Power saving". A box you change while power saving is on takes effect straight away. This needs [Travel Mode](https://github.com/granterogers/EnergySaverSwitch) 0.10 or newer installed.
+
+> **To begin with, it turns Wi-Fi and Bluetooth off, including a Bluetooth mouse or keyboard.** Untick those two to keep them.
 </details>
 
 <details>

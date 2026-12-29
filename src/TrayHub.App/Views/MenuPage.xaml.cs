@@ -50,6 +50,14 @@ public sealed partial class MenuPage : UserControl
 
     private void OnTray(object sender, RoutedEventArgs e) => Model.IsPickingTray = !Model.IsPickingTray;
 
+    private void OnPower(object sender, RoutedEventArgs e) => Model.IsPickingPower = !Model.IsPickingPower;
+
+    private async void OnPowerOption(object sender, RoutedEventArgs e)
+    {
+        CheckBox box = (CheckBox)sender;
+        await Model.Power.SetOptionAsync((PowerOptionRow)box.DataContext, box.IsChecked == true);
+    }
+
     private void OnTrayChoice(object sender, RoutedEventArgs e) => Model.TrayIcon = ((TrayChoice)((FrameworkElement)sender).DataContext).Kind;
 
     private void OnHover(object sender, RoutedEventArgs e) => Model.IsPickingHover = !Model.IsPickingHover;

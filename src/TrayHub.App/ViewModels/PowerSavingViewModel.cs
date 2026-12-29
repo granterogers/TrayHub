@@ -44,6 +44,9 @@ public sealed partial class PowerSavingViewModel(FlyoutViewModel flyout, IPowerS
     [ObservableProperty]
     public partial string Note { get; private set; } = "";
 
+    [ObservableProperty]
+    public partial bool HasOptions { get; private set; }
+
     public double SymbolOpacity => IsInstalled ? 1 : 0.35;
 
     public void Update()
@@ -54,6 +57,7 @@ public sealed partial class PowerSavingViewModel(FlyoutViewModel flyout, IPowerS
         IsInstalled = state != PowerSaving.NotInstalled;
         Description = PowerSavingText.Describe(state);
         PowerOption[] options = IsInstalled ? [.. service.Options ?? []] : [];
+        HasOptions = options.Length > 0;
         Note = !IsInstalled ? "This needs Travel Mode, a separate free program."
             : options.Length == 0 ? "Travel Mode's settings can't be read. Updating it may help."
             : "Changes these while it is on, then puts your own settings back.";
