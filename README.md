@@ -1,60 +1,211 @@
-# TrayHub
+<div align="center">
 
-One Windows 11 tray icon for Bluetooth, Wi-Fi, sound, brightness and battery, in a flyout that looks like it belongs there.
+<img src="docs/images/panels.png" alt="TrayHub: everything you reach for, in one Windows 11 tray icon. Its Wi-Fi and Bluetooth panels are open above the taskbar.">
 
-![TrayHub's Bluetooth, Wi-Fi and sound panels, and its right-click menu](docs/images/panels.png)
+<br><br>
+
+[![Latest release](https://img.shields.io/github/v/release/granterogers/TrayHub?style=for-the-badge&label=Download&color=4CC2FF&labelColor=0B1030)](https://github.com/granterogers/TrayHub/releases/latest)
+[![Build](https://img.shields.io/github/actions/workflow/status/granterogers/TrayHub/release.yml?style=for-the-badge&label=Build&labelColor=0B1030)](https://github.com/granterogers/TrayHub/actions/workflows/release.yml)
+![Windows 11](https://img.shields.io/badge/Windows-11-7B3DFF?style=for-the-badge&labelColor=0B1030)
+[![MIT licence](https://img.shields.io/github/license/granterogers/TrayHub?style=for-the-badge&label=Licence&color=00B7C2&labelColor=0B1030)](LICENSE)
+
+**Connect your headphones, change network, move the sound, dim the screen and check every battery.**<br>
+One icon by the clock, one small flyout, no digging through Settings.
+
+[**Install**](#install) &nbsp;·&nbsp; [**Features**](#features) &nbsp;·&nbsp; [**How to**](#how-to) &nbsp;·&nbsp; [**Hide Windows' icons**](#hide-windows-own-icons) &nbsp;·&nbsp; [**Privacy**](#privacy)
+
+</div>
+
+## Take the tour
+
+<div align="center">
+<img src="docs/images/tour.webp" alt="An animated tour. A click on the tray icon opens the flyout, then the Bluetooth, Wi-Fi and sound panels, then light mode. Last, hovering over the icon lists every reading.">
+</div>
 
 ## Install
+
 Paste this into PowerShell or Terminal:
+
 ```powershell
 irm https://raw.githubusercontent.com/granterogers/TrayHub/main/install.ps1 | iex
 ```
-Or download `TrayHub-Setup-x64.exe` from the [latest release](https://github.com/granterogers/TrayHub/releases/latest) and run it.
 
-TrayHub then starts by itself and each time you sign in. Untick "Start with Windows" in its right-click menu to stop that. Run the same command again to upgrade. Remove it under Settings > Apps.
+Or download **`TrayHub-Setup-x64.exe`** from the [latest release](https://github.com/granterogers/TrayHub/releases/latest) and run it.
 
-It needs Windows 11 on an Intel or AMD PC, and never asks for administrator rights. The installer isn't signed, so Windows may warn that it doesn't recognise it. GitHub builds and tests it from the code here.
+| | |
+|---|---|
+| **Needs** | Windows 11 on an Intel or AMD PC |
+| **Administrator rights** | Never |
+| **Starts with Windows** | Yes, unless you untick it in the right-click menu |
+| **Upgrade** | Run the same command again |
+| **Remove** | Settings > Apps |
+
+> [!NOTE]
+> The installer isn't signed, so Windows may warn that it doesn't recognise it. GitHub builds and tests every release from the code here.
+
+## Features
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/images/bluetooth.webp" alt="The Bluetooth panel, and the same panel while devices are being renamed">
+<h3>🎧 Bluetooth</h3>
+Connect headphones and speakers in one click, and see the battery level of everything that reports one. Rename devices, hide the ones you never use, and send sound to a headset the moment it connects.
+</td>
+<td width="50%" valign="top">
+<img src="docs/images/wifi.webp" alt="The Wi-Fi panel, and the same panel with one saved network opened">
+<h3>📶 Wi-Fi</h3>
+Join, rename or forget networks. Turn on auto-switch and TrayHub moves you to whichever saved network is clearly the strongest, leaving out any you choose, such as a phone's hotspot.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/images/sound.webp" alt="The sound output and sound input panels">
+<h3>🔊 Sound</h3>
+Pick your speakers and microphone, and scroll the mouse wheel to change either level. Live, colour-coded bars show what is playing and what your microphone hears.
+</td>
+<td width="50%" valign="top">
+<img src="docs/images/icons.webp" alt="The six tray icons: battery, headphones, Wi-Fi signal, internet quality, download speed and volume">
+<h3>🔋 A tray icon that tells you something</h3>
+Choose from six: battery, headphone battery, Wi-Fi signal, internet quality, download speed or volume. Unplug the PC and it becomes the battery by itself.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/images/hover.webp" alt="The hover summary, listing batteries, time left, Wi-Fi, internet quality, volume and sound devices">
+<h3>👀 Everything on hover</h3>
+Rest the pointer on the icon for every battery, the time left, Wi-Fi, internet quality, volume and the sound devices in use. You choose the lines.
+</td>
+<td width="50%" valign="top">
+<img src="docs/images/theme.webp" alt="The flyout in dark mode and in light mode">
+<h3>🌗 Light and dark</h3>
+One click on the sun or moon switches Windows and your apps together. TrayHub follows your theme, and you set how see-through it is.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/images/power.webp" alt="The flyout with the leaf button lit, meaning power saving is on">
+<h3>🍃 Power saving</h3>
+The leaf switches <a href="https://github.com/granterogers/EnergySaverSwitch">Travel Mode</a>, a separate program, on and off. It stretches the battery, then puts your own settings back.
+</td>
+<td width="50%" valign="top">
+<img src="docs/images/menu.webp" alt="The right-click menu, and the same menu with the tray icon choices open">
+<h3>⚙️ Yours to arrange</h3>
+Right-click for the icon, the hover lines, transparency, live levels and starting with Windows, plus shortcuts to the Windows settings behind each panel.
+</td>
+</tr>
+</table>
+
+**Also in there:** screen brightness · a warning when headphones drop below 20% · "Add device" for pairing · a plain-English message in the flyout when something fails, never a pop-up · keyboard and Narrator support
+
+<sub>The pictures are drawn by TrayHub itself. The devices and networks in them are made up, and the tour is put together from those pictures.</sub>
+
+## How to
+
+Click the icon to open or close the flyout. Esc or a click elsewhere also closes it. If the icon is hidden, open the `^` menu by the clock and drag it onto the taskbar.
+
+<details>
+<summary><b>Hide or rename a device or network</b></summary>
+<br>
+
+- **Sound devices:** click the pencil beside one.
+- **Bluetooth devices:** click "Edit devices".
+- **Wi-Fi networks:** click one, then the pencil. Networks can be renamed but not hidden.
+
+Untick a device to hide it, or type a new name. Clear the name to get the original back. Names apply only inside TrayHub.
+</details>
+
+<details>
+<summary><b>Send sound to a headset when it connects</b></summary>
+<br>
+
+On the Bluetooth page click "Edit devices" and tick "Switch sound here" under the headset. Your microphone stays as it was.
+
+Programs that listen all the time can make a Bluetooth headset sound poor, because using its microphone drops it to call quality. If that happens, choose another microphone in that program.
+</details>
+
+<details>
+<summary><b>Stay on the strongest Wi-Fi</b></summary>
+<br>
+
+Tick "Auto-switch to strongest network" on the Wi-Fi page. It moves only between saved networks, when another is clearly stronger for two checks a minute apart. To leave one out, click it and untick "Use for auto-switch".
+</details>
+
+<details>
+<summary><b>Choose the tray icon, and what its colours mean</b></summary>
+<br>
+
+Right-click the icon and open "Tray icon".
+
+| Icon | What it shows |
+|---|---|
+| **Battery** | The percentage, over a bar that is green, amber at 50% or less, and red at 20% or less, with a bolt while charging. The number turns red too at 10% or less. |
+| **Headphone battery** | The same colours for your Bluetooth headphones. Grey when none are connected, or they don't report it. |
+| **Wi-Fi signal** | From red when weak to green when strong. |
+| **Internet quality** | How quickly the internet answers, from green when quick to red when slow. |
+| **Download speed** | How fast this PC is downloading at the moment, not the fastest it could. Grey when it isn't. |
+| **Volume** | How loud the sound is set, and whether it is muted. |
+
+Unplug the PC and the icon changes to the battery, then back when you plug it in. Pick another while unplugged and it stays.
+</details>
+
+<details>
+<summary><b>Choose the hover summary's lines</b></summary>
+<br>
+
+Right-click the icon and open "Hover summary". Download speed is off to begin with. Nothing is measured until you hover.
+</details>
+
+<details>
+<summary><b>Save power</b></summary>
+<br>
+
+The leaf needs [Travel Mode](https://github.com/granterogers/EnergySaverSwitch) installed. It is lit while power is being saved, and TrayHub rests its switching between Wi-Fi networks meanwhile.
+
+> **By default Travel Mode turns Wi-Fi and Bluetooth off, including a Bluetooth mouse or keyboard.** To choose what it does, right-click the tray icon and open "Power saving settings".
+</details>
+
+<details>
+<summary><b>Stop the headphone battery warning</b></summary>
+<br>
+
+Windows notifies you once when connected headphones fall below 20%. TrayHub checks once a minute, and you won't see it while Do not disturb is on. To stop it, turn TrayHub off under Settings > System > Notifications.
+</details>
 
 ## Hide Windows' own icons
+
 TrayHub's icon sits beside Windows' own network, volume and battery icons. Windows has no setting to hide those three, but [Windhawk](https://windhawk.net), a separate free program, can:
 
 1. Install it: `winget install RamenSoftware.Windhawk`
 2. In Windhawk, find and install [Taskbar tray system icon tweaks](https://windhawk.net/mods/taskbar-tray-system-icon-tweaks) by m417z.
 3. In that mod's settings, turn on "Hide volume icon", "Hide network icon" and "Hide battery icon", then save.
 
-To undo it, turn the mod off. Windhawk works by changing Windows Explorer while it runs, so some antivirus programs object to it, and a Windows update can stop a mod working until it is updated. On a work PC, ask your IT team first.
+To undo it, turn the mod off.
 
-## Use it
-- **Click the icon** to open or close the flyout. Esc or a click elsewhere also closes it.
-- **Hide or rename devices:** on a sound page click the pencil beside a device, or on the Bluetooth page "Edit devices". Untick a device to hide it, or type a new name. Clear the name to get the original back. For a Wi-Fi network, click it and then the pencil. Names apply only inside TrayHub.
-- **Light and dark mode:** click the sun or moon to switch Windows and your apps to the other one.
-- **Send sound to a headset when it connects:** on the Bluetooth page click "Edit devices" and tick "Play sound here when it connects" under it. Your microphone stays as it was. Programs that listen all the time can make a Bluetooth headset sound poor, because using its microphone drops it to call quality. If that happens, choose another microphone in that program.
-- **Tray icon:** right-click it and open "Tray icon" to choose what it shows. Each choice has a picture of its icon. The version number is beside "Exit".
-  - Unplug the PC and the icon changes to the battery by itself, then back when you plug it in. Pick another while unplugged and it stays.
-  - **Battery:** the percentage, over a bar that is green, amber at 50% or less, and red at 20% or less, with a bolt while charging. The number turns red too at 10% or less.
-  - **Headphone battery:** the same colours for your Bluetooth headphones. Grey when none are connected, or they don't report it.
-  - **Wi-Fi signal:** from red when weak to green when strong.
-  - **Internet quality:** how quickly the internet answers, from green when quick to red when slow. TrayHub checks every 15 seconds with the Microsoft server that Windows itself uses, only while this icon is chosen. It takes next to no data.
-  - **Download speed:** how fast this PC is downloading at the moment, not the fastest it could. Grey when it isn't.
-  - **Volume:** how loud the sound is set, and whether it is muted.
-- **Hover summary:** hover over the icon for the battery and time left, headphones and other Bluetooth batteries, Wi-Fi, internet quality, volume, and the sound output and input in use. Right-click and open "Hover summary" to choose the lines, including download speed. Nothing is measured until you hover.
-- **Headphone battery warning:** Windows notifies you once when connected headphones fall below 20%, whichever tray icon you chose. TrayHub checks once a minute. You won't see it while Do not disturb is on. To stop it, turn TrayHub off under Settings > System > Notifications.
-- **Volume:** scroll the mouse wheel over either level.
-- **Power saving:** the leaf switches [Travel Mode](https://github.com/granterogers/EnergySaverSwitch) on and off, and is lit while it saves. It needs that separate program. By default Travel Mode turns Wi-Fi and Bluetooth off, including a Bluetooth mouse or keyboard. To choose what it does, right-click the tray icon and open "Power saving settings". While it is on, TrayHub rests its switching between Wi-Fi networks.
-- **Brightness:** drag or scroll the bottom slider. It controls the built-in screen only.
-- **Strongest Wi-Fi:** tick "Auto-switch to strongest network" on the Wi-Fi page. It moves only between saved networks, when another is clearly stronger for two checks a minute apart. To leave one out, such as a phone's hotspot, click it and untick "Use for auto-switch".
-- **Right-click** for Windows settings, "Start with Windows" and Exit.
-- If the icon is hidden, open the `^` menu by the clock and drag it onto the taskbar.
+> [!WARNING]
+> Windhawk works by changing Windows Explorer while it runs, so some antivirus programs object to it, and a Windows update can stop a mod working until it is updated. On a work PC, ask your IT team first.
 
-Only audio devices can be connected from the Bluetooth page. Mice, keyboards and others show "Settings", because Windows gives apps no safe way to connect them.
+## Privacy
 
-Settings and logs are in `%LOCALAPPDATA%\TrayHub`. Wi-Fi passwords are never written there. Uninstalling leaves that folder, so delete it too if you want nothing left.
+- **No account, no adverts, no tracking.**
+- **Wi-Fi passwords** go straight to Windows. TrayHub never saves or logs them.
+- **Your microphone** is only measured, to draw its level while the flyout is open. The sound is never read or kept. Turn off "Live sound levels" to stop even that.
+- **The internet** is contacted for one thing: timing a reply from the Microsoft server that Windows itself uses, only while the internet quality icon or hover line is showing.
+- **Settings and logs** stay in `%LOCALAPPDATA%\TrayHub`. Uninstalling leaves that folder, so delete it too if you want nothing left.
 
 ## Good to know
-This is a personal project, tested on one PC. Switching the default sound device uses an undocumented part of Windows (`IPolicyConfig`), as Windows offers no official way, so an update could break it.
+
+- This is a personal project, tested on one PC.
+- Only audio devices can be connected from the Bluetooth page. Mice, keyboards and others show a settings button instead, because Windows gives apps no safe way to connect them.
+- The brightness slider controls the built-in screen only.
+- Switching the default sound device uses an undocumented part of Windows (`IPolicyConfig`), as Windows offers no official way. An update could break it.
+
+Found a problem? [Open an issue](https://github.com/granterogers/TrayHub/issues) with the version number, shown beside "Exit" in the right-click menu.
 
 ## Build it
-Needs the .NET 10 SDK.
+
+C# on .NET 10 with WinUI 3. You need the .NET 10 SDK.
+
 ```powershell
 dotnet publish src/TrayHub.App -c Release -r win-x64 --self-contained true -o dist/TrayHub
 ```
@@ -62,6 +213,5 @@ dotnet publish src/TrayHub.App -c Release -r win-x64 --self-contained true -o di
 Then run `dist\TrayHub\TrayHub.exe`. Every version tag builds, tests and publishes a release: see [release.yml](.github/workflows/release.yml).
 
 ## Licence
-MIT: see [LICENSE](LICENSE). It covers the code written for TrayHub.
 
-The files ending in `.g.cs` were generated by [CsWin32](https://github.com/microsoft/CsWin32), which is also MIT.
+MIT: see [LICENSE](LICENSE). It covers the code written for TrayHub. The files ending in `.g.cs` were generated by [CsWin32](https://github.com/microsoft/CsWin32), which is also MIT.

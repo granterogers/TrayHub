@@ -107,6 +107,7 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 - A microphone has no level unless something listens, so `SoundService` opens it while the flyout is open and never reads the sound. It leaves headset and Bluetooth microphones alone, as opening one drops music to call quality.
 - The hidden network form was removed at the user's request. `ConnectNewAsync` still supports it.
 
+- The README's pictures come from a separate test copy with made-up devices, which draws each page with `RenderTargetBitmap` at three times the size. `docs/images/panels.png` is the banner, and keeps that name because every release's notes link to it.
 - Power saving switches the separate Travel Mode program and changes no setting itself, as two programs saving "the user's own" values would lose the real ones. `TravelModeClient` is copied from that project, with the owner's approval. Its state file must be opened with `FileShare.Delete`, or Travel Mode cannot save. The state is read only while the flyout is open, and once a minute before a Wi-Fi scan if auto-switching is on.
 - Brightness uses Windows' `\\.\LCD` interface, not WMI, and sets the plugged-in and battery levels together. Windows can lose changes that come close together, so `BrightnessService` spaces them out and checks the result.
 
