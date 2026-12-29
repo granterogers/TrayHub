@@ -74,6 +74,9 @@
                                     <FontIcon Style="{StaticResource GlyphStyle}" FontSize="14" Glyph="&#xE73E;" />
                                 </Button>
                             </Grid>
+                            <CheckBox Content="Use for auto-switch" IsChecked="{x:Bind AutoSwitchUses, Mode=OneWay}" Click="OnAutoSwitchUse"
+                                      Visibility="{x:Bind CanForget, Mode=OneWay}" AutomationProperties.Name="{x:Bind vm:Say.Row('Use for auto-switch', Name), Mode=OneWay}"
+                                      ToolTipService.ToolTip="Untick to leave this network out, such as a phone's hotspot. Auto-switch then never joins it or moves you off it." />
                             <StackPanel Spacing="8" Visibility="{x:Bind IsConfirmingForget, Mode=OneWay}">
                                 <TextBlock TextWrapping="Wrap" Text="Forget this network? Windows will delete its password." />
                                 <StackPanel Orientation="Horizontal" Spacing="8">
@@ -91,11 +94,11 @@
 
         <StackPanel Visibility="{x:Bind Model.Wifi.IsOn, Mode=OneWay}">
             <Border Height="1" Margin="8,6" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
-            <CheckBox Margin="8,0" IsChecked="{x:Bind Model.StrongestWifi, Mode=TwoWay}" AutomationProperties.Name="Auto-switch to strongest network, only for auto-connect networks"
-                      ToolTipService.ToolTip="Auto-connect networks are the ones Windows joins by itself">
+            <CheckBox Margin="8,0" IsChecked="{x:Bind Model.StrongestWifi, Mode=TwoWay}" AutomationProperties.Name="Auto-switch to strongest network, only for saved networks"
+                      ToolTipService.ToolTip="Moves only when another saved network is clearly stronger. Click a network to leave it out.">
                 <StackPanel>
                     <TextBlock Text="Auto-switch to strongest network" TextWrapping="Wrap" />
-                    <TextBlock Text="(only for auto-connect networks)" Style="{StaticResource DetailTextStyle}" />
+                    <TextBlock Text="(only for saved networks)" Style="{StaticResource DetailTextStyle}" />
                 </StackPanel>
             </CheckBox>
         </StackPanel>

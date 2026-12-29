@@ -8,6 +8,19 @@ namespace TrayHub.App.ViewModels;
 
 public enum FlyoutPage { Home, Bluetooth, Wifi, Output, Input, Menu }
 
+/// <summary>One thing the tray icon can show.</summary>
+public sealed partial class TrayChoice(TrayIconKind kind, string name, string hint) : ObservableObject
+{
+    public TrayIconKind Kind { get; } = kind;
+
+    public string Name { get; } = name;
+
+    public string Hint { get; } = hint;
+
+    [ObservableProperty]
+    public partial bool IsChosen { get; set; }
+}
+
 /// <summary>Owns the services, the current page and the one inline message.</summary>
 public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
 {
@@ -32,6 +45,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
     {
         (_sound, _bluetooth, _wifi, _brightness) = (sound, bluetooth, wifi, brightness);
         Settings = AppSettings.Load(AppSettings.DefaultPath);
+        MarkTrayChoice();
         Output = new SoundViewModel(this, sound, SoundDirection.Output);
         Input = new SoundViewModel(this, sound, SoundDirection.Input);
         Bluetooth = new BluetoothViewModel(this, bluetooth);
@@ -133,6 +147,48 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
 
     public AppSettings Settings { get; private set; }
 
+    public IReadOnlyList<TrayChoice> TrayChoices { get; } =
+    [
+        new(TrayIconKind.Battery, "Battery", "How full the battery is, with a bolt when plugged in"),
+        new(TrayIconKind.Wifi, "Wi-Fi signal", "How strong the Wi-Fi signal is, from red to green"),
+        new(TrayIconKind.Internet, "Internet quality", "How quickly the internet answers. Checked every 15 seconds with the Microsoft server that Windows itself uses. Takes next to no data."),
+        new(TrayIconKind.Download, "Download speed", "How fast this PC is downloading at the moment. Grey when it isn't."),
+        new(TrayIconKind.Volume, "Volume", "How loud the sound is set, and whether it is muted"),
+    ];
+
+    /// <summary>What the tray icon shows.</summary>
+    public TrayIconKind TrayIcon
+    {
+        get => Settings.TrayIcon;
+        set
+        {
+            if (value != Settings.TrayIcon)
+            {
+                Settings = Settings with { TrayIcon = value };
+                Settings.Save(AppSettings.DefaultPath);
+                MarkTrayChoice();
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    /// <summary>The list of tray icons is open in the right-click menu.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TrayArrow))]
+    public partial bool IsPickingTray { get; set; }
+
+    public string TrayArrow => IsPickingTray ? Glyphs.ChevronUp : Glyphs.ChevronDown;
+
+    private void MarkTrayChoice()
+    {
+        // A number from a newer version has no choice here, and the icon falls back to the battery.
+        TrayChoice chosen = TrayChoices.FirstOrDefault(c => c.Kind == Settings.TrayIcon) ?? TrayChoices[0];
+        foreach (TrayChoice choice in TrayChoices)
+        {
+            choice.IsChosen = choice == chosen;
+        }
+    }
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsMenu), nameof(IsBluetoothOpen), nameof(IsWifiOpen), nameof(OutputArrow), nameof(InputArrow))]
     public partial FlyoutPage Page { get; private set; }
@@ -191,10 +247,19 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
             {
                 Settings = Settings with { StrongestWifi = value };
                 Settings.Save(AppSettings.DefaultPath);
-                _wifi.SetAutoSwitch(value);
+                _wifi.SetAutoSwitch(value, AutoSwitchUses);
                 OnPropertyChanged();
             }
         }
+    }
+
+    /// <summary>Asked on the Wi-Fi service's thread too. The settings are replaced whole, never changed, so that is safe.</summary>
+    public bool AutoSwitchUses(string ssid) => Settings.AutoSwitchUses(ssid);
+
+    public void SetAutoSwitchUse(string ssid, bool use)
+    {
+        Settings = Settings.WithAutoSwitchUse(ssid, use);
+        Settings.Save(AppSettings.DefaultPath);
     }
 
     /// <summary>How solid the background is, as a percentage. Saved on closing, as a drag changes it many times.</summary>
@@ -272,7 +337,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         _bluetooth.Start();
         _wifi.Start();
         _brightness.Refresh();
-        _wifi.SetAutoSwitch(Settings.StrongestWifi);
+        _wifi.SetAutoSwitch(Settings.StrongestWifi, AutoSwitchUses);
     }
 
     public void Dispose()
@@ -343,7 +408,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         }
     }
 
-    private void StopChoosing() => Output.IsChoosing = Input.IsChoosing = Bluetooth.IsChoosing = false;
+    private void StopChoosing() => Output.IsChoosing = Input.IsChoosing = Bluetooth.IsChoosing = IsPickingTray = false;
 
     /// <summary>Failures show in the flyout; successes are visible in the rows, so they are only spoken.</summary>
     public void Report(OperationResult result)

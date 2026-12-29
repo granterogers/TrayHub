@@ -5,7 +5,7 @@ The whole app is built and runs from `dist\TrayHub\TrayHub.exe`. On 2026-12-28 t
 Next: the hardware checks in `TESTING.md` that need the user, then memory use.
 
 ## Switch to the strongest Wi-Fi network
-Built, off by default. The rule is in `WifiSwitchRule.cs`. The comparison, tick box and background check have been run; **an actual switch has not**, because it drops Wi-Fi.
+Built, off by default. The rule is in `WifiSwitchRule.cs`. It uses every saved network except those left out with "Use for auto-switch". Up to 1.7.0 it used only the ones Windows joins automatically, which the user took for a fault: a much stronger saved network was ignored because Windows had it as manual.
 
 ## Milestones
 | Milestone | Status |
@@ -22,7 +22,7 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 
 | Check | Result |
 |---|---|
-| Unit tests | Pass: 86 of 86 |
+| Unit tests | Pass: 111 of 111 (2026-12-29) |
 | Flyout opens and closes from the icon messages, menu, second launch, Exit | Pass, using simulated icon messages |
 | Closes when another window takes focus | Pass |
 | Home, sound output, Bluetooth, Wi-Fi and menu pages | Pass in the dark theme at 125% |
@@ -30,6 +30,8 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 | Compare networks for auto-switching (`LiveCheck strongest`), tick box saves | Pass |
 | CPU while hidden with auto-switching on | 188 ms in 65 s, about 0.3% of one core; 112 MB private |
 | Move to another network and back (`LiveCheck strongest --go`) | Not run |
+| Auto-switch in daily use | Pass (build 26300): moved by itself from signal 33 to 88, and stayed connected. A move to a manual network has not been seen yet; it is now listed as a candidate |
+| Tray icons for Wi-Fi, internet, download and volume | Pass with real readings in a test copy (build 26300, 2026-12-29). The menu and "Use for auto-switch" were pressed in an unseen window. "Not connected" and "muted" checked from pictures only |
 | Flyout and right-click menu roll up from the bottom on opening | Pass, filmed (build 26300) |
 | Flyout rolls down on closing, with or without a panel open | Pass, filmed (build 26300) |
 | Background opacity slider changes the glass, and is saved on closing | Pass (build 26300) |
@@ -107,7 +109,11 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 
 - The tray icon is drawn in code by `BatteryIcon`: a fat shaded cylinder, no outline, with a bolt when plugged in. The user rejected thin lines and white outlines. Windows reports level changes, so nothing polls. At 10% or less on battery it is all red. PCs without a battery keep the old .ico files.
 
+- The other tray icons are drawn by `StatusIcon` in the same style. `TrayStatus` takes only the chosen reading: Wi-Fi every 10 s, internet every 15 s, download every 3 s, and nothing for battery and volume.
+- "Internet quality" is response time, not speed. A real speed test would download many megabytes each time and slow everything else down. `ReplyTimer` opens a connection to `www.msftconnecttest.com`, which Windows itself contacts, and uses the middle of the last three times.
+
 ## Findings
+- For a network with several access points, Windows lists the best signal in range, not the one in use. The adapter can be on 5 GHz at 24% while the list says 53%. `WifiSwitchRule` compares the listed figures for both networks, because comparing the real one with a listed one would make it switch back and forth.
 - Building `TrayHub.slnx` puts the tests in `bin/x64`, but `dotnet test --project` runs `bin`. Never add `--no-build`, or old tests run.
 - Memory: garbage collector settings and removing the acrylic background made no real difference.
 - .NET shares one `MMDeviceEnumerator` object per process, so it is created by class ID. Two generated classes for it cannot be cast to each other.

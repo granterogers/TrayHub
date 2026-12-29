@@ -13,6 +13,7 @@ public partial class App : Application
     private TrayIcon? _tray;
     private FlyoutWindow? _window;
     private FlyoutViewModel? _model;
+    private TrayStatus? _status;
 
     public App()
     {
@@ -27,7 +28,9 @@ public partial class App : Application
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
         Log.Info("App", $"Started on Windows build {Environment.OSVersion.Version.Build}");
-        _model = new FlyoutViewModel(new SoundService(), new BluetoothService(), new WifiService(), new BrightnessService());
+        SoundService sound = new();
+        WifiService wifi = new();
+        _model = new FlyoutViewModel(sound, new BluetoothService(), wifi, new BrightnessService());
         _tray = new TrayIcon("TrayHub", light => Path.Combine(AppContext.BaseDirectory, "Assets", light ? "tray-light.ico" : "tray-dark.ico"));
         _window = new FlyoutWindow(_model, _tray);
         _tray.Clicked += _window.Toggle;
@@ -40,12 +43,15 @@ public partial class App : Application
             _window.ApplyTheme();
         };
         _model.ExitRequested += Quit;
+        _status = new TrayStatus(_tray, _model, sound, wifi);
         _model.Start();
+        _status.Start();
         _window.WarmUp();
     }
 
     private void Quit()
     {
+        _status?.Stop();
         _window?.Close();
         _tray?.Dispose();
         _model?.Dispose();

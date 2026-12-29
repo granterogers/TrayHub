@@ -48,7 +48,7 @@ public class WifiSwitchRuleTests
     }
 
     [Fact]
-    public void Stays_put_when_not_connected_or_not_on_an_automatic_network() => Assert.Null(new WifiSwitchRule().Next(M(0), null));
+    public void Stays_put_when_not_connected_or_on_a_network_left_out() => Assert.Null(new WifiSwitchRule().Next(M(0), null));
 
     [Fact]
     public void Rests_after_switching_so_it_cannot_bounce()

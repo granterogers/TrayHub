@@ -6,9 +6,12 @@ namespace TrayHub.Core;
 /// <param name="AutoOutput">Bluetooth devices that take over the sound output when they connect.</param>
 /// <param name="Opacity">How solid the flyout's background is, as a percentage.</param>
 /// <param name="LiveLevels">Show how loud the sound and microphone are while the flyout is open.</param>
+/// <param name="TrayIcon">What the tray icon shows.</param>
+/// <param name="NoAutoSwitch">Wi-Fi networks, by SSID, that auto-switching neither joins nor leaves.</param>
 /// <param name="Names">The user's own names, by device ID, or by <see cref="WifiKey"/> for Wi-Fi networks.</param>
 public sealed record AppSettings(IReadOnlyList<string>? Hidden = null, IReadOnlyDictionary<string, string>? Names = null, bool StrongestWifi = false,
-    IReadOnlyList<string>? AutoOutput = null, int Opacity = AppSettings.DefaultOpacity, bool LiveLevels = true)
+    IReadOnlyList<string>? AutoOutput = null, int Opacity = AppSettings.DefaultOpacity, bool LiveLevels = true,
+    TrayIconKind TrayIcon = TrayIconKind.Battery, IReadOnlyList<string>? NoAutoSwitch = null)
 {
     public const int DefaultOpacity = 80;
 
@@ -24,6 +27,15 @@ public sealed record AppSettings(IReadOnlyList<string>? Hidden = null, IReadOnly
     public bool TakesOutput(string id) => AutoOutput?.Contains(id, StringComparer.OrdinalIgnoreCase) ?? false;
 
     public AppSettings WithAutoOutput(string id, bool on) => this with { AutoOutput = Change(AutoOutput, id, on) };
+
+    // Network names can differ only in their capitals, unlike device IDs.
+    public bool AutoSwitchUses(string ssid) => NoAutoSwitch?.Contains(ssid, StringComparer.Ordinal) != true;
+
+    public AppSettings WithAutoSwitchUse(string ssid, bool use)
+    {
+        IEnumerable<string> others = (NoAutoSwitch ?? []).Where(x => x != ssid);
+        return this with { NoAutoSwitch = [.. use ? others : others.Append(ssid)] };
+    }
 
     /// <summary>Keeps network names apart from device IDs.</summary>
     public static string WifiKey(string ssid) => "wifi:" + ssid;

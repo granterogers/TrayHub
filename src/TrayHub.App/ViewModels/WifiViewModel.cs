@@ -65,6 +65,9 @@ public sealed partial class WifiRow(string ssid) : ObservableObject
     public partial bool CanForget { get; set; }
 
     [ObservableProperty]
+    public partial bool AutoSwitchUses { get; set; } = true;
+
+    [ObservableProperty]
     public partial string Action { get; set; } = "";
 }
 
@@ -245,6 +248,7 @@ public sealed partial class WifiViewModel(FlyoutViewModel flyout, IWifiService s
         bool open = n.Security is WifiSecurity.Open or WifiSecurity.EnhancedOpen;
         row.IsSecured = !open && n.Quality is not null;
         row.CanForget = n.Profile is not null;
+        row.AutoSwitchUses = flyout.AutoSwitchUses(n.Ssid);
         row.NeedsPassword = n.Profile is null && !open && !IsHandedOff(n);
         row.IsConnected = n.Connected;
         row.ActionGlyph = !n.Connected && IsHandedOff(n) ? Glyphs.Settings : Glyphs.Link;

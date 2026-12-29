@@ -15,8 +15,7 @@ public readonly record struct Rgb(double R, double G, double B)
 /// </summary>
 public static class BatteryIcon
 {
-    private const double Grid = 16;
-    private const int Samples = 8;   // Per pixel, each way.
+    private const double Grid = IconCanvas.Grid;
 
     // The body, the ellipse that rounds its ends, and the metal terminal on top.
     private const double Middle = Grid / 2;
@@ -36,35 +35,13 @@ public static class BatteryIcon
     /// <summary>Returns size x size pixels, top row first, as 0xAARRGGBB without premultiplied alpha.</summary>
     public static uint[] Draw(int size, BatteryState battery, bool lightTaskbar)
     {
-        Rgb metal = lightTaskbar ? new(0.50, 0.52, 0.56) : new(0.80, 0.82, 0.86);
-        Rgb empty = battery.IsLow ? new(0.62, 0.16, 0.13) : lightTaskbar ? new(0.66, 0.68, 0.72) : new(0.36, 0.38, 0.42);
+        Rgb metal = IconCanvas.Metal(lightTaskbar);
+        Rgb empty = battery.IsLow ? new(0.62, 0.16, 0.13) : IconCanvas.Unlit(lightTaskbar);
         Rgb fill = Colour(battery.Percent);
         double level = Math.Clamp(battery.Percent / 100.0, SmallestFill, 1);
         double fillTop = level >= 1 ? 0 : Bottom - (Bottom - Top) * level;
 
-        uint[] pixels = new uint[size * size];
-        for (int i = 0; i < pixels.Length; i++)
-        {
-            int hits = 0;
-            double red = 0, green = 0, blue = 0;
-            for (int s = 0; s < Samples * Samples; s++)
-            {
-                double x = (i % size + (s % Samples + 0.5) / Samples) * Grid / size;
-                double y = (i / size + (s / Samples + 0.5) / Samples) * Grid / size;
-                if (At(x, y, fillTop, fill, empty, metal, battery.PluggedIn) is Rgb c)
-                {
-                    hits++;
-                    (red, green, blue) = (red + c.R, green + c.G, blue + c.B);
-                }
-            }
-
-            pixels[i] = hits == 0 ? 0
-                : (uint)(hits * 255 / (Samples * Samples)) << 24 | Channel(red / hits) << 16 | Channel(green / hits) << 8 | Channel(blue / hits);
-        }
-
-        return pixels;
-
-        static uint Channel(double v) => (uint)Math.Round(Math.Clamp(v, 0, 1) * 255);
+        return IconCanvas.Draw(size, (x, y) => At(x, y, fillTop, fill, empty, metal, battery.PluggedIn));
     }
 
     /// <summary>Red when empty, through amber at half, to green when full.</summary>

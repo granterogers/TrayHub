@@ -52,6 +52,8 @@ Build first: `dotnet build TrayHub.slnx`
 - [ ] Airplane mode
 - [ ] Bluetooth and Wi-Fi switches in the panel title (Bluetooth drops the mouse, Wi-Fi drops the network)
 - [ ] Battery icon: unplug and plug in (the bolt and hover text change), and watch the level fall
+- [ ] Tray icon: try each choice in the right-click menu; mute the sound and turn Wi-Fi off to see the red stroke
+- [ ] Auto-switch moves to a stronger saved network that Windows has as manual
 - [ ] Multiple monitors
 - [ ] Brightness: keyboard keys move the slider while the flyout is open; the slider goes away with the lid closed and an external monitor in use
 - [ ] Scaling from 100% to 225%, and 200% text size

@@ -56,6 +56,35 @@
             <TextBlock Grid.Column="2" MinWidth="32" VerticalAlignment="Center" TextAlignment="Right" Text="{x:Bind Model.OpacityText, Mode=OneWay}"
                        Style="{StaticResource DetailTextStyle}" AutomationProperties.AccessibilityView="Raw" />
         </Grid>
+        <Button Click="OnTray" AutomationProperties.Name="Choose what the tray icon shows">
+            <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <FontIcon Style="{StaticResource GlyphStyle}" FontSize="14" Glyph="&#xE771;" />
+                <TextBlock Grid.Column="1" Text="Tray icon" Style="{StaticResource NameTextStyle}" />
+                <FontIcon Grid.Column="2" Style="{StaticResource GlyphStyle}" FontSize="12" Glyph="{x:Bind Model.TrayArrow, Mode=OneWay}" />
+            </Grid>
+        </Button>
+        <ItemsControl ItemsSource="{x:Bind Model.TrayChoices}" IsTabStop="False" Visibility="{x:Bind Model.IsPickingTray, Mode=OneWay}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:TrayChoice">
+                    <Button Style="{StaticResource RowButtonStyle}" MinHeight="30" Padding="36,2,8,2" Click="OnTrayChoice" ToolTipService.ToolTip="{x:Bind Hint}"
+                            AutomationProperties.Name="{x:Bind vm:Say.OnOff(Name, IsChosen), Mode=OneWay}">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{x:Bind Name}" Style="{StaticResource NameTextStyle}" />
+                            <FontIcon Grid.Column="1" Style="{StaticResource GlyphStyle}" FontSize="12" Glyph="&#xE73E;" Visibility="{x:Bind IsChosen, Mode=OneWay}" />
+                        </Grid>
+                    </Button>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
         <Button Click="OnLevels" AutomationProperties.Name="{x:Bind vm:Say.OnOff('Live sound levels', Model.LiveLevels), Mode=OneWay}"
                 ToolTipService.ToolTip="Moving bars that show how loud the sound and microphone are. Turning them off uses less power, and leaves the microphone alone.">
             <Grid ColumnSpacing="12">

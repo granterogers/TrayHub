@@ -64,8 +64,8 @@ public interface IWifiService : IStateService<WifiState>
     Task<OperationResult> ForgetAsync(string profile);
 
     /// <summary>
-    /// While on, scans once a minute and moves to a clearly stronger network, but only between ones Windows
-    /// has saved to connect automatically. This is the only background polling in the app.
+    /// While on, scans once a minute and moves to a clearly stronger network, but only between saved ones
+    /// that <paramref name="mayUse"/> allows by SSID. It is called on a background thread.
     /// </summary>
-    void SetAutoSwitch(bool on);
+    void SetAutoSwitch(bool on, Func<string, bool> mayUse);
 }

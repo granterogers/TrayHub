@@ -191,7 +191,7 @@ public sealed class WifiService : IWifiService
         return OperationResult.Success($"{profile} forgotten");
     });
 
-    public void SetAutoSwitch(bool on)
+    public void SetAutoSwitch(bool on, Func<string, bool> mayUse)
     {
         _autoSwitch?.Cancel();
         _autoSwitch = null;
@@ -199,12 +199,12 @@ public sealed class WifiService : IWifiService
         {
             _worker.Post(() => _rule = new WifiSwitchRule());
             _autoSwitch = new CancellationTokenSource();
-            _ = FollowStrongestAsync(_autoSwitch.Token);
+            _ = FollowStrongestAsync(mayUse, _autoSwitch.Token);
         }
     }
 
     /// <summary>Scans, then compares the networks that auto-switching may use. Null when it should leave things alone.</summary>
-    public async Task<WifiSwitchView?> CompareAsync()
+    public async Task<WifiSwitchView?> CompareAsync(Func<string, bool> mayUse)
     {
         using Waiter waiter = WaitFor(e => e.Kind is WlanEventKind.ScanComplete or WlanEventKind.ScanFailed);
         if (!await _worker.Run(() => Open() && _wlan!.Scan() == 0))
@@ -220,7 +220,7 @@ public sealed class WifiService : IWifiService
                 return null;
             }
 
-            WifiNetwork[] saved = [.. Merge(found).Where(n => n.Profile is not null && n.Quality is not null && _wlan.ConnectsAutomatically(n.Profile))];
+            WifiNetwork[] saved = [.. Merge(found).Where(n => n.Profile is not null && n.Quality is not null && mayUse(n.Ssid))];
             WifiNetwork? current = saved.FirstOrDefault(n => n.Connected);
             return current is null ? null : new WifiSwitchView(Option(current), [.. saved.Where(n => !n.Connected).Select(Option)]);
         });
@@ -271,7 +271,7 @@ public sealed class WifiService : IWifiService
 
     private static TimeSpan Now => TimeSpan.FromMilliseconds(Environment.TickCount64);
 
-    private async Task FollowStrongestAsync(CancellationToken stop)
+    private async Task FollowStrongestAsync(Func<string, bool> mayUse, CancellationToken stop)
     {
         using PeriodicTimer timer = new(CheckEvery);
         try
@@ -280,7 +280,7 @@ public sealed class WifiService : IWifiService
             {
                 try
                 {
-                    WifiSwitchView? view = await CompareAsync();
+                    WifiSwitchView? view = await CompareAsync(mayUse);
                     WifiSwitchOption? target = await _worker.Run(() => _rule.Next(Now, view));
                     if (view is null || target is null || stop.IsCancellationRequested)
                     {

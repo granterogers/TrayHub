@@ -201,8 +201,8 @@ async Task StrongestAsync(bool go)
 {
     using WifiService wifi = new();
     wifi.Start();
-    WifiSwitchView? view = await wifi.CompareAsync();
-    Check("on a network Windows connects to automatically", view is not null);
+    WifiSwitchView? view = await wifi.CompareAsync(_ => true);
+    Check("on a saved network", view is not null);
     if (view is null)
     {
         return;

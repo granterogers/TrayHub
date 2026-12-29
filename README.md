@@ -29,10 +29,15 @@ To undo it, turn the mod off. Windhawk works by changing Windows Explorer while 
 - **Hide or rename devices:** on a sound page click the pencil beside a device, or on the Bluetooth page "Edit devices". Untick a device to hide it, or type a new name. Clear the name to get the original back. For a Wi-Fi network, click it and then the pencil. Names apply only inside TrayHub.
 - **Light and dark mode:** click the sun or moon to switch Windows and your apps to the other one.
 - **Send sound to a headset when it connects:** on the Bluetooth page click "Edit devices" and tick "Play sound here when it connects" under it. Your microphone stays as it was. Programs that listen all the time can make a Bluetooth headset sound poor, because using its microphone drops it to call quality. If that happens, choose another microphone in that program.
-- **Tray icon:** shows the battery level, from green when full to red when empty, with a bolt when plugged in. Hover over it for the percentage.
+- **Tray icon:** right-click it and open "Tray icon" to choose what it shows. Hover over it for the exact figure.
+  - **Battery:** from green when full to red when empty, with a bolt when plugged in.
+  - **Wi-Fi signal:** from red when weak to green when strong.
+  - **Internet quality:** how quickly the internet answers, from green when quick to red when slow. TrayHub checks every 15 seconds with the Microsoft server that Windows itself uses, only while this icon is chosen. It takes next to no data.
+  - **Download speed:** how fast this PC is downloading at the moment, not the fastest it could. Grey when it isn't.
+  - **Volume:** how loud the sound is set, and whether it is muted.
 - **Volume:** scroll the mouse wheel over either level.
 - **Brightness:** drag or scroll the bottom slider. It controls the built-in screen only.
-- **Strongest Wi-Fi:** tick "Auto-switch to strongest network" on the Wi-Fi page. It moves only between networks Windows connects to automatically, when another is clearly stronger for two checks a minute apart.
+- **Strongest Wi-Fi:** tick "Auto-switch to strongest network" on the Wi-Fi page. It moves only between saved networks, when another is clearly stronger for two checks a minute apart. To leave one out, such as a phone's hotspot, click it and untick "Use for auto-switch".
 - **Right-click** for Windows settings, "Start with Windows" and Exit.
 - If the icon is hidden, open the `^` menu by the clock and drag it onto the taskbar.
 

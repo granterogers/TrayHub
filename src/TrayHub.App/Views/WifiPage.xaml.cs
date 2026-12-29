@@ -74,6 +74,13 @@ public sealed partial class WifiPage : UserControl
         }
     }
 
+    private void OnAutoSwitchUse(object sender, RoutedEventArgs e)
+    {
+        WifiRow row = Row(sender);
+        row.AutoSwitchUses = ((CheckBox)sender).IsChecked == true;
+        Model.SetAutoSwitchUse(row.Ssid, row.AutoSwitchUses);
+    }
+
     private void OnForget(object sender, RoutedEventArgs e) => Row(sender).IsConfirmingForget = true;
 
     private void OnKeep(object sender, RoutedEventArgs e) => Row(sender).IsConfirmingForget = false;

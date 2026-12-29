@@ -28,6 +28,7 @@ public sealed unsafe class TrayIcon : IDisposable
     private HICON _icon;
     private BatteryState? _battery = Power.Read();
     private readonly nint[] _powerNotices;
+    private TrayReading? _reading;
 
     /// <param name="iconPath">For a PC without a battery. Returns the .ico path; the argument is true when the taskbar is light.</param>
     public TrayIcon(string tip, Func<bool, string> iconPath)
@@ -99,6 +100,16 @@ public sealed unsafe class TrayIcon : IDisposable
 
     public bool IsPointerOver => PInvoke.GetCursorPos(out System.Drawing.Point p) && Bounds is PixelRect bounds && bounds.Contains(p.X, p.Y);
 
+    /// <summary>Shows this instead of the battery, or the battery again when null.</summary>
+    public void Show(TrayReading? reading)
+    {
+        if (reading != _reading)
+        {
+            _reading = reading;
+            RefreshIcon();
+        }
+    }
+
     /// <summary>Redraws the icon in the colour that suits the current taskbar.</summary>
     public void RefreshIcon()
     {
@@ -150,7 +161,11 @@ public sealed unsafe class TrayIcon : IDisposable
     private NOTIFYICONDATAW Describe()
     {
         int size = PInvoke.GetSystemMetricsForDpi(SYSTEM_METRICS_INDEX.SM_CXSMICON, Screens.TaskbarDpi());
-        if (_battery is BatteryState battery)
+        if (_reading is TrayReading reading)
+        {
+            _icon = IconMaker.Create(StatusIcon.Draw(size, reading, SystemTheme.IsLight), size);
+        }
+        else if (_battery is BatteryState battery)
         {
             _icon = IconMaker.Create(BatteryIcon.Draw(size, battery, SystemTheme.IsLight), size);
         }
@@ -168,7 +183,7 @@ public sealed unsafe class TrayIcon : IDisposable
             uFlags = NOTIFY_ICON_DATA_FLAGS.NIF_MESSAGE | NOTIFY_ICON_DATA_FLAGS.NIF_ICON | NOTIFY_ICON_DATA_FLAGS.NIF_TIP | NOTIFY_ICON_DATA_FLAGS.NIF_SHOWTIP,
             uCallbackMessage = IconMessage,
             hIcon = _icon,
-            szTip = _battery is null ? _tip : $"{_tip}, {_battery.Description}",
+            szTip = (_reading?.Description ?? _battery?.Description) is string detail ? $"{_tip}, {detail}" : _tip,
         };
     }
 
@@ -216,7 +231,10 @@ public sealed unsafe class TrayIcon : IDisposable
                 if (now != _battery)
                 {
                     _battery = now;
-                    RefreshIcon();
+                    if (_reading is null)
+                    {
+                        RefreshIcon();
+                    }
                 }
             }
             else if (message is PInvoke.WM_SETTINGCHANGE or PInvoke.WM_DISPLAYCHANGE)

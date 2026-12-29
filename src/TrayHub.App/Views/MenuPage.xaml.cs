@@ -23,6 +23,10 @@ public sealed partial class MenuPage : UserControl
 
     private void OnStart(object sender, RoutedEventArgs e) => Model.StartsWithWindows = !Model.StartsWithWindows;
 
+    private void OnTray(object sender, RoutedEventArgs e) => Model.IsPickingTray = !Model.IsPickingTray;
+
+    private void OnTrayChoice(object sender, RoutedEventArgs e) => Model.TrayIcon = ((TrayChoice)((FrameworkElement)sender).DataContext).Kind;
+
     private void OnLevels(object sender, RoutedEventArgs e) => Model.LiveLevels = !Model.LiveLevels;
 
     private void OnExit(object sender, RoutedEventArgs e) => Model.RequestExit();

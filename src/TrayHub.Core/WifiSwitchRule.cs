@@ -1,6 +1,6 @@
 namespace TrayHub.Core;
 
-/// <summary>A network in range that is saved to connect automatically.</summary>
+/// <summary>A saved network in range that auto-switching may use.</summary>
 public sealed record WifiSwitchOption(string Ssid, string Profile, int Quality, bool Secured);
 
 public sealed record WifiSwitchView(WifiSwitchOption Current, IReadOnlyList<WifiSwitchOption> Others);
@@ -24,7 +24,7 @@ public sealed class WifiSwitchRule
     private TimeSpan _chosenUntil;
 
     /// <summary>Call after each scan. Returns the network to move to, or null to stay.</summary>
-    /// <param name="view">Null when not connected, or when the current network is not an automatic one.</param>
+    /// <param name="view">Null when not connected, or when the current network is one to leave alone.</param>
     public WifiSwitchOption? Next(TimeSpan now, WifiSwitchView? view)
     {
         if (view is null || now < _restUntil || (view.Current.Profile == _chosen && now < _chosenUntil))

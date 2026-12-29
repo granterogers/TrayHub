@@ -1,7 +1,6 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Text;
-using System.Xml.Linq;
 using TrayHub.Core;
 using Windows.Win32;
 using Windows.Win32.Foundation;
@@ -134,22 +133,6 @@ internal sealed unsafe class WlanClient : IDisposable
         }
 
         return 0;
-    }
-
-    /// <summary>Whether Windows joins this saved network by itself. Any password in the profile stays encrypted and is not read.</summary>
-    public bool ConnectsAutomatically(string profile)
-    {
-        char* xml = null;
-        try
-        {
-            // Source: https://learn.microsoft.com/en-us/windows/win32/nativewifi/wlan-profileschema-connectionmode-wlanprofile-element
-            return PInvoke.WlanGetProfile(_handle, Interface, profile, null, out xml, null, null) == 0
-                && XElement.Parse(new string(xml)).Elements().FirstOrDefault(e => e.Name.LocalName == "connectionMode")?.Value == "auto";
-        }
-        finally
-        {
-            PInvoke.WlanFreeMemory(xml);
-        }
     }
 
     /// <summary>
