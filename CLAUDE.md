@@ -31,7 +31,7 @@ Read `docs/BRIEF.md` for scope, technical guidance and milestones, and `PROGRESS
 - Do not use `BluetoothSetServiceState`: it adds and removes drivers.
 - Never report a connect or disconnect that wasn't confirmed.
 - Run as a standard user. Never ask for administrator rights.
-- UI text is plain UK English. Failures show inline, never in pop-ups.
+- UI text is plain UK English. Failures show inline, never in pop-ups. The one notification is low headphone battery, which the user asked for.
 
 ## Layout
 - `src/` App, Shell, Bluetooth, Wifi, Audio, Core ; `tests/` unit tests, and `LiveCheck` for this PC's real devices

@@ -41,8 +41,8 @@ public interface IBluetoothService : IStateService<BluetoothState>
 
     Task<OperationResult> DisconnectAsync(string key);
 
-    /// <summary>Reads battery levels again. Called when the flyout opens, so nothing polls while idle.</summary>
-    void RefreshBatteries();
+    /// <summary>Reads the battery levels of connected devices again, as Windows does not announce changes. Done once State has them.</summary>
+    Task RefreshBatteriesAsync();
 }
 
 public interface IWifiService : IStateService<WifiState>

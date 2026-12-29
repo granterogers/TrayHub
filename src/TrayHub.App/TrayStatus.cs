@@ -6,8 +6,8 @@ using TrayHub.Shell;
 namespace TrayHub.App;
 
 /// <summary>
-/// Keeps the tray icon showing what the user chose. Only the chosen reading is taken, and nothing runs for the
-/// battery or the volume, whose changes Windows announces.
+/// Keeps the tray icon showing what the user chose, and warns when headphones run low. Only the chosen reading is taken.
+/// Nothing runs for the battery or the volume, whose changes Windows announces.
 /// </summary>
 public sealed class TrayStatus
 {
@@ -15,22 +15,32 @@ public sealed class TrayStatus
     private static readonly TimeSpan InternetEvery = TimeSpan.FromSeconds(15);
     private static readonly TimeSpan DownloadEvery = TimeSpan.FromSeconds(3);
 
+    private static readonly TimeSpan HeadphonesEvery = TimeSpan.FromMinutes(1);
+
     private readonly DispatcherQueue _dispatcher = DispatcherQueue.GetForCurrentThread();
     private readonly DispatcherQueueTimer _timer;
+    private readonly DispatcherQueueTimer _headphoneTimer;
+    private readonly LowBatteryRule _lowBattery = new();
     private readonly TrayIcon _tray;
     private readonly FlyoutViewModel _model;
     private readonly ISoundService _sound;
     private readonly IWifiService _wifi;
+    private readonly IBluetoothService _bluetooth;
     private ReplyTimer _reply = new();
     private DownloadMeter _download = new();
     private bool _measuring;
 
-    public TrayStatus(TrayIcon tray, FlyoutViewModel model, ISoundService sound, IWifiService wifi)
+    public TrayStatus(TrayIcon tray, FlyoutViewModel model, ISoundService sound, IWifiService wifi, IBluetoothService bluetooth)
     {
-        (_tray, _model, _sound, _wifi) = (tray, model, sound, wifi);
+        (_tray, _model, _sound, _wifi, _bluetooth) = (tray, model, sound, wifi, bluetooth);
         _timer = _dispatcher.CreateTimer();
         _timer.Tick += (_, _) => Measure();
-        sound.Changed += () => ShowIf(TrayIconKind.Volume);
+        _headphoneTimer = _dispatcher.CreateTimer();
+        _headphoneTimer.Interval = HeadphonesEvery;
+        _headphoneTimer.Tick += (_, _) => CheckHeadphones();
+        _headphoneTimer.Start();
+        bluetooth.Changed += () => ShowIf(TrayIconKind.Headphones);
+        sound.Changed += () => ShowIf(TrayIconKind.Volume, TrayIconKind.Headphones);
         wifi.Changed += () => ShowIf(TrayIconKind.Wifi);
         model.PropertyChanged += (_, e) =>
         {
@@ -64,12 +74,16 @@ public sealed class TrayStatus
         }
     }
 
-    public void Stop() => _timer.Stop();
+    public void Stop()
+    {
+        _timer.Stop();
+        _headphoneTimer.Stop();
+    }
 
     // Raised on the services' own threads.
-    private void ShowIf(TrayIconKind kind)
+    private void ShowIf(params TrayIconKind[] kinds)
     {
-        if (Kind == kind)
+        if (kinds.Contains(Kind))
         {
             _dispatcher.TryEnqueue(ShowKnown);
         }
@@ -88,11 +102,37 @@ public sealed class TrayStatus
                 SoundChannel output = _sound.State.Output;
                 _tray.Show(TrayReading.Volume((int)Math.Round(output.Volume * 100), output.Muted));
                 break;
+            case TrayIconKind.Headphones:
+                BluetoothItem? worn = LowBatteryRule.Pick(_bluetooth.State.Devices, _sound.State.Output.Default?.Owner);
+                _tray.Show(TrayReading.Headphones(worn is null ? null : _model.NameFor(worn.Key, worn.Name), worn?.Battery));
+                break;
             case TrayIconKind.Internet or TrayIconKind.Download:
                 break;   // Nothing is known until it is measured.
             default:
                 _tray.Show(null);
                 break;
+        }
+    }
+
+    // Windows does not announce these levels, so look once a minute, but only while headphones are connected.
+    private async void CheckHeadphones()
+    {
+        try
+        {
+            if (_bluetooth.State.Devices.Any(LowBatteryRule.IsConnected))
+            {
+                await _bluetooth.RefreshBatteriesAsync();
+            }
+
+            foreach (BluetoothItem low in _lowBattery.Next(_bluetooth.State.Devices))
+            {
+                Log.Info("App", $"Headphones are down to {low.Battery}%, so warning about them");
+                _tray.Notify("Headphone battery low", $"{_model.NameFor(low.Key, low.Name)} has {low.Battery}% left.");
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Error("App", "Could not check the headphone battery", ex);
         }
     }
 

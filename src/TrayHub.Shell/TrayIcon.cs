@@ -122,6 +122,26 @@ public sealed unsafe class TrayIcon : IDisposable
         }
     }
 
+    /// <summary>Shows a Windows notification. Windows holds it back while Do not disturb is on.</summary>
+    public void Notify(string title, string text)
+    {
+        // Source: https://learn.microsoft.com/en-us/windows/win32/api/shellapi/ns-shellapi-notifyicondataw (64 and 256 characters)
+        NOTIFYICONDATAW data = new()
+        {
+            cbSize = (uint)sizeof(NOTIFYICONDATAW),
+            hWnd = _window,
+            uID = IconId,
+            uFlags = NOTIFY_ICON_DATA_FLAGS.NIF_INFO,
+            szInfoTitle = title,
+            szInfo = text,
+            dwInfoFlags = NOTIFY_ICON_INFOTIP_FLAGS.NIIF_WARNING | NOTIFY_ICON_INFOTIP_FLAGS.NIIF_RESPECT_QUIET_TIME,
+        };
+        if (!PInvoke.Shell_NotifyIcon(NOTIFY_ICON_MESSAGE.NIM_MODIFY, data))
+        {
+            Log.Info("Shell", "Windows did not accept the notification");
+        }
+    }
+
     public void Dispose()
     {
         if (_window.IsNull)

@@ -30,7 +30,8 @@ public partial class App : Application
         Log.Info("App", $"Started on Windows build {Environment.OSVersion.Version.Build}");
         SoundService sound = new();
         WifiService wifi = new();
-        _model = new FlyoutViewModel(sound, new BluetoothService(), wifi, new BrightnessService());
+        BluetoothService bluetooth = new();
+        _model = new FlyoutViewModel(sound, bluetooth, wifi, new BrightnessService());
         _tray = new TrayIcon("TrayHub", light => Path.Combine(AppContext.BaseDirectory, "Assets", light ? "tray-light.ico" : "tray-dark.ico"));
         _window = new FlyoutWindow(_model, _tray);
         _tray.Clicked += _window.Toggle;
@@ -43,7 +44,7 @@ public partial class App : Application
             _window.ApplyTheme();
         };
         _model.ExitRequested += Quit;
-        _status = new TrayStatus(_tray, _model, sound, wifi);
+        _status = new TrayStatus(_tray, _model, sound, wifi, bluetooth);
         _model.Start();
         _status.Start();
         _window.WarmUp();

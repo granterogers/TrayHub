@@ -21,6 +21,9 @@ switch (args.FirstOrDefault())
     case "arrival" when args.Length > 1:
         await ArrivalAsync(args[1]);
         break;
+    case "battery":
+        await BatteryAsync();
+        break;
     case "strongest":
         await StrongestAsync(args.Contains("--go"));
         break;
@@ -33,6 +36,7 @@ switch (args.FirstOrDefault())
             levels                   Show the live sound levels for 4 seconds. Listens to the microphone, keeps nothing
             headset <name> [count]   Connect and disconnect a headset repeatedly
             arrival <name>           MOVES THE SOUND: connects a headset, then checks the output moves and the microphones do not
+            battery                  Show the battery of each connected Bluetooth device. Changes nothing
             strongest                Compare the networks auto-switching may use. Changes nothing
             strongest --go           DROPS WI-FI briefly: moves to the strongest other one, then comes back
             wifi --go                DROPS WI-FI for up to a minute. Checks failure clean-up and reconnecting
@@ -136,7 +140,7 @@ async Task HeadsetAsync(string name, int count)
     {
         OperationResult on = await bluetooth.ConnectAsync(item.Key);
         await Task.Delay(2000);
-        bluetooth.RefreshBatteries();
+        await bluetooth.RefreshBatteriesAsync();
         Check($"{i}: connect", on.Succeeded, $"{on.Message}, battery {Find()?.Battery?.ToString() ?? "unknown"}");
         if (on.Succeeded)
         {
@@ -195,6 +199,22 @@ async Task ArrivalAsync(string name)
             arrived.TrySetResult(d);
         }
     }
+}
+
+async Task BatteryAsync()
+{
+    using BluetoothService bluetooth = new();
+    bluetooth.Start();
+    await Task.Delay(4000);
+    TimeSpan cpu = Environment.CpuUsage.TotalTime;
+    await bluetooth.RefreshBatteriesAsync();
+    Console.WriteLine($"  one check used {(Environment.CpuUsage.TotalTime - cpu).TotalMilliseconds:F0} ms of processor time");
+    foreach (BluetoothItem d in bluetooth.State.Devices.Where(d => d.Connected))
+    {
+        Console.WriteLine($"  {d.Kind,-11}{(d.Battery is int b ? $"{b}%" : "not reported"),-14}{d.Name}");
+    }
+
+    Check("battery levels read", bluetooth.State.Devices.All(d => d.Battery is null or (>= 0 and <= 100)));
 }
 
 async Task StrongestAsync(bool go)

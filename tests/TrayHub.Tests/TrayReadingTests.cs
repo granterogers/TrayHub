@@ -42,6 +42,7 @@ public class TrayReadingTests
             [TrayReading.Internet(400), TrayReading.Internet(100), TrayReading.Internet(20)],
             [TrayReading.Download(0), TrayReading.Download(1), TrayReading.Download(100)],
             [TrayReading.Volume(0, false), TrayReading.Volume(20, false), TrayReading.Volume(90, false)],
+            [TrayReading.Headphones("a", 15), TrayReading.Headphones("a", 50), TrayReading.Headphones("a", 100)],
         ];
         Assert.All(rising, readings =>
         {
@@ -59,10 +60,14 @@ public class TrayReadingTests
     }
 
     [Fact]
+    public void No_headphones_is_plain_grey() => Assert.DoesNotContain(Draw(TrayReading.Headphones(null, null)), IsColoured);
+
+    [Fact]
     public void Says_what_it_shows()
     {
         Assert.Equal("Wi-Fi: home, 3 of 5 bars", TrayReading.Wifi("home", 3).Description);
         Assert.Equal("internet replies in 23 ms", TrayReading.Internet(23).Description);
+        Assert.Equal("buds: 45%", TrayReading.Headphones("buds", 45).Description);
         Assert.Equal("sound muted", TrayReading.Volume(40, true).Description);
     }
 

@@ -22,7 +22,7 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 
 | Check | Result |
 |---|---|
-| Unit tests | Pass: 111 of 111 (2026-12-29) |
+| Unit tests | Pass: 117 of 117 (2026-12-29) |
 | Flyout opens and closes from the icon messages, menu, second launch, Exit | Pass, using simulated icon messages |
 | Closes when another window takes focus | Pass |
 | Home, sound output, Bluetooth, Wi-Fi and menu pages | Pass in the dark theme at 125% |
@@ -111,6 +111,8 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 
 - The other tray icons are drawn by `StatusIcon` in the same style. `TrayStatus` takes only the chosen reading: Wi-Fi every 10 s, internet every 15 s, download every 3 s, and nothing for battery and volume.
 - "Internet quality" is response time, not speed. A real speed test would download many megabytes each time and slow everything else down. `ReplyTimer` opens a connection to `www.msftconnecttest.com`, which Windows itself contacts, and uses the middle of the last three times.
+
+- Headphones are the one device whose battery is read while the flyout is closed: once a minute, and only while some are connected. Windows does not announce changes and keeps the old level after a disconnection, so `LowBatteryRule` ignores the first reading after connecting. It warns once below 20% and again only after a charge to 25%. The warning is a tray notification (`NIF_INFO`), the only one TrayHub sends.
 
 ## Findings
 - GitHub's build can enforce compiler rules that the build here does not (CsWinRT1032 stopped 1.8.0, which has a tag but no release). Push app changes to a `ci-*` branch before main.

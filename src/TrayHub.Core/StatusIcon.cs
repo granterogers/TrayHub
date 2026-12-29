@@ -19,7 +19,8 @@ public static class StatusIcon
         int level = reading.Off ? 0 : reading.Level;
         return IconCanvas.Draw(size, (x, y) =>
         {
-            if (reading.Off)
+            // Having no headphones on is normal, so those only turn grey.
+            if (reading.Off && reading.Kind != TrayIconKind.Headphones)
             {
                 // A red stroke from corner to corner, with a clear edge so that it stands out.
                 double away = FromLine(x, y, 2, 2, 14, 14);
@@ -34,6 +35,7 @@ public static class StatusIcon
                 TrayIconKind.Wifi => Wifi(x, y, reading.Off ? 0 : level >= 80 ? 3 : level >= 40 ? 2 : 1, lit, unlit),
                 TrayIconKind.Internet => Gauge(x, y, level / 100.0, reading.Off, lit, unlit, needle),
                 TrayIconKind.Download => Arrow(x, y, level / 100.0, lit, unlit),
+                TrayIconKind.Headphones => Headphones(x, y, reading.Off ? 0 : Math.Max(level / 100.0, 0.2), lit, unlit),
                 _ => Speaker(x, y, level == 0 ? 0 : level < 50 ? 1 : 2, metal, unlit),
             };
             return colour is Rgb c ? Shade(c, y) : null;
@@ -93,6 +95,21 @@ public static class StatusIcon
         double across = Math.Abs(x - Middle);
         bool inside = y < HeadTop ? y >= 0.4 && across <= 3.2 : y <= Tip && across <= 7.8 * (Tip - y) / (Tip - HeadTop);
         return !inside ? null : level > 0 && y <= Math.Max(level, 0.2) * Tip ? lit : unlit;
+    }
+
+    // A thick band and two fat cups, filled from the bottom like the battery.
+    private static Rgb? Headphones(double x, double y, double level, Rgb lit, Rgb unlit)
+    {
+        const double BandY = 8.4;
+        const double CupTop = 8;
+        const double Bottom = 15.8;
+        const double Corner = 1.6;
+        double across = Math.Abs(x - Middle);
+        double r = Distance(across, y - BandY);
+        bool band = y <= BandY && r is >= 5 and <= 7.6;
+        bool cup = Distance(Math.Max(0, Math.Abs(across - 5.4) - (2.5 - Corner)),
+            Math.Max(0, Math.Abs(y - (CupTop + Bottom) / 2) - ((Bottom - CupTop) / 2 - Corner))) <= Corner;
+        return !band && !cup ? null : level > 0 && y >= Bottom - level * (Bottom - 0.8) ? lit : unlit;
     }
 
     private static Rgb? Speaker(double x, double y, int waves, Rgb metal, Rgb unlit)

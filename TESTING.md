@@ -10,6 +10,7 @@ Record results in `PROGRESS.md` with the Windows build, which every spike prints
 | Live levels | `dotnet run --project tests/LiveCheck -- levels` | Listens to the microphone for 4 s and keeps nothing |
 | Headset takes the sound | `dotnet run --project tests/LiveCheck -- arrival "<name>"` | Moves the sound to that headset. Turn it on first, not yet connected |
 | Headset, 10 cycles | `dotnet run --project tests/LiveCheck -- headset "<name>"` | Connects and disconnects that headset. Turn it on first |
+| Bluetooth batteries | `dotnet run --project tests/LiveCheck -- battery` | None |
 | Compare Wi-Fi strengths | `dotnet run --project tests/LiveCheck -- strongest` | None |
 | Auto-switch there and back | `dotnet run --project tests/LiveCheck -- strongest --go` | **Drops Wi-Fi** briefly, twice |
 | Wi-Fi failure and recovery | `dotnet run --project tests/LiveCheck -- wifi --go` | **Drops Wi-Fi** for up to a minute, then reconnects |
@@ -53,6 +54,7 @@ Build first: `dotnet build TrayHub.slnx`
 - [ ] Bluetooth and Wi-Fi switches in the panel title (Bluetooth drops the mouse, Wi-Fi drops the network)
 - [ ] Battery icon: unplug and plug in (the bolt and hover text change), and watch the level fall
 - [ ] Tray icon: try each choice in the right-click menu; mute the sound and turn Wi-Fi off to see the red stroke
+- [ ] Headphone battery: the icon matches the headphones, and a notification comes once below 20%
 - [ ] Auto-switch moves to a stronger saved network that Windows has as manual
 - [ ] Multiple monitors
 - [ ] Brightness: keyboard keys move the slider while the flyout is open; the slider goes away with the lid closed and an external monitor in use

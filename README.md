@@ -31,10 +31,12 @@ To undo it, turn the mod off. Windhawk works by changing Windows Explorer while 
 - **Send sound to a headset when it connects:** on the Bluetooth page click "Edit devices" and tick "Play sound here when it connects" under it. Your microphone stays as it was. Programs that listen all the time can make a Bluetooth headset sound poor, because using its microphone drops it to call quality. If that happens, choose another microphone in that program.
 - **Tray icon:** right-click it and open "Tray icon" to choose what it shows. Hover over it for the exact figure.
   - **Battery:** from green when full to red when empty, with a bolt when plugged in.
+  - **Headphone battery:** the same colours for your Bluetooth headphones. Grey when none are connected, or they don't report it.
   - **Wi-Fi signal:** from red when weak to green when strong.
   - **Internet quality:** how quickly the internet answers, from green when quick to red when slow. TrayHub checks every 15 seconds with the Microsoft server that Windows itself uses, only while this icon is chosen. It takes next to no data.
   - **Download speed:** how fast this PC is downloading at the moment, not the fastest it could. Grey when it isn't.
   - **Volume:** how loud the sound is set, and whether it is muted.
+- **Headphone battery warning:** Windows notifies you once when connected headphones fall below 20%, whichever tray icon you chose. TrayHub checks once a minute. To stop it, turn TrayHub off under Settings > System > Notifications.
 - **Volume:** scroll the mouse wheel over either level.
 - **Brightness:** drag or scroll the bottom slider. It controls the built-in screen only.
 - **Strongest Wi-Fi:** tick "Auto-switch to strongest network" on the Wi-Fi page. It moves only between saved networks, when another is clearly stronger for two checks a minute apart. To leave one out, such as a phone's hotspot, click it and untick "Use for auto-switch".

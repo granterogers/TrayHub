@@ -1,11 +1,11 @@
 namespace TrayHub.Core;
 
 /// <summary>What the tray icon shows. Saved by number, so add new ones at the end.</summary>
-public enum TrayIconKind { Battery, Wifi, Internet, Download, Volume }
+public enum TrayIconKind { Battery, Wifi, Internet, Download, Volume, Headphones }
 
 /// <summary>One thing for the tray icon to show, apart from the battery, which <see cref="BatteryState"/> describes.</summary>
 /// <param name="Level">0 to 100.</param>
-/// <param name="Off">Not connected, or muted.</param>
+/// <param name="Off">Not connected, muted or not known.</param>
 /// <param name="Description">For the hover text.</param>
 public sealed record TrayReading(TrayIconKind Kind, int Level, bool Off, string Description)
 {
@@ -32,6 +32,13 @@ public sealed record TrayReading(TrayIconKind Kind, int Level, bool Off, string 
 
     public static TrayReading Volume(int percent, bool muted) =>
         new(TrayIconKind.Volume, percent, muted, muted ? "sound muted" : $"volume {percent}%");
+
+    /// <param name="name">Null when no headphones are connected.</param>
+    /// <param name="battery">Null when they don't report it.</param>
+    public static TrayReading Headphones(string? name, int? battery) => name is null
+        ? new(TrayIconKind.Headphones, 0, true, "no headphones connected")
+        : battery is int level ? new(TrayIconKind.Headphones, level, false, $"{name}: {level}%")
+        : new(TrayIconKind.Headphones, 0, true, $"{name}: battery not reported");
 
     /// <summary>100 for a quick reply, down to 0 for a slow one.</summary>
     public static int ReplyScore(double milliseconds) => 100 - OnScale(milliseconds, QuickReply, SlowReply);

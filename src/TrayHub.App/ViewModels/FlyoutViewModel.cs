@@ -150,6 +150,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
     public TrayChoice[] TrayChoices { get; } =
     [
         new(TrayIconKind.Battery, "Battery", "How full the battery is, with a bolt when plugged in"),
+        new(TrayIconKind.Headphones, "Headphone battery", "How full your Bluetooth headphones are. Grey when none are connected, or they don't say."),
         new(TrayIconKind.Wifi, "Wi-Fi signal", "How strong the Wi-Fi signal is, from red to green"),
         new(TrayIconKind.Internet, "Internet quality", "How quickly the internet answers. Checked every 15 seconds with the Microsoft server that Windows itself uses. Takes next to no data."),
         new(TrayIconKind.Download, "Download speed", "How fast this PC is downloading at the moment. Grey when it isn't."),
@@ -357,7 +358,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         _isOpen = true;
         Page = page;
         UpdateAll();
-        _bluetooth.RefreshBatteries();
+        _ = _bluetooth.RefreshBatteriesAsync();
         _brightness.Refresh();
         _wifi.Refresh();
         _liveCheck.Start();

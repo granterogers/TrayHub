@@ -60,7 +60,7 @@ public sealed class BluetoothService : IBluetoothService
         }
     }
 
-    public void RefreshBatteries() => _worker.Post(() =>
+    public Task RefreshBatteriesAsync() => _worker.Run(() =>
     {
         foreach (Guid container in _entries.Values.Where(e => e.Connected).Select(e => e.Container).OfType<Guid>().Distinct().ToList())
         {
@@ -68,6 +68,7 @@ public sealed class BluetoothService : IBluetoothService
         }
 
         Publish();
+        return true;
     });
 
     public Task<OperationResult> ConnectAsync(string key) => ChangeAsync(key, connect: true);
