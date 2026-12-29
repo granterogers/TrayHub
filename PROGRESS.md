@@ -22,7 +22,7 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 
 | Check | Result |
 |---|---|
-| Unit tests | Pass: 117 of 117 (2026-12-29) |
+| Unit tests | Pass: 125 of 125 (2026-12-29) |
 | Flyout opens and closes from the icon messages, menu, second launch, Exit | Pass, using simulated icon messages |
 | Closes when another window takes focus | Pass |
 | Home, sound output, Bluetooth, Wi-Fi and menu pages | Pass in the dark theme at 125% |
@@ -31,6 +31,7 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 | CPU while hidden with auto-switching on | 188 ms in 65 s, about 0.3% of one core; 112 MB private |
 | Move to another network and back (`LiveCheck strongest --go`) | Not run |
 | Auto-switch in daily use | Pass (build 26300): moved by itself from signal 33 to 88, and stayed connected. A move to a manual network has not been seen yet; it is now listed as a candidate |
+| Percentage on the battery icon | Pass from pictures at 16, 20, 24 and 32 pixels, light and dark; tests check every number at seven sizes |
 | Headphone battery icon and low battery notification | Pass on GitHub's Windows Server 2025 machine (build 26100) with pretend headphones draining from 22%: one banner, at 19%. Not yet seen with real headphones |
 | Tray icons for Wi-Fi, internet, download and volume | Pass with real readings in a test copy (build 26300, 2026-12-29). The menu and "Use for auto-switch" were pressed in an unseen window. "Not connected" and "muted" checked from pictures only |
 | Flyout and right-click menu roll up from the bottom on opening | Pass, filmed (build 26300) |
@@ -108,7 +109,7 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 
 - Brightness uses Windows' `\\.\LCD` interface, not WMI, and sets the plugged-in and battery levels together. Windows can lose changes that come close together, so `BrightnessService` spaces them out and checks the result.
 
-- The tray icon is drawn in code by `BatteryIcon`: a fat shaded cylinder, no outline, with a bolt when plugged in. The user rejected thin lines and white outlines. Windows reports level changes, so nothing polls. At 10% or less on battery it is all red. PCs without a battery keep the old .ico files.
+- The tray icon is drawn in code by `BatteryIcon`: a fat shaded cylinder, no outline, with the percentage on it and a small bolt above that when plugged in. `IconNumber` puts the digits on whole pixels, as smoothed ones are a blur at 16 to 24 pixels. The user rejected thin lines and white outlines. Windows reports level changes, so nothing polls. At 10% or less on battery it is all red. PCs without a battery keep the old .ico files.
 
 - The other tray icons are drawn by `StatusIcon` in the same style. `TrayStatus` takes only the chosen reading: Wi-Fi every 10 s, internet every 15 s, download every 3 s, and nothing for battery and volume.
 - "Internet quality" is response time, not speed. A real speed test would download many megabytes each time and slow everything else down. `ReplyTimer` opens a connection to `www.msftconnecttest.com`, which Windows itself contacts, and uses the middle of the last three times.

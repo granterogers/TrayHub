@@ -10,8 +10,8 @@ public readonly record struct Rgb(double R, double G, double B)
 }
 
 /// <summary>
-/// Draws the tray icon: a fat upright battery, shaded as a cylinder, filled to the current level, with a bolt
-/// when plugged in. Shapes are on a 16-unit grid. There is no outline, because at this size it only costs room.
+/// Draws the tray icon: a fat upright battery, shaded as a cylinder, filled to the current level, with the
+/// percentage on it and a bolt when plugged in. Shapes are on a 16-unit grid. There is no outline, because at this size it only costs room.
 /// </summary>
 public static class BatteryIcon
 {
@@ -29,11 +29,19 @@ public static class BatteryIcon
 
     private const double SmallestFill = 0.15;   // Enough to see the colour.
     private const double BoltEdge = 0.75;       // A dark edge, so the bolt stands out from any colour.
-    private static readonly Rgb White = new(1, 1, 1);
-    private static readonly (double X, double Y)[] Bolt = [(9.35, 3.7), (4.4, 10.5), (7.55, 10.5), (6.65, 15.3), (11.6, 8.5), (8.45, 8.5)];
+    private static readonly Rgb Yellow = new(1, 0.88, 0.15);
+    // Small and at the top, above the number.
+    private static readonly (double X, double Y)[] Bolt = [(9.6, 0), (4.6, 4.2), (7.3, 4.2), (5.9, 7.4), (11.4, 3), (8.5, 3)];
 
     /// <summary>Returns size x size pixels, top row first, as 0xAARRGGBB without premultiplied alpha.</summary>
     public static uint[] Draw(int size, BatteryState battery, bool lightTaskbar)
+    {
+        uint[] pixels = DrawWithoutNumber(size, battery, lightTaskbar);
+        IconNumber.Write(pixels, size, Math.Clamp(battery.Percent, 0, 100));
+        return pixels;
+    }
+
+    public static uint[] DrawWithoutNumber(int size, BatteryState battery, bool lightTaskbar)
     {
         Rgb metal = IconCanvas.Metal(lightTaskbar);
         Rgb empty = battery.IsLow ? new(0.62, 0.16, 0.13) : IconCanvas.Unlit(lightTaskbar);
@@ -89,7 +97,7 @@ public static class BatteryIcon
         }
 
         double bolt = OutsideBolt(x, y);
-        return bolt <= 0 ? White : bolt <= BoltEdge ? colour * 0.35 : colour;
+        return bolt <= 0 ? Yellow : bolt <= BoltEdge ? colour * 0.35 : colour;
     }
 
     /// <summary>Lights a cylinder from the upper left. Across runs from -1 at the left edge to 1 at the right.</summary>
