@@ -38,6 +38,7 @@ public partial class App : Application
         _tray.OpenRequested += () => _window.Open(FlyoutPage.Home);
         _tray.MenuRequested += () => _window.Open(FlyoutPage.Menu);
         _tray.ExitRequested += Quit;
+        _tray.PowerSourceChanged += _model.NotePower;
         _tray.SystemSettingsChanged += () =>
         {
             _tray.RefreshIcon();

@@ -22,7 +22,7 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 
 | Check | Result |
 |---|---|
-| Unit tests | Pass: 125 of 125 (2026-12-29) |
+| Unit tests | Pass: 126 of 126 (2026-12-29) |
 | Flyout opens and closes from the icon messages, menu, second launch, Exit | Pass, using simulated icon messages |
 | Closes when another window takes focus | Pass |
 | Home, sound output, Bluetooth, Wi-Fi and menu pages | Pass in the dark theme at 125% |
@@ -109,7 +109,8 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 
 - Brightness uses Windows' `\\.\LCD` interface, not WMI, and sets the plugged-in and battery levels together. Windows can lose changes that come close together, so `BrightnessService` spaces them out and checks the result.
 
-- The tray icon is drawn in code by `BatteryIcon`: a fat shaded cylinder, no outline, with the percentage on it and a small bolt above that when plugged in. `IconNumber` puts the digits on whole pixels, as smoothed ones are a blur at 16 to 24 pixels. The user rejected thin lines and white outlines. Windows reports level changes, so nothing polls. At 10% or less on battery it is all red. PCs without a battery keep the old .ico files.
+- The tray icons are flat and rounded, drawn in code. The battery (`BatteryIcon`) lies on its side with the percentage in white and a small bolt above when plugged in; `IconNumber` keeps the digits' straight strokes on whole pixels, as smoothed ones blur. The user rejected thin lines and outlines, and later the shaded upright cylinder as dated. Windows reports level changes, so nothing polls. At 10% or less on battery it is all red. PCs without a battery keep the old .ico files.
+- Unplugging shows the battery icon until the PC is plugged in again or the user picks another (`TrayIconChooser`). It never changes the saved choice, and starting on battery changes nothing.
 
 - The other tray icons are drawn by `StatusIcon` in the same style. `TrayStatus` takes only the chosen reading: Wi-Fi every 10 s, internet every 15 s, download every 3 s, and nothing for battery and volume.
 - "Internet quality" is response time, not speed. A real speed test would download many megabytes each time and slow everything else down. `ReplyTimer` opens a connection to `www.msftconnecttest.com`, which Windows itself contacts, and uses the middle of the last three times.

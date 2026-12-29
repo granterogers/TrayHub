@@ -35,6 +35,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
     private int _liveChecks;
     private bool _isOpen;
     private bool _opacityUnsaved;
+    private readonly TrayIconChooser _trayIcon = new();
     private readonly AutoOutputRule _autoOutput = new();
     private int _outputPicks;
     private int _inputPicks;
@@ -157,20 +158,33 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         new(TrayIconKind.Volume, "Volume", "How loud the sound is set, and whether it is muted"),
     ];
 
-    /// <summary>What the tray icon shows.</summary>
+    /// <summary>What the tray icon shows. While unplugged that is the battery, unless the user picks something else.</summary>
     public TrayIconKind TrayIcon
     {
-        get => Settings.TrayIcon;
+        get => _trayIcon.Shown(Settings.TrayIcon);
         set
         {
+            _trayIcon.Picked();
             if (value != Settings.TrayIcon)
             {
                 Settings = Settings with { TrayIcon = value };
                 Settings.Save(AppSettings.DefaultPath);
-                MarkTrayChoice();
-                OnPropertyChanged();
             }
+
+            TrayIconChanged();
         }
+    }
+
+    public void NotePower(bool pluggedIn)
+    {
+        _trayIcon.PowerChanged(pluggedIn);
+        TrayIconChanged();
+    }
+
+    private void TrayIconChanged()
+    {
+        MarkTrayChoice();
+        OnPropertyChanged(nameof(TrayIcon));
     }
 
     /// <summary>The list of tray icons is open in the right-click menu.</summary>
@@ -183,7 +197,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
     private void MarkTrayChoice()
     {
         // A number from a newer version has no choice here, and the icon falls back to the battery.
-        TrayChoice chosen = TrayChoices.FirstOrDefault(c => c.Kind == Settings.TrayIcon) ?? TrayChoices[0];
+        TrayChoice chosen = TrayChoices.FirstOrDefault(c => c.Kind == TrayIcon) ?? TrayChoices[0];
         foreach (TrayChoice choice in TrayChoices)
         {
             choice.IsChosen = choice == chosen;

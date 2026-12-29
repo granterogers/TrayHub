@@ -85,6 +85,9 @@ public sealed unsafe class TrayIcon : IDisposable
     /// <summary>The installer asked this copy to close.</summary>
     public event Action? ExitRequested;
 
+    /// <summary>The PC was plugged in (true) or unplugged (false).</summary>
+    public event Action<bool>? PowerSourceChanged;
+
     /// <summary>The theme, accent colour, contrast or display layout may have changed.</summary>
     public event Action? SystemSettingsChanged;
 
@@ -250,10 +253,16 @@ public sealed unsafe class TrayIcon : IDisposable
                 BatteryState? now = Power.Read();
                 if (now != _battery)
                 {
+                    bool switched = now is not null && _battery is not null && now.PluggedIn != _battery.PluggedIn;
                     _battery = now;
                     if (_reading is null)
                     {
                         RefreshIcon();
+                    }
+
+                    if (switched)
+                    {
+                        PowerSourceChanged?.Invoke(now!.PluggedIn);
                     }
                 }
             }
