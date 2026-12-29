@@ -127,7 +127,7 @@ public sealed class TrayStatus
             foreach (BluetoothItem low in _lowBattery.Next(_bluetooth.State.Devices))
             {
                 Log.Info("App", $"Headphones are down to {low.Battery}%, so warning about them");
-                _tray.Notify("Headphone battery low", $"{_model.NameFor(low.Key, low.Name)} has {low.Battery}% left.");
+                _tray.Notify("Headphone battery low", $"{_model.NameFor(low.Key, low.Name)}: {low.Battery}% left.");
             }
         }
         catch (Exception ex)

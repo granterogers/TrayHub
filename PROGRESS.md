@@ -31,6 +31,7 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 | CPU while hidden with auto-switching on | 188 ms in 65 s, about 0.3% of one core; 112 MB private |
 | Move to another network and back (`LiveCheck strongest --go`) | Not run |
 | Auto-switch in daily use | Pass (build 26300): moved by itself from signal 33 to 88, and stayed connected. A move to a manual network has not been seen yet; it is now listed as a candidate |
+| Headphone battery icon and low battery notification | Pass on GitHub's Windows Server 2025 machine (build 26100) with pretend headphones draining from 22%: one banner, at 19%. Not yet seen with real headphones |
 | Tray icons for Wi-Fi, internet, download and volume | Pass with real readings in a test copy (build 26300, 2026-12-29). The menu and "Use for auto-switch" were pressed in an unseen window. "Not connected" and "muted" checked from pictures only |
 | Flyout and right-click menu roll up from the bottom on opening | Pass, filmed (build 26300) |
 | Flyout rolls down on closing, with or without a panel open | Pass, filmed (build 26300) |
@@ -112,7 +113,7 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 - The other tray icons are drawn by `StatusIcon` in the same style. `TrayStatus` takes only the chosen reading: Wi-Fi every 10 s, internet every 15 s, download every 3 s, and nothing for battery and volume.
 - "Internet quality" is response time, not speed. A real speed test would download many megabytes each time and slow everything else down. `ReplyTimer` opens a connection to `www.msftconnecttest.com`, which Windows itself contacts, and uses the middle of the last three times.
 
-- Headphones are the one device whose battery is read while the flyout is closed: once a minute, and only while some are connected. Windows does not announce changes and keeps the old level after a disconnection, so `LowBatteryRule` ignores the first reading after connecting. It warns once below 20% and again only after a charge to 25%. The warning is a tray notification (`NIF_INFO`), the only one TrayHub sends.
+- Headphones are the one device whose battery is read while the flyout is closed: once a minute, and only while some are connected. Windows does not announce changes and keeps the old level after a disconnection, so `LowBatteryRule` ignores the first reading after connecting. It warns once below 20% and again only after a charge to 25%. The warning is a tray notification (`NIF_INFO`), the only one TrayHub sends. Windows drops these while Do not disturb is on and does not keep them in its list.
 
 ## Findings
 - GitHub's build can enforce compiler rules that the build here does not (CsWinRT1032 stopped 1.8.0, which has a tag but no release). Push app changes to a `ci-*` branch before main.

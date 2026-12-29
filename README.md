@@ -36,7 +36,7 @@ To undo it, turn the mod off. Windhawk works by changing Windows Explorer while 
   - **Internet quality:** how quickly the internet answers, from green when quick to red when slow. TrayHub checks every 15 seconds with the Microsoft server that Windows itself uses, only while this icon is chosen. It takes next to no data.
   - **Download speed:** how fast this PC is downloading at the moment, not the fastest it could. Grey when it isn't.
   - **Volume:** how loud the sound is set, and whether it is muted.
-- **Headphone battery warning:** Windows notifies you once when connected headphones fall below 20%, whichever tray icon you chose. TrayHub checks once a minute. To stop it, turn TrayHub off under Settings > System > Notifications.
+- **Headphone battery warning:** Windows notifies you once when connected headphones fall below 20%, whichever tray icon you chose. TrayHub checks once a minute. You won't see it while Do not disturb is on. To stop it, turn TrayHub off under Settings > System > Notifications.
 - **Volume:** scroll the mouse wheel over either level.
 - **Brightness:** drag or scroll the bottom slider. It controls the built-in screen only.
 - **Strongest Wi-Fi:** tick "Auto-switch to strongest network" on the Wi-Fi page. It moves only between saved networks, when another is clearly stronger for two checks a minute apart. To leave one out, such as a phone's hotspot, click it and untick "Use for auto-switch".
