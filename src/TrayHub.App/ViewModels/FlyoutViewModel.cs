@@ -160,7 +160,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
 
     public TrayChoice[] TrayChoices { get; } =
     [
-        new(TrayIconKind.Battery, "Battery", "How full the battery is, with a bolt when plugged in", null),
+        new(TrayIconKind.Battery, "Battery", "How full the battery is, with a bolt while charging", null),
         new(TrayIconKind.Headphones, "Headphone battery", "How full your Bluetooth headphones are. Grey when none are connected, or they don't say.", TrayReading.Headphones("", 70)),
         new(TrayIconKind.Wifi, "Wi-Fi signal", "How strong the Wi-Fi signal is, from red to green", TrayReading.Wifi("", 5)),
         new(TrayIconKind.Internet, "Internet quality", "How quickly the internet answers. Checked every 15 seconds with the Microsoft server that Windows itself uses. Takes next to no data.", TrayReading.Internet(40)),

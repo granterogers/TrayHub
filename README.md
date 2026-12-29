@@ -31,7 +31,7 @@ To undo it, turn the mod off. Windhawk works by changing Windows Explorer while 
 - **Send sound to a headset when it connects:** on the Bluetooth page click "Edit devices" and tick "Play sound here when it connects" under it. Your microphone stays as it was. Programs that listen all the time can make a Bluetooth headset sound poor, because using its microphone drops it to call quality. If that happens, choose another microphone in that program.
 - **Tray icon:** right-click it and open "Tray icon" to choose what it shows. Each choice has a picture of its icon. Hover over it for the exact figure.
   - Unplug the PC and the icon changes to the battery by itself, then back when you plug it in. Pick another while unplugged and it stays.
-  - **Battery:** the percentage, on a battery that goes from green when full to red when empty, with a bolt when plugged in.
+  - **Battery:** the percentage, over a bar that is green, amber at 50% or less, and red at 20% or less, with a bolt while charging. The number turns red too at 10% or less.
   - **Headphone battery:** the same colours for your Bluetooth headphones. Grey when none are connected, or they don't report it.
   - **Wi-Fi signal:** from red when weak to green when strong.
   - **Internet quality:** how quickly the internet answers, from green when quick to red when slow. TrayHub checks every 15 seconds with the Microsoft server that Windows itself uses, only while this icon is chosen. It takes next to no data.

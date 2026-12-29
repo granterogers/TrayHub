@@ -1,127 +1,148 @@
 namespace TrayHub.Core;
 
 /// <summary>
-/// Draws the tray icons other than the battery. Like it, they are flat, rounded and coloured by level, with no outline.
-/// Shapes are on the 16-unit grid of <see cref="IconCanvas"/>.
+/// Draws the tray icons other than the battery. Like it, they are plain white (or dark) shapes with one part coloured
+/// by level, and every line has the same thickness and round ends. Shapes are on the 16-unit grid of <see cref="IconCanvas"/>.
 /// </summary>
 public static class StatusIcon
 {
     private const double Middle = IconCanvas.Grid / 2;
-    private static readonly Rgb Blue = new(0.20, 0.62, 1);
-    private static readonly Rgb Red = new(0.92, 0.22, 0.20);
+    private const double Half = 1;   // Half the thickness of every line.
+
+    // The small cross in the corner when there is no connection, and the clear edge around it.
+    private const double CrossAt = 12.6;
+    private const double CrossReach = 2.2;
+    private const double CrossHalf = 0.85;
+    private const double CrossEdge = 1.3;
 
     public static uint[] Draw(int size, TrayReading reading, bool lightTaskbar)
     {
-        Rgb metal = IconCanvas.Metal(lightTaskbar);
+        Rgb ink = IconCanvas.Ink(lightTaskbar);
         Rgb unlit = IconCanvas.Unlit(lightTaskbar);
-        Rgb needle = lightTaskbar ? new(0.16, 0.17, 0.20) : new(1, 1, 1);
-
-        // These have no white number on them, so on a dark taskbar the colours can be brighter.
-        Rgb lit = lightTaskbar ? IconCanvas.Level(reading.Level) : (IconCanvas.Level(reading.Level) * 1.15).Lighten(0.12);
-        int level = reading.Off ? 0 : reading.Level;
+        Rgb lit = IconCanvas.Level(reading.Level, lightTaskbar);
+        Rgb red = IconCanvas.Level(0, lightTaskbar);
+        Rgb blue = lightTaskbar ? new(0, 0.42, 0.80) : new(0.33, 0.70, 1);
+        int level = reading.Level;
+        bool off = reading.Off;
         return IconCanvas.Draw(size, (x, y) =>
         {
-            // Having no headphones on is normal, so those only turn grey.
-            if (reading.Off && reading.Kind != TrayIconKind.Headphones)
+            // Having no headphones on is normal, so those only turn grey. The muted speaker has a cross of its own.
+            if (off && reading.Kind is not (TrayIconKind.Headphones or TrayIconKind.Volume))
             {
-                // A red stroke from corner to corner, with a clear edge so that it stands out.
-                double away = IconCanvas.FromLine(x, y, 2, 2, 14, 14);
-                if (away <= 2.1)
+                double away = FromCross(x, y, CrossAt, CrossAt, CrossReach);
+                if (away <= CrossHalf + CrossEdge)
                 {
-                    return away <= 1.1 ? Red : null;
+                    return away <= CrossHalf ? red : null;
                 }
             }
 
             return reading.Kind switch
             {
-                TrayIconKind.Wifi => Wifi(x, y, reading.Off ? 0 : level >= 80 ? 3 : level >= 40 ? 2 : 1, lit, unlit),
-                TrayIconKind.Internet => Gauge(x, y, level / 100.0, reading.Off, lit, unlit, needle),
-                TrayIconKind.Download => Arrow(x, y, level / 100.0, lit, unlit),
-                TrayIconKind.Headphones => Headphones(x, y, reading.Off ? 0 : Math.Max(level / 100.0, 0.2), lit, unlit),
-                _ => Speaker(x, y, level == 0 ? 0 : level < 50 ? 1 : 2, metal, unlit),
+                TrayIconKind.Wifi => Wifi(x, y, off ? 0 : level >= 80 ? 3 : level >= 40 ? 2 : 1, lit, unlit),
+                TrayIconKind.Internet => Gauge(x, y, level / 100.0, off, lit, unlit, ink),
+                TrayIconKind.Download => Arrow(x, y, level / 100.0, ink, lit, unlit),
+                TrayIconKind.Headphones => Headphones(x, y, off, level / 100.0, ink, lit, unlit),
+                _ => Speaker(x, y, off, level == 0 ? 0 : level < 50 ? 1 : 2, off ? unlit : ink, blue, unlit, red),
             };
         });
     }
 
-    // A dot and two arcs with round ends. The colour tells strengths apart that light the same number of them.
     private static Rgb? Wifi(double x, double y, int parts, Rgb lit, Rgb unlit)
     {
-        const double Bottom = 13.9;
-        const double Spread = 40;
-        return Distance(x - Middle, y - Bottom + 0.2) <= 1.9 ? (parts >= 1 ? lit : unlit)
-            : OnArc(x, y, Middle, Bottom, 5.9, Spread, 1.25) ? (parts >= 2 ? lit : unlit)
-            : OnArc(x, y, Middle, Bottom, 10.4, Spread, 1.25) ? (parts >= 3 ? lit : unlit)
+        const double Bottom = 13;
+        const double Spread = 45;
+        return Distance(x - Middle, y - Bottom) <= 1.7 ? (parts >= 1 ? lit : unlit)
+            : OnArc(x, y, Middle, Bottom, 5.6, Spread) ? (parts >= 2 ? lit : unlit)
+            : OnArc(x, y, Middle, Bottom, 9.8, Spread) ? (parts >= 3 ? lit : unlit)
             : null;
     }
 
     // A speedometer: an arc filled up to the level, and a needle.
-    private static Rgb? Gauge(double x, double y, double level, bool off, Rgb lit, Rgb unlit, Rgb needle)
+    private static Rgb? Gauge(double x, double y, double level, bool off, Rgb lit, Rgb unlit, Rgb ink)
     {
-        const double CentreY = 9.4;
-        const double Sweep = 120;   // Degrees each way from straight up.
-        if (!off)
+        const double CentreY = 9;
+        const double Radius = 6.8;
+        const double Sweep = 125;   // Degrees each way from straight up.
+        double at = (level * 2 - 1) * Sweep;
+        double needle = at * Math.PI / 180;
+        if (!off && (Distance(x - Middle, y - CentreY) <= 1.35
+            || IconCanvas.FromLine(x, y, Middle, CentreY, Middle + 4 * Math.Sin(needle), CentreY - 4 * Math.Cos(needle)) <= 0.7))
         {
-            double at = (level * 2 - 1) * Sweep * Math.PI / 180;
-            if (Distance(x - Middle, y - CentreY) <= 1.7
-                || IconCanvas.FromLine(x, y, Middle, CentreY, Middle + 3.9 * Math.Sin(at), CentreY - 3.9 * Math.Cos(at)) <= 0.75)
-            {
-                return needle;
-            }
+            return ink;
         }
 
-        if (!OnArc(x, y, Middle, CentreY, 6.6, Sweep, 1.35))
-        {
-            return null;
-        }
-
-        double angle = Math.Atan2(x - Middle, CentreY - y) * 180 / Math.PI;
-        return !off && (angle / Sweep + 1) / 2 <= Math.Max(level, 0.12) ? lit : unlit;
+        return !off && OnArc(x, y, Middle, CentreY, Radius, -Sweep, Math.Max(at, -Sweep * 0.8)) ? lit
+            : OnArc(x, y, Middle, CentreY, Radius, Sweep) ? unlit
+            : null;
     }
 
-    // Fills from the top, the way the data comes.
-    private static Rgb? Arrow(double x, double y, double level, Rgb lit, Rgb unlit)
+    // An arrow over a bar that shows the speed, like the one under the battery's number.
+    private static Rgb? Arrow(double x, double y, double level, Rgb ink, Rgb lit, Rgb unlit)
     {
-        const double HeadTop = 7;
-        const double Tip = 15.2;
+        const double BarTop = 12.8;
+        const double Tip = 9.4;
+        if (y >= BarTop)
+        {
+            return !IconCanvas.InBox(x, y, 0.8, BarTop, 15.2, IconCanvas.Grid, 1.1) ? null
+                : level > 0 && x <= 0.8 + Math.Max(3.2, 14.4 * level) ? lit : unlit;
+        }
+
         double across = Math.Abs(x - Middle);
-        bool inside = IconCanvas.InBox(x, y, Middle - 2.8, 0.6, Middle + 2.8, HeadTop + 1, 1)
-            || y >= HeadTop && y <= Tip && across <= 7 * (Tip - y) / (Tip - HeadTop)
-            || IconCanvas.FromLine(across, y, 0, HeadTop + 0.3, 6.6, HeadTop + 0.3) <= 0.8;
-        return !inside ? null : level > 0 && y <= Math.Max(level, 0.2) * Tip ? lit : unlit;
+        return Math.Min(IconCanvas.FromLine(across, y, 0, 1, 0, Tip), IconCanvas.FromLine(across, y, 0, Tip, 4, Tip - 4)) <= Half ? ink : null;
     }
 
-    // A thick band and two fat cups, filled from the bottom.
-    private static Rgb? Headphones(double x, double y, double level, Rgb lit, Rgb unlit)
+    // A band, and two solid cups filled from the bottom.
+    private static Rgb? Headphones(double x, double y, bool off, double level, Rgb ink, Rgb lit, Rgb unlit)
     {
-        const double BandY = 8.4;
+        const double BandY = 7.8;
+        const double CupTop = 8.6;
         const double Bottom = 15.4;
         double across = Math.Abs(x - Middle);
-        bool inside = y <= BandY && Distance(across, y - BandY) is >= 5.2 and <= 7.5
-            || IconCanvas.InBox(across, y, 3.1, 8, 7.8, Bottom, 1.8);
-        return !inside ? null : level > 0 && y >= Bottom - level * (Bottom - 0.9) ? lit : unlit;
-    }
-
-    private static Rgb? Speaker(double x, double y, int waves, Rgb metal, Rgb unlit)
-    {
-        const double WaveX = 5.4;
-        double up = Math.Abs(y - Middle);
-        if (IconCanvas.InBox(x, y, 0.4, 5.2, 5, 10.8, 1) || x is > 3.4 and <= 8 && up <= 2.6 + (x - 3.4) / 4.6 * 3.9)
+        if (IconCanvas.InBox(across, y, 3.6, CupTop, 7.8, Bottom, 1.5))
         {
-            return metal;
+            return !off && y >= Bottom - Math.Max(level, 0.25) * (Bottom - CupTop) ? lit : unlit;
         }
 
-        return OnArc(y, x, Middle, WaveX, -5.4, 38, 0.9) ? (waves >= 1 ? Blue : unlit)
-            : OnArc(y, x, Middle, WaveX, -9.2, 40, 0.9) ? (waves >= 2 ? Blue : unlit)
+        return y <= CupTop && (y <= BandY ? Math.Abs(Distance(across, y - BandY) - 6.2) : Math.Abs(across - 6.2)) <= Half ? (off ? unlit : ink) : null;
+    }
+
+    private static Rgb? Speaker(double x, double y, bool muted, int waves, Rgb body, Rgb blue, Rgb unlit, Rgb red)
+    {
+        const double WaveX = 5.6;
+        const double Round = 0.8;
+
+        // The body is a shape a little smaller than it looks, with a round edge added.
+        double up = Math.Abs(y - Middle);
+        double cone = IconCanvas.FromLine(x, up, 3.8, 1.9, 7.2, 5.2);
+        if (x is >= 3.8 and <= 7.2 && up <= 1.9 + (x - 3.8) / 3.4 * 3.3 || cone <= Round
+            || IconCanvas.FromLine(x, up, 7.2, 0, 7.2, 5.2) <= Round || IconCanvas.InBox(x, y, 0.4, 5.3, 4.6, 10.7, Round))
+        {
+            return body;
+        }
+
+        if (muted)
+        {
+            return FromCross(x, y, 12.6, Middle, CrossReach) <= CrossHalf ? red : null;
+        }
+
+        return OnArc(y, x, Middle, WaveX, -5, 38) ? (waves >= 1 ? blue : unlit)
+            : OnArc(y, x, Middle, WaveX, -9, 42) ? (waves >= 2 ? blue : unlit)
             : null;
     }
 
     /// <summary>Whether a point is on an arc with round ends that opens upwards, or downwards if the radius is negative.</summary>
-    private static bool OnArc(double x, double y, double centreX, double centreY, double radius, double spread, double halfWidth)
+    private static bool OnArc(double x, double y, double centreX, double centreY, double radius, double spread) =>
+        OnArc(x, y, centreX, centreY, radius, -spread, spread);
+
+    // Degrees from straight up.
+    private static bool OnArc(double x, double y, double centreX, double centreY, double radius, double from, double to)
     {
-        double limit = spread * Math.PI / 180;
-        double angle = Math.Clamp(Math.Atan2(x - centreX, (centreY - y) * Math.Sign(radius)), -limit, limit);
-        return Distance(x - centreX - Math.Abs(radius) * Math.Sin(angle), y - centreY + radius * Math.Cos(angle)) <= halfWidth;
+        double angle = Math.Clamp(Math.Atan2(x - centreX, (centreY - y) * Math.Sign(radius)), from * Math.PI / 180, to * Math.PI / 180);
+        return Distance(x - centreX - Math.Abs(radius) * Math.Sin(angle), y - centreY + radius * Math.Cos(angle)) <= Half;
     }
+
+    private static double FromCross(double x, double y, double centreX, double centreY, double reach) =>
+        IconCanvas.FromLine(Math.Abs(x - centreX), Math.Abs(y - centreY), 0, 0, reach, reach);
 
     private static double Distance(double dx, double dy) => Math.Sqrt(dx * dx + dy * dy);
 }

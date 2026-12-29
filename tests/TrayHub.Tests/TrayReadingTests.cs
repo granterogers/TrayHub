@@ -5,8 +5,6 @@ namespace TrayHub.Tests;
 
 public class TrayReadingTests
 {
-    private const uint Red = 0xFF;
-
     private static uint[] Draw(TrayReading reading, int size = 20) => StatusIcon.Draw(size, reading, false);
 
     private static bool IsColoured(uint pixel)
@@ -52,11 +50,13 @@ public class TrayReadingTests
     }
 
     [Fact]
-    public void A_missing_connection_is_struck_through_in_red()
+    public void A_missing_connection_has_a_red_cross()
     {
         TrayReading[] off = [TrayReading.Wifi(null, null), TrayReading.Internet(null), TrayReading.Volume(50, true)];
-        Assert.All(off, r => Assert.Contains(Draw(r), p => (p >> 16 & Red) > 200 && (p >> 8 & Red) < 80));
-        Assert.DoesNotContain(Draw(TrayReading.Volume(50, false)), p => (p >> 16 & Red) > 200 && (p >> 8 & Red) < 80);
+        Assert.All(off, r => Assert.Contains(Draw(r), IsRed));
+        Assert.DoesNotContain(Draw(TrayReading.Volume(50, false)), IsRed);
+
+        static bool IsRed(uint p) => p >> 24 > 128 && (p >> 16 & 0xFF) > (p >> 8 & 0xFF) + 120;
     }
 
     [Fact]
