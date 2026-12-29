@@ -147,7 +147,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
 
     public AppSettings Settings { get; private set; }
 
-    public IReadOnlyList<TrayChoice> TrayChoices { get; } =
+    public TrayChoice[] TrayChoices { get; } =
     [
         new(TrayIconKind.Battery, "Battery", "How full the battery is, with a bolt when plugged in"),
         new(TrayIconKind.Wifi, "Wi-Fi signal", "How strong the Wi-Fi signal is, from red to green"),
