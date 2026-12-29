@@ -31,6 +31,9 @@ switch (args.FirstOrDefault())
     case "power":
         await PowerAsync(args.Contains("--go"));
         break;
+    case "apps":
+        await AppsAsync();
+        break;
     case "wifi" when args.Contains("--go"):
         await WifiAsync();
         break;
@@ -45,6 +48,7 @@ switch (args.FirstOrDefault())
             strongest --go           DROPS WI-FI briefly: moves to the strongest other one, then comes back
             power                    Show whether power saving is on. Changes nothing
             power --go               MAY TURN OFF WI-FI AND BLUETOOTH: switches Travel Mode on and off five times
+            apps                     Show the busiest apps over 15 seconds, and what looking costs. Changes nothing
             wifi --go                DROPS WI-FI for up to a minute. Checks failure clean-up and reconnecting
             """);
         return 2;
@@ -52,6 +56,34 @@ switch (args.FirstOrDefault())
 
 Console.WriteLine(passed ? "PASS" : "FAIL");
 return passed ? 0 : 1;
+
+async Task AppsAsync()
+{
+    using AppLoadService apps = new(SoundUsers.ProcessIds);
+    TaskCompletionSource looked = new();
+    apps.Changed += () => looked.TrySetResult();
+    apps.Look();
+    await looked.Task;
+    List<double> costs = [];
+    for (int i = 0; i < 20; i++)
+    {
+        await Task.Delay(750);
+        TimeSpan before = Environment.CpuUsage.TotalTime;
+        looked = new();
+        apps.Look();
+        await looked.Task;
+        costs.Add((Environment.CpuUsage.TotalTime - before).TotalMilliseconds);
+    }
+
+    Console.WriteLine($"  processor time of each look, in ms: {string.Join(" ", costs.Select(c => c.ToString("0")))}");
+    foreach (BusyApp app in apps.Busiest)
+    {
+        Console.WriteLine($"  {app.Name}: {app.Cores:0%} of a core, {AppLoad.Describe(app.Cores)}, {(AppLoad.CanReopen(app.Path) ? "can be reopened" : "cannot be reopened")}");
+    }
+
+    Console.WriteLine($"  using sound: {SoundUsers.ProcessIds().Count} programs");
+    Check("no app twice", apps.Busiest.DistinctBy(a => a.Path).Count() == apps.Busiest.Count);
+}
 
 void Check(string name, bool ok, string detail = "")
 {

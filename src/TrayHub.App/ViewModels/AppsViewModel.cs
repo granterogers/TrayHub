@@ -1,0 +1,222 @@
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using TrayHub.Core;
+
+namespace TrayHub.App.ViewModels;
+
+public sealed partial class AppRow(string key, string name) : ObservableObject
+{
+    public string Key { get; } = key;
+
+    public string Name { get; } = name;
+
+    /// <summary>Null for an app that is only listed because it is ticked.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanClose))]
+    public partial string? Path { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Detail), nameof(Hint))]
+    public partial double Cores { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsTicked { get; set; }
+
+    [ObservableProperty]
+    public partial bool CanTick { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanClose))]
+    public partial bool IsClosing { get; set; }
+
+    /// <summary>It stayed when asked to close, so the next press forces it.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Detail), nameof(CloseLabel))]
+    public partial bool IsStubborn { get; set; }
+
+    public bool CanClose => Path is not null && !IsClosing;
+
+    public string Detail => IsStubborn ? "Still open" : Path is null ? "" : AppLoad.Describe(Cores) is { Length: > 0 } busy ? busy : "Quiet";
+
+    public string Hint => Path is null ? Name : $"{Name}: {Cores * 100:0}% of one processor core, on average over the last few minutes";
+
+    public string CloseLabel => IsStubborn ? $"Force {Name} to close" : $"Close {Name}";
+
+    /// <summary>Puts the box back to what is saved, as a click has already changed how it looks.</summary>
+    public void Redraw() => OnPropertyChanged(nameof(IsTicked));
+}
+
+/// <summary>The apps that use the most power, as far as the processor shows, and which of them to close while saving.</summary>
+public sealed partial class AppsViewModel(FlyoutViewModel flyout, IAppLoadService service, IPowerSavingService power) : ObservableObject
+{
+    private const int Most = 5;
+    private bool _matching;
+
+    public ObservableCollection<AppRow> Rows { get; } = [];
+
+    /// <summary>The list is open, in place of the power saving choices.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Arrow))]
+    public partial bool IsOpen { get; private set; }
+
+    public string Arrow => IsOpen ? Glyphs.ChevronUp : Glyphs.ChevronDown;
+
+    /// <summary>The busiest one, shown while the list is closed.</summary>
+    [ObservableProperty]
+    public partial string Summary { get; private set; } = "";
+
+    [ObservableProperty]
+    public partial string Note { get; private set; } = "";
+
+    public void Toggle()
+    {
+        Rows.Clear();
+        IsOpen = !IsOpen;
+        Update();
+    }
+
+    public void Collapse()
+    {
+        IsOpen = false;
+        Rows.Clear();
+    }
+
+    /// <summary>Rows keep their place while the list is open, so that none moves away from under the pointer.</summary>
+    public void Update()
+    {
+        IReadOnlyList<BusyApp> busiest = service.Busiest;
+        Summary = !IsOpen && busiest.Count > 0 ? busiest[0].Name : "";
+        if (!IsOpen)
+        {
+            return;
+        }
+
+        bool installed = power.State != PowerSaving.NotInstalled;
+        IReadOnlyList<AppToClose> ticked = flyout.Settings.CloseToSave ?? [];
+        foreach (BusyApp app in busiest)
+        {
+            string key = AppLoad.KeyOf(app.Path);
+            if (Rows.FirstOrDefault(r => r.Key == key) is null && Rows.Count(r => r.Path is not null) < Most)
+            {
+                Rows.Add(new AppRow(key, app.Name));
+            }
+        }
+
+        foreach (AppToClose app in ticked.Where(t => Rows.All(r => r.Key != t.Key)))
+        {
+            Rows.Add(new AppRow(app.Key, app.Name));
+        }
+
+        foreach (AppRow row in Rows)
+        {
+            BusyApp? app = busiest.FirstOrDefault(a => AppLoad.KeyOf(a.Path) == row.Key);
+            row.Path = app?.Path ?? row.Path;
+            row.Cores = app?.Cores ?? 0;
+            row.IsTicked = ticked.Any(t => t.Key == row.Key);
+            row.CanTick = installed && (row.IsTicked || (row.Path is string path && AppLoad.CanReopen(path)));
+        }
+
+        Note = Rows.Count == 0 ? "No app is keeping the processor busy."
+            : installed ? "Tick an app to close it while power saving is on. It opens again afterwards."
+            : "The apps that keep the processor busiest.";
+    }
+
+    public void SetTicked(AppRow row, bool on)
+    {
+        flyout.SetCloseToSave(new AppToClose(row.Key, row.Name), on);
+        Update();
+        row.Redraw();
+    }
+
+    public async Task CloseAsync(AppRow row)
+    {
+        if (row.Path is not string path || row.IsClosing)
+        {
+            return;
+        }
+
+        row.IsClosing = true;
+        flyout.ClearMessage();
+        CloseOutcome outcome = await service.CloseAsync(path, row.IsStubborn);
+        row.IsClosing = false;
+        if (outcome == CloseOutcome.StillRunning)
+        {
+            flyout.Report(OperationResult.Failure(row.IsStubborn ? $"{row.Name} could not be closed."
+                : $"{row.Name} is still open. Press the X again to force it, which loses anything unsaved in it.", SettingsPage.None));
+            row.IsStubborn = true;
+            return;
+        }
+
+        row.Path = null;
+        row.IsStubborn = false;
+        if (!row.IsTicked)
+        {
+            Rows.Remove(row);
+        }
+
+        flyout.Report(OperationResult.Success($"{row.Name} is closed"));
+        service.Look();
+    }
+
+    /// <summary>
+    /// Closes the ticked apps once power saving is on, and opens them again once it is off, whichever program switched it.
+    /// What was closed is saved, so it also comes back after TrayHub or the PC restarts.
+    /// </summary>
+    public async Task MatchSavingAsync()
+    {
+        if (_matching)
+        {
+            return;   // The loop below looks again before it ends.
+        }
+
+        _matching = true;
+        try
+        {
+            while (true)
+            {
+                if (power.State == PowerSaving.On && flyout.Settings.ClosedToSave is null)
+                {
+                    flyout.SetClosedToSave([]);   // Dealt with, even if nothing is ticked. A box ticked from now on counts next time.
+                    string[] keys = [.. (flyout.Settings.CloseToSave ?? []).Select(t => t.Key)];
+                    if (keys.Length > 0)
+                    {
+                        (IReadOnlyList<ClosedApp> closed, IReadOnlyList<(string Key, CloseOutcome Outcome)> left) = await service.CloseAllAsync(keys);
+                        flyout.SetClosedToSave(closed);
+                        ReportLeft(left);
+                    }
+                }
+                else if (power.State is PowerSaving.Off or PowerSaving.NotInstalled && flyout.Settings.ClosedToSave is IReadOnlyList<ClosedApp> apps)
+                {
+                    flyout.SetClosedToSave(null);
+                    if (apps.Count > 0)
+                    {
+                        await service.ReopenAsync(apps);
+                    }
+                }
+                else
+                {
+                    return;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Apps", "Could not match the apps to power saving", ex);
+        }
+        finally
+        {
+            _matching = false;
+        }
+    }
+
+    private void ReportLeft(IReadOnlyList<(string Key, CloseOutcome Outcome)> left)
+    {
+        if (left.Count > 0)
+        {
+            string name = flyout.Settings.CloseToSave?.FirstOrDefault(t => t.Key == left[0].Key)?.Name ?? "An app";
+            string who = left.Count > 1 ? $"{name} and {left.Count - 1} more" : name;
+            flyout.ReportOrKeep(OperationResult.Failure(left.All(l => l.Outcome == CloseOutcome.UsingSound)
+                ? $"Left open because of sound or a call: {who}." : $"Still open, perhaps to ask about unsaved work: {who}.", SettingsPage.None));
+        }
+    }
+}

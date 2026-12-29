@@ -21,5 +21,15 @@ public sealed partial class PowerPage : UserControl
         await Model.Power.SetOptionAsync((PowerOptionRow)box.DataContext, box.IsChecked == true);
     }
 
+    private void OnApps(object sender, RoutedEventArgs e) => Model.Apps.Toggle();
+
+    private void OnAppTick(object sender, RoutedEventArgs e)
+    {
+        CheckBox box = (CheckBox)sender;
+        Model.Apps.SetTicked((AppRow)box.DataContext, box.IsChecked == true);
+    }
+
+    private async void OnAppClose(object sender, RoutedEventArgs e) => await Model.Apps.CloseAsync((AppRow)((Button)sender).DataContext);
+
     private void OnTravelMode(object sender, RoutedEventArgs e) => Model.OpenSettings(SettingsPage.TravelMode);
 }

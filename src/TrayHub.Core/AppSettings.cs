@@ -9,11 +9,13 @@ namespace TrayHub.Core;
 /// <param name="TrayIcon">What the tray icon shows.</param>
 /// <param name="NoAutoSwitch">Wi-Fi networks, by SSID, that auto-switching neither joins nor leaves.</param>
 /// <param name="HoverOff">Lines left out of the panel over the tray icon, or null for <see cref="HoverOffAtFirst"/>.</param>
+/// <param name="CloseToSave">Apps to close while power is being saved.</param>
+/// <param name="ClosedToSave">Those closed at the moment, to be opened again. Null while power is not being saved.</param>
 /// <param name="Names">The user's own names, by device ID, or by <see cref="WifiKey"/> for Wi-Fi networks.</param>
 public sealed record AppSettings(IReadOnlyList<string>? Hidden = null, IReadOnlyDictionary<string, string>? Names = null, bool StrongestWifi = false,
     IReadOnlyList<string>? AutoOutput = null, int Opacity = AppSettings.DefaultOpacity, bool LiveLevels = true,
     TrayIconKind TrayIcon = TrayIconKind.Battery, IReadOnlyList<string>? NoAutoSwitch = null,
-    IReadOnlyList<HoverKind>? HoverOff = null)
+    IReadOnlyList<HoverKind>? HoverOff = null, IReadOnlyList<AppToClose>? CloseToSave = null, IReadOnlyList<ClosedApp>? ClosedToSave = null)
 {
     public const int DefaultOpacity = 80;
 
@@ -37,6 +39,12 @@ public sealed record AppSettings(IReadOnlyList<string>? Hidden = null, IReadOnly
     {
         IEnumerable<string> others = (NoAutoSwitch ?? []).Where(x => x != ssid);
         return this with { NoAutoSwitch = [.. use ? others : others.Append(ssid)] };
+    }
+
+    public AppSettings WithCloseToSave(AppToClose app, bool close)
+    {
+        IEnumerable<AppToClose> others = (CloseToSave ?? []).Where(a => a.Key != app.Key);
+        return this with { CloseToSave = [.. close ? others.Append(app) : others] };
     }
 
     // The least useful line for most people, in a list that is long already.

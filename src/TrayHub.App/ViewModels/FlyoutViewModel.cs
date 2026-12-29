@@ -53,6 +53,8 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
     private readonly IWifiService _wifi;
     private readonly IBrightnessService _brightness;
     private readonly IPowerSavingService _power;
+    private readonly IAppLoadService _apps;
+    private readonly DispatcherQueueTimer _appCheck;
     private readonly DispatcherQueueTimer _liveCheck;
     private readonly DispatcherQueueTimer _levelTimer;
     private long _levelsShown;
@@ -66,9 +68,9 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
     private SettingsPage _messageSettings;
     private OperationResult? _missed;
 
-    public FlyoutViewModel(ISoundService sound, IBluetoothService bluetooth, IWifiService wifi, IBrightnessService brightness, IPowerSavingService power)
+    public FlyoutViewModel(ISoundService sound, IBluetoothService bluetooth, IWifiService wifi, IBrightnessService brightness, IPowerSavingService power, IAppLoadService apps)
     {
-        (_sound, _bluetooth, _wifi, _brightness, _power) = (sound, bluetooth, wifi, brightness, power);
+        (_sound, _bluetooth, _wifi, _brightness, _power, _apps) = (sound, bluetooth, wifi, brightness, power, apps);
         Settings = AppSettings.Load(AppSettings.DefaultPath);
         MarkTrayChoice();
         foreach (HoverChoice choice in HoverChoices)
@@ -82,6 +84,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         Wifi = new WifiViewModel(this, wifi);
         Brightness = new BrightnessViewModel(brightness);
         Power = new PowerSavingViewModel(this, power);
+        Apps = new AppsViewModel(this, apps, power);
         Page = FlyoutPage.Home;
         Message = "";
         sound.Changed += FollowHeadsets;
@@ -90,6 +93,8 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         wifi.Changed += Follow(Wifi.Update);
         brightness.Changed += Follow(Brightness.Update);
         power.Changed += Follow(Power.Update);
+        power.Changed += () => _dispatcher.TryEnqueue(() => _ = Apps.MatchSavingAsync());   // Open or not.
+        apps.Changed += Follow(Apps.Update);
 
         // Neither the brightness keys, the Wi-Fi signal nor Travel Mode announce changes here, so look while the flyout is open.
         _liveCheck = _dispatcher.CreateTimer();
@@ -102,6 +107,23 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
             if (++_liveChecks % 4 == 0)
             {
                 _wifi.Refresh();   // Every two seconds.
+                if (Page == FlyoutPage.Power)
+                {
+                    _apps.Look();
+                }
+            }
+        };
+
+        // One look a minute is what makes the list right the moment it opens.
+        _appCheck = _dispatcher.CreateTimer();
+        _appCheck.Interval = TimeSpan.FromMinutes(1);
+        _appCheck.Tick += (_, _) =>
+        {
+            _apps.Look();
+            if (Settings.ClosedToSave is not null || Settings.CloseToSave is { Count: > 0 })
+            {
+                _ = Apps.MatchSavingAsync();
+                _power.Refresh();   // Travel Mode may have switched by itself.
             }
         };
 
@@ -179,6 +201,8 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
     public BrightnessViewModel Brightness { get; }
 
     public PowerSavingViewModel Power { get; }
+
+    public AppsViewModel Apps { get; }
 
     public AppSettings Settings { get; private set; }
 
@@ -406,6 +430,18 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         Settings.Save(AppSettings.DefaultPath);
     }
 
+    public void SetCloseToSave(AppToClose app, bool on)
+    {
+        Settings = Settings.WithCloseToSave(app, on);
+        Settings.Save(AppSettings.DefaultPath);
+    }
+
+    public void SetClosedToSave(IReadOnlyList<ClosedApp>? closed)
+    {
+        Settings = Settings with { ClosedToSave = closed };
+        Settings.Save(AppSettings.DefaultPath);
+    }
+
     public string NameFor(string id, string original) => Settings.NameFor(id, original);
 
     public void SetName(string id, string original, string name)
@@ -437,6 +473,9 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         _bluetooth.Start();
         _wifi.Start();
         _brightness.Refresh();
+        _power.Refresh();
+        _apps.Look();
+        _appCheck.Start();
         _wifi.SetAutoSwitch(Settings.StrongestWifi, AutoSwitchUses, _power.IsSaving);
     }
 
@@ -448,6 +487,8 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         _bluetooth.Dispose();
         _wifi.Dispose();
         _liveCheck.Stop();
+        _appCheck.Stop();
+        _apps.Dispose();
         _brightness.Dispose();
         _power.Dispose();
     }
@@ -493,6 +534,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         Wifi.Update();
         Brightness.Update();
         Power.Update();
+        Apps.Update();
     }
 
     /// <summary>Opens a panel, or closes it if it is already open.</summary>
@@ -509,9 +551,17 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
             // The first scan can bring up the Windows location prompt, which makes sense only from here.
             _ = _wifi.ScanAsync();
         }
+        else if (page == FlyoutPage.Power)
+        {
+            _apps.Look();
+        }
     }
 
-    private void StopChoosing() => Output.IsChoosing = Input.IsChoosing = Bluetooth.IsChoosing = IsPickingTray = IsPickingHover = IsPickingPower = false;
+    private void StopChoosing()
+    {
+        Output.IsChoosing = Input.IsChoosing = Bluetooth.IsChoosing = IsPickingTray = IsPickingHover = IsPickingPower = false;
+        Apps.Collapse();
+    }
 
     /// <summary>Failures show in the flyout; successes are visible in the rows, so they are only spoken.</summary>
     public void Report(OperationResult result)
@@ -531,6 +581,19 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         MessageAction = result.Settings == SettingsPage.TravelMode ? "See Travel Mode" : "Open settings";
         MessageHasSettings = result.Settings != SettingsPage.None;
         Message = result.Message;
+    }
+
+    /// <summary>For something the user did not just ask for. Nobody may be looking, so it is kept until the flyout next opens.</summary>
+    public void ReportOrKeep(OperationResult result)
+    {
+        if (_isOpen)
+        {
+            Report(result);
+        }
+        else
+        {
+            _missed = result;
+        }
     }
 
     public void ClearMessage() => Message = "";
@@ -618,18 +681,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
                 if (result is { Succeeded: false })
                 {
                     result = result with { Message = result.Message.Replace(headset.Name, settings.NameFor(headset.Id, headset.Name)) };
-                    _dispatcher.TryEnqueue(() =>
-                    {
-                        // Nobody may be looking, so keep a failure until the flyout next opens.
-                        if (_isOpen)
-                        {
-                            Report(result);
-                        }
-                        else
-                        {
-                            _missed = result;
-                        }
-                    });
+                    _dispatcher.TryEnqueue(() => ReportOrKeep(result));
                 }
             }
         }
