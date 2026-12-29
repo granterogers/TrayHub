@@ -84,9 +84,9 @@ One click on the sun or moon switches Windows and your apps together. TrayHub fo
 </tr>
 <tr>
 <td width="50%" valign="top">
-<img src="docs/images/power.webp" alt="The power saving panel, switched on, with a tick box for each thing it changes">
+<img src="docs/images/power.webp" alt="The power saving panel with a tick box for each thing it changes, and its list of the busiest apps with two ticked">
 <h3>🍃 Power saving</h3>
-One switch stretches the battery, then puts your own settings back. Tick what it may change: Wi-Fi, Bluetooth, the screen, the processor and more. It works through <a href="https://github.com/granterogers/EnergySaverSwitch">Travel Mode</a>, a separate program.
+One switch stretches the battery, then puts your own settings back. Tick what it may change: Wi-Fi, Bluetooth, the screen, the processor and more. It also finds the apps that drain the battery, and can close them for you meanwhile. It works through <a href="https://github.com/granterogers/EnergySaverSwitch">Travel Mode</a>, a separate program.
 </td>
 <td width="50%" valign="top">
 <img src="docs/images/menu.webp" alt="The right-click menu, and the same menu with the power saving choices open">
@@ -163,6 +163,13 @@ Right-click the icon and open "Hover summary". Download speed is off to begin wi
 Click the leaf, then the switch at the top of its panel. The leaf is lit while power is being saved, and TrayHub rests its switching between Wi-Fi networks meanwhile.
 
 The tick boxes choose what changes. They are also in the right-click menu, under "Power saving". A box you change while power saving is on takes effect straight away. This needs [Travel Mode](https://github.com/granterogers/EnergySaverSwitch) 0.10 or newer installed.
+
+**Busiest apps**, at the bottom of the panel, lists what keeps the processor busy, averaged over the last few minutes so that a short burst doesn't count.
+
+- **Tick an app** to close it whenever power saving turns on. It opens again when power saving turns off.
+- **Press its X** to close it now. If it stays open, a second press forces it.
+- Ticked apps are asked to close, never forced. One that is using sound, as in a call, or asks about unsaved work is left open, and TrayHub tells you.
+- Windows' own programs are never listed.
 
 > **To begin with, it turns Wi-Fi and Bluetooth off, including a Bluetooth mouse or keyboard.** Untick those two to keep them.
 </details>

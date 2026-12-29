@@ -50,7 +50,7 @@
                     <DataTemplate x:DataType="vm:AppRow">
                         <Grid ColumnSpacing="8" Padding="8,1" MinHeight="36" Background="Transparent" ToolTipService.ToolTip="{x:Bind Hint, Mode=OneWay}">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="20" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="36" />

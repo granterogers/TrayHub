@@ -59,6 +59,8 @@ return passed ? 0 : 1;
 
 async Task AppsAsync()
 {
+    using SoundService sound = new();   // Runs in the same program there too, and shares objects with the check for sound.
+    sound.Start();
     using AppLoadService apps = new(SoundUsers.ProcessIds);
     TaskCompletionSource looked = new();
     apps.Changed += () => looked.TrySetResult();

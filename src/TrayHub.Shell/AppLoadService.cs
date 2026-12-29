@@ -52,7 +52,7 @@ public sealed class AppLoadService(Func<IReadOnlyCollection<int>> usingSound) : 
 
     public Task<(IReadOnlyList<ClosedApp> Closed, IReadOnlyList<(string Key, CloseOutcome Outcome)> Left)> CloseAllAsync(IReadOnlyList<string> keys) => Task.Run(() =>
     {
-        IReadOnlyCollection<int> sound = SoundUsers();
+        IReadOnlyCollection<int> sound = usingSound();   // If this fails nothing closes, as one of them may be in a call.
         var apps = AppLoad.Group(Running())
             .GroupBy(g => g[0].Path, StringComparer.OrdinalIgnoreCase)
             .Where(g => keys.Contains(AppLoad.KeyOf(g.Key)))
@@ -230,19 +230,6 @@ public sealed class AppLoadService(Func<IReadOnlyCollection<int>> usingSound) : 
         {
             ((List<nint>)GCHandle.FromIntPtr(parameter).Target!).Add(window);
             return 1;
-        }
-    }
-
-    private IReadOnlyCollection<int> SoundUsers()
-    {
-        try
-        {
-            return usingSound();
-        }
-        catch (COMException ex)
-        {
-            Log.Error(Area, "Could not tell which apps use sound", ex);
-            return [];
         }
     }
 

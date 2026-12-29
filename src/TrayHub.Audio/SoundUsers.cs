@@ -10,7 +10,8 @@ public static class SoundUsers
     public static unsafe IReadOnlyCollection<int> ProcessIds()
     {
         HashSet<int> found = [];
-        IMMDeviceEnumerator enumerator = (IMMDeviceEnumerator)new MMDeviceEnumerator();
+        // By class ID, for the reason given in SoundService.
+        IMMDeviceEnumerator enumerator = (IMMDeviceEnumerator)Activator.CreateInstance(Type.GetTypeFromCLSID(typeof(MMDeviceEnumerator).GUID)!)!;
         try
         {
             enumerator.EnumAudioEndpoints(EDataFlow.eAll, DEVICE_STATE.DEVICE_STATE_ACTIVE, out IMMDeviceCollection devices);

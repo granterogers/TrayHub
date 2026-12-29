@@ -22,7 +22,7 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 
 | Check | Result |
 |---|---|
-| Unit tests | Pass: 175 of 175 (2026-12-29) |
+| Unit tests | Pass: 185 of 185 (2026-12-29) |
 | Flyout opens and closes from the icon messages, menu, second launch, Exit | Pass, using simulated icon messages |
 | Closes when another window takes focus | Pass |
 | Home, sound output, Bluetooth, Wi-Fi and menu pages | Pass in the dark theme at 125% |
@@ -109,6 +109,8 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 
 - The power saving tick boxes edit Travel Mode's `config.json` as its own window does (`TravelModeConfig`), then send "reload". A format 3 or 4 file is upgraded to 5 on the first change, with Travel Mode's own steps, because it would otherwise repeat them on every load and tick boxes again. Other formats, and Travel Mode before 0.10, are left alone. The user does not want Travel Mode's own window opened from here.
 - The README's pictures come from a separate test copy with made-up devices, which draws each page with `RenderTargetBitmap` at three times the size. `docs/images/panels.png` is the banner, and keeps that name because every release's notes link to it.
+- Busiest apps: `AppLoadService` looks once a minute, and every two seconds while the power panel is open. Listing processes with their details costs about 45 ms here, so programs stay open between looks and only their times are read, which is too little to measure.
+- Closing asks in two steps: WM_CLOSE to visible windows, then, only if no window is left, the Restart Manager without force, for apps that hide beside the clock. Only a second press of the X ends a program. Ticks are kept by `AppLoad.KeyOf`, as many apps have their version in the folder name. What was closed is in settings.json, so it reopens after a restart too.
 - Power saving switches the separate Travel Mode program and changes no setting itself, as two programs saving "the user's own" values would lose the real ones. `TravelModeClient` is copied from that project, with the owner's approval. Its state file must be opened with `FileShare.Delete`, or Travel Mode cannot save. The state is read only while the flyout is open, and once a minute before a Wi-Fi scan if auto-switching is on.
 - Brightness uses Windows' `\\.\LCD` interface, not WMI, and sets the plugged-in and battery levels together. Windows can lose changes that come close together, so `BrightnessService` spaces them out and checks the result.
 

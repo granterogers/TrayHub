@@ -11,6 +11,7 @@ Record results in `PROGRESS.md` with the Windows build, which every spike prints
 | Headset takes the sound | `dotnet run --project tests/LiveCheck -- arrival "<name>"` | Moves the sound to that headset. Turn it on first, not yet connected |
 | Headset, 10 cycles | `dotnet run --project tests/LiveCheck -- headset "<name>"` | Connects and disconnects that headset. Turn it on first |
 | Bluetooth batteries | `dotnet run --project tests/LiveCheck -- battery` | None |
+| Busiest apps | `dotnet run --project tests/LiveCheck -- apps` | None |
 | Compare Wi-Fi strengths | `dotnet run --project tests/LiveCheck -- strongest` | None |
 | Auto-switch there and back | `dotnet run --project tests/LiveCheck -- strongest --go` | **Drops Wi-Fi** briefly, twice |
 | Wi-Fi failure and recovery | `dotnet run --project tests/LiveCheck -- wifi --go` | **Drops Wi-Fi** for up to a minute, then reconnects |
@@ -58,6 +59,7 @@ Build first: `dotnet build TrayHub.slnx`
 - [ ] Auto-switch moves to a stronger saved network that Windows has as manual
 - [ ] Multiple monitors
 - [ ] Power saving (TURNS OFF WI-FI AND BLUETOOTH unless they are unticked in the panel): on and off five times; changing a box while it is on; Wi-Fi, Bluetooth and brightness come back; ending TrayHub meanwhile changes nothing
+- [ ] Busiest apps (CLOSES THE TICKED ONES): tick one, switch on and off; one in a call stays open
 - [ ] Brightness: keyboard keys move the slider while the flyout is open; the slider goes away with the lid closed and an external monitor in use
 - [ ] Scaling from 100% to 225%, and 200% text size
 - [ ] Theme changes while the flyout is open

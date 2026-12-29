@@ -202,6 +202,7 @@ public sealed partial class AppsViewModel(FlyoutViewModel flyout, IAppLoadServic
         catch (Exception ex)
         {
             Log.Error("Apps", "Could not match the apps to power saving", ex);
+            flyout.ReportOrKeep(OperationResult.Failure("The apps you ticked could not be closed or opened again.", SettingsPage.None));
         }
         finally
         {
