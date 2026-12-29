@@ -113,6 +113,8 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 - "Internet quality" is response time, not speed. A real speed test would download many megabytes each time and slow everything else down. `ReplyTimer` opens a connection to `www.msftconnecttest.com`, which Windows itself contacts, and uses the middle of the last three times.
 
 ## Findings
+- GitHub's build can enforce compiler rules that the build here does not (CsWinRT1032 stopped 1.8.0, which has a tag but no release). Push app changes to a `ci-*` branch before main.
+- Never pipe `dotnet publish` into `select -First`: it stops the publish part-way and leaves the old app in `dist`.
 - For a network with several access points, Windows lists the best signal in range, not the one in use. The adapter can be on 5 GHz at 24% while the list says 53%. `WifiSwitchRule` compares the listed figures for both networks, because comparing the real one with a listed one would make it switch back and forth.
 - Building `TrayHub.slnx` puts the tests in `bin/x64`, but `dotnet test --project` runs `bin`. Never add `--no-build`, or old tests run.
 - Memory: garbage collector settings and removing the acrylic background made no real difference.
