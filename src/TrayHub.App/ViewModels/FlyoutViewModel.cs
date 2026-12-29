@@ -52,6 +52,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
     private readonly IBluetoothService _bluetooth;
     private readonly IWifiService _wifi;
     private readonly IBrightnessService _brightness;
+    private readonly IPowerSavingService _power;
     private readonly DispatcherQueueTimer _liveCheck;
     private readonly DispatcherQueueTimer _levelTimer;
     private long _levelsShown;
@@ -65,9 +66,9 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
     private SettingsPage _messageSettings;
     private OperationResult? _missed;
 
-    public FlyoutViewModel(ISoundService sound, IBluetoothService bluetooth, IWifiService wifi, IBrightnessService brightness)
+    public FlyoutViewModel(ISoundService sound, IBluetoothService bluetooth, IWifiService wifi, IBrightnessService brightness, IPowerSavingService power)
     {
-        (_sound, _bluetooth, _wifi, _brightness) = (sound, bluetooth, wifi, brightness);
+        (_sound, _bluetooth, _wifi, _brightness, _power) = (sound, bluetooth, wifi, brightness, power);
         Settings = AppSettings.Load(AppSettings.DefaultPath);
         MarkTrayChoice();
         foreach (HoverChoice choice in HoverChoices)
@@ -80,6 +81,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         Bluetooth = new BluetoothViewModel(this, bluetooth);
         Wifi = new WifiViewModel(this, wifi);
         Brightness = new BrightnessViewModel(brightness);
+        Power = new PowerSavingViewModel(this, power);
         Page = FlyoutPage.Home;
         Message = "";
         sound.Changed += FollowHeadsets;
@@ -87,14 +89,16 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         bluetooth.Changed += Follow(Bluetooth.Update);
         wifi.Changed += Follow(Wifi.Update);
         brightness.Changed += Follow(Brightness.Update);
+        power.Changed += Follow(Power.Update);
 
-        // Neither the brightness keys nor the Wi-Fi signal announce changes here, so look while the flyout is open.
+        // Neither the brightness keys, the Wi-Fi signal nor Travel Mode announce changes here, so look while the flyout is open.
         _liveCheck = _dispatcher.CreateTimer();
         _liveCheck.Interval = TimeSpan.FromMilliseconds(500);
         _liveCheck.Tick += (_, _) =>
         {
             Brightness.Update();
             _brightness.Refresh();
+            _power.Refresh();
             if (++_liveChecks % 4 == 0)
             {
                 _wifi.Refresh();   // Every two seconds.
@@ -173,6 +177,8 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
     public WifiViewModel Wifi { get; }
 
     public BrightnessViewModel Brightness { get; }
+
+    public PowerSavingViewModel Power { get; }
 
     public AppSettings Settings { get; private set; }
 
@@ -277,6 +283,9 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial bool MessageHasSettings { get; private set; }
 
+    [ObservableProperty]
+    public partial string MessageAction { get; private set; } = "";
+
     public bool HasMessage => Message.Length > 0;
 
     /// <summary>The panel still in view. While one closes, this lags behind <see cref="Page"/> until it has faded.</summary>
@@ -324,7 +333,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
             {
                 Settings = Settings with { StrongestWifi = value };
                 Settings.Save(AppSettings.DefaultPath);
-                _wifi.SetAutoSwitch(value, AutoSwitchUses);
+                _wifi.SetAutoSwitch(value, AutoSwitchUses, _power.IsSaving);
                 OnPropertyChanged();
             }
         }
@@ -414,7 +423,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         _bluetooth.Start();
         _wifi.Start();
         _brightness.Refresh();
-        _wifi.SetAutoSwitch(Settings.StrongestWifi, AutoSwitchUses);
+        _wifi.SetAutoSwitch(Settings.StrongestWifi, AutoSwitchUses, _power.IsSaving);
     }
 
     public void Dispose()
@@ -426,6 +435,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         _wifi.Dispose();
         _liveCheck.Stop();
         _brightness.Dispose();
+        _power.Dispose();
     }
 
     /// <summary>Brings every section up to date. While closed, changes are ignored so the app stays idle.</summary>
@@ -436,6 +446,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         UpdateAll();
         _ = _bluetooth.RefreshBatteriesAsync();
         _brightness.Refresh();
+        _power.Refresh();
         _wifi.Refresh();
         _liveCheck.Start();
         MeasureLevels(Settings.LiveLevels);
@@ -467,6 +478,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         Bluetooth.Update();
         Wifi.Update();
         Brightness.Update();
+        Power.Update();
     }
 
     /// <summary>Opens a panel, or closes it if it is already open.</summary>
@@ -502,6 +514,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         }
 
         _messageSettings = result.Settings;
+        MessageAction = result.Settings == SettingsPage.TravelMode ? "See Travel Mode" : "Open settings";
         MessageHasSettings = result.Settings != SettingsPage.None;
         Message = result.Message;
     }
@@ -511,15 +524,35 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
     public void OpenMessageSettings() => OpenSettings(_messageSettings);
 
     // Source: https://learn.microsoft.com/en-us/windows/apps/develop/launch/launch-settings
-    public void OpenSettings(SettingsPage page) => Launch(page switch
+    public void OpenSettings(SettingsPage page)
     {
-        SettingsPage.Bluetooth => "ms-settings:bluetooth",
-        SettingsPage.Wifi => "ms-settings:network-wifi",
-        SettingsPage.Sound => "ms-settings:sound",
-        SettingsPage.Location => "ms-settings:privacy-location",
-        SettingsPage.AvailableNetworks => "ms-availablenetworks:",
-        _ => "ms-settings:network-status",
-    }, page == SettingsPage.AvailableNetworks ? "ms-settings:network-wifi" : null);
+        if (page == SettingsPage.PowerSaving)
+        {
+            OpenPowerSaving();
+            return;
+        }
+
+        Launch(page switch
+        {
+            SettingsPage.Bluetooth => "ms-settings:bluetooth",
+            SettingsPage.Wifi => "ms-settings:network-wifi",
+            SettingsPage.Sound => "ms-settings:sound",
+            SettingsPage.Location => "ms-settings:privacy-location",
+            SettingsPage.AvailableNetworks => "ms-availablenetworks:",
+            SettingsPage.TravelMode => "https://github.com/granterogers/EnergySaverSwitch",
+            _ => "ms-settings:network-status",
+        }, page == SettingsPage.AvailableNetworks ? "ms-settings:network-wifi" : null);
+    }
+
+    private async void OpenPowerSaving()
+    {
+        CloseRequested?.Invoke();
+        OperationResult result = await _power.OpenSettingsAsync();
+        if (!result.Succeeded)
+        {
+            _missed = result;   // The flyout has closed, so show it next time.
+        }
+    }
 
     public async void Launch(string uri, string? fallback = null)
     {

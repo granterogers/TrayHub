@@ -2,6 +2,7 @@
 using TrayHub.Audio;
 using TrayHub.Bluetooth;
 using TrayHub.Core;
+using TrayHub.Shell;
 using TrayHub.Wifi;
 
 Log.Folder = Path.Combine(AppContext.BaseDirectory, "logs");
@@ -27,6 +28,9 @@ switch (args.FirstOrDefault())
     case "strongest":
         await StrongestAsync(args.Contains("--go"));
         break;
+    case "power":
+        await PowerAsync(args.Contains("--go"));
+        break;
     case "wifi" when args.Contains("--go"):
         await WifiAsync();
         break;
@@ -39,6 +43,8 @@ switch (args.FirstOrDefault())
             battery                  Show the battery of each connected Bluetooth device. Changes nothing
             strongest                Compare the networks auto-switching may use. Changes nothing
             strongest --go           DROPS WI-FI briefly: moves to the strongest other one, then comes back
+            power                    Show whether power saving is on. Changes nothing
+            power --go               MAY TURN OFF WI-FI AND BLUETOOTH: switches Travel Mode on and off five times
             wifi --go                DROPS WI-FI for up to a minute. Checks failure clean-up and reconnecting
             """);
         return 2;
@@ -66,6 +72,37 @@ static async Task<bool> UntilAsync(Func<bool> condition, double seconds)
     }
 
     return condition();
+}
+
+async Task PowerAsync(bool go)
+{
+    using PowerSavingService power = new();
+    power.Refresh();
+    await Task.Delay(500);
+    Console.WriteLine($"  {PowerSavingText.Describe(power.State)}");
+    if (!go)
+    {
+        return;
+    }
+
+    if (power.State == PowerSaving.NotInstalled)
+    {
+        OperationResult missing = await power.SetAsync(true);
+        Check("switching without Travel Mode says so", missing is { Succeeded: false, Settings: SettingsPage.TravelMode }, missing.Message);
+        return;
+    }
+
+    Check("starts off", power.State == PowerSaving.Off);
+    for (int round = 1; round <= 5; round++)
+    {
+        foreach (bool on in new[] { true, false })
+        {
+            long started = System.Diagnostics.Stopwatch.GetTimestamp();
+            OperationResult result = await power.SetAsync(on);
+            Check($"round {round}, {(on ? "on" : "off")}", result.Succeeded && power.IsSaving() == on,
+                $"{power.State} in {System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalSeconds:0.0} s {result.Message}");
+        }
+    }
 }
 
 async Task LevelsAsync()

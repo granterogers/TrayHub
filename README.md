@@ -40,6 +40,7 @@ To undo it, turn the mod off. Windhawk works by changing Windows Explorer while 
 - **Hover summary:** hover over the icon for the battery and time left, headphones and other Bluetooth batteries, Wi-Fi, internet quality, volume, and the sound output and input in use. Right-click and open "Hover summary" to choose the lines, including download speed. Nothing is measured until you hover.
 - **Headphone battery warning:** Windows notifies you once when connected headphones fall below 20%, whichever tray icon you chose. TrayHub checks once a minute. You won't see it while Do not disturb is on. To stop it, turn TrayHub off under Settings > System > Notifications.
 - **Volume:** scroll the mouse wheel over either level.
+- **Power saving:** the leaf switches [Travel Mode](https://github.com/granterogers/EnergySaverSwitch) on and off, and is lit while it saves. It needs that separate program. By default Travel Mode turns Wi-Fi and Bluetooth off, including a Bluetooth mouse or keyboard. To choose what it does, right-click the tray icon and open "Power saving settings". While it is on, TrayHub rests its switching between Wi-Fi networks.
 - **Brightness:** drag or scroll the bottom slider. It controls the built-in screen only.
 - **Strongest Wi-Fi:** tick "Auto-switch to strongest network" on the Wi-Fi page. It moves only between saved networks, when another is clearly stronger for two checks a minute apart. To leave one out, such as a phone's hotspot, click it and untick "Use for auto-switch".
 - **Right-click** for Windows settings, "Start with Windows" and Exit.

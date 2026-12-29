@@ -57,6 +57,7 @@ Build first: `dotnet build TrayHub.slnx`
 - [ ] Headphone battery: the icon matches the headphones, and a notification comes once below 20%
 - [ ] Auto-switch moves to a stronger saved network that Windows has as manual
 - [ ] Multiple monitors
+- [ ] Power saving (TURNS OFF WI-FI AND BLUETOOTH unless they are unticked in Travel Mode): on and off five times, with Travel Mode's window agreeing; Wi-Fi, Bluetooth and brightness come back; ending TrayHub meanwhile changes nothing
 - [ ] Brightness: keyboard keys move the slider while the flyout is open; the slider goes away with the lid closed and an external monitor in use
 - [ ] Scaling from 100% to 225%, and 200% text size
 - [ ] Theme changes while the flyout is open

@@ -32,7 +32,7 @@ public partial class App : Application
         SoundService sound = new();
         WifiService wifi = new();
         BluetoothService bluetooth = new();
-        _model = new FlyoutViewModel(sound, bluetooth, wifi, new BrightnessService());
+        _model = new FlyoutViewModel(sound, bluetooth, wifi, new BrightnessService(), new PowerSavingService());
         _tray = new TrayIcon("TrayHub", light => Path.Combine(AppContext.BaseDirectory, "Assets", light ? "tray-light.ico" : "tray-dark.ico"));
         _window = new FlyoutWindow(_model, _tray);
         _hover = new HoverWindow(_model, _tray, sound, wifi, bluetooth);

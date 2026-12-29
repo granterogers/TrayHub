@@ -66,7 +66,7 @@
             <InfoBar IsOpen="{x:Bind Model.HasMessage, Mode=OneWay}" Message="{x:Bind Model.Message, Mode=OneWay}"
                      Severity="Warning" Margin="8,4,8,0" CloseButtonClick="OnMessageClosed">
                 <InfoBar.ActionButton>
-                    <Button Content="Open settings" Click="OnMessageSettings" Visibility="{x:Bind Model.MessageHasSettings, Mode=OneWay}" />
+                    <Button Content="{x:Bind Model.MessageAction, Mode=OneWay}" Click="OnMessageSettings" Visibility="{x:Bind Model.MessageHasSettings, Mode=OneWay}" />
                 </InfoBar.ActionButton>
             </InfoBar>
         </StackPanel>

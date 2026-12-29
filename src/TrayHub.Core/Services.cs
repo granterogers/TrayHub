@@ -66,6 +66,7 @@ public interface IWifiService : IStateService<WifiState>
     /// <summary>
     /// While on, scans once a minute and moves to a clearly stronger network, but only between saved ones
     /// that <paramref name="mayUse"/> allows by SSID. It is called on a background thread.
+    /// It does nothing for as long as <paramref name="isResting"/> says so, also asked on a background thread.
     /// </summary>
-    void SetAutoSwitch(bool on, Func<string, bool> mayUse);
+    void SetAutoSwitch(bool on, Func<string, bool> mayUse, Func<bool> isResting);
 }

@@ -191,7 +191,7 @@ public sealed class WifiService : IWifiService
         return OperationResult.Success($"{profile} forgotten");
     });
 
-    public void SetAutoSwitch(bool on, Func<string, bool> mayUse)
+    public void SetAutoSwitch(bool on, Func<string, bool> mayUse, Func<bool> isResting)
     {
         _autoSwitch?.Cancel();
         _autoSwitch = null;
@@ -199,7 +199,7 @@ public sealed class WifiService : IWifiService
         {
             _worker.Post(() => _rule = new WifiSwitchRule());
             _autoSwitch = new CancellationTokenSource();
-            _ = FollowStrongestAsync(mayUse, _autoSwitch.Token);
+            _ = FollowStrongestAsync(mayUse, isResting, _autoSwitch.Token);
         }
     }
 
@@ -271,7 +271,7 @@ public sealed class WifiService : IWifiService
 
     private static TimeSpan Now => TimeSpan.FromMilliseconds(Environment.TickCount64);
 
-    private async Task FollowStrongestAsync(Func<string, bool> mayUse, CancellationToken stop)
+    private async Task FollowStrongestAsync(Func<string, bool> mayUse, Func<bool> isResting, CancellationToken stop)
     {
         using PeriodicTimer timer = new(CheckEvery);
         try
@@ -280,6 +280,11 @@ public sealed class WifiService : IWifiService
             {
                 try
                 {
+                    if (isResting())
+                    {
+                        continue;
+                    }
+
                     WifiSwitchView? view = await CompareAsync(mayUse);
                     WifiSwitchOption? target = await _worker.Run(() => _rule.Next(Now, view));
                     if (view is null || target is null || stop.IsCancellationRequested)

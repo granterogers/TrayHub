@@ -46,6 +46,8 @@ public sealed partial class MenuPage : UserControl
 
     private void OnSound(object sender, RoutedEventArgs e) => Model.OpenSettings(SettingsPage.Sound);
 
+    private void OnPower(object sender, RoutedEventArgs e) => Model.OpenSettings(SettingsPage.PowerSaving);
+
     private void OnStart(object sender, RoutedEventArgs e) => Model.StartsWithWindows = !Model.StartsWithWindows;
 
     private void OnTray(object sender, RoutedEventArgs e) => Model.IsPickingTray = !Model.IsPickingTray;

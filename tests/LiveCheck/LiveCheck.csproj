@@ -5,6 +5,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\TrayHub.Audio\TrayHub.Audio.csproj" />
     <ProjectReference Include="..\..\src\TrayHub.Bluetooth\TrayHub.Bluetooth.csproj" />
+    <ProjectReference Include="..\..\src\TrayHub.Shell\TrayHub.Shell.csproj" />
     <ProjectReference Include="..\..\src\TrayHub.Wifi\TrayHub.Wifi.csproj" />
   </ItemGroup>
 </Project>
