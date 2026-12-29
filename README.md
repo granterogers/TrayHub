@@ -29,7 +29,7 @@ To undo it, turn the mod off. Windhawk works by changing Windows Explorer while 
 - **Hide or rename devices:** on a sound page click the pencil beside a device, or on the Bluetooth page "Edit devices". Untick a device to hide it, or type a new name. Clear the name to get the original back. For a Wi-Fi network, click it and then the pencil. Names apply only inside TrayHub.
 - **Light and dark mode:** click the sun or moon to switch Windows and your apps to the other one.
 - **Send sound to a headset when it connects:** on the Bluetooth page click "Edit devices" and tick "Play sound here when it connects" under it. Your microphone stays as it was. Programs that listen all the time can make a Bluetooth headset sound poor, because using its microphone drops it to call quality. If that happens, choose another microphone in that program.
-- **Tray icon:** right-click it and open "Tray icon" to choose what it shows. Hover over it for the exact figure.
+- **Tray icon:** right-click it and open "Tray icon" to choose what it shows. Each choice has a picture of its icon. Hover over it for the exact figure.
   - Unplug the PC and the icon changes to the battery by itself, then back when you plug it in. Pick another while unplugged and it stays.
   - **Battery:** the percentage, on a battery that goes from green when full to red when empty, with a bolt when plugged in.
   - **Headphone battery:** the same colours for your Bluetooth headphones. Grey when none are connected, or they don't report it.

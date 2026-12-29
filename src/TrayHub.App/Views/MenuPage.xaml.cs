@@ -11,9 +11,31 @@ public sealed partial class MenuPage : UserControl
     {
         Model = model;
         InitializeComponent();
+        Loaded += (_, _) => DrawPictures();   // Each time the menu opens, as the screen's scale may have changed.
+        model.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(FlyoutViewModel.IsLight))
+            {
+                DrawPictures();
+            }
+        };
     }
 
     public FlyoutViewModel Model { get; }
+
+    private void DrawPictures()
+    {
+        if (XamlRoot is null)
+        {
+            return;   // Not on show, so Loaded will do it.
+        }
+
+        const double Dips = 20;   // As in the page.
+        foreach (TrayChoice choice in Model.TrayChoices)
+        {
+            choice.DrawPicture((int)Math.Round(Dips * XamlRoot.RasterizationScale), Model.IsLight);
+        }
+    }
 
     private void OnBluetooth(object sender, RoutedEventArgs e) => Model.OpenSettings(SettingsPage.Bluetooth);
 

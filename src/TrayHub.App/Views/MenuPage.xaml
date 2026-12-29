@@ -71,15 +71,17 @@
         <ItemsControl ItemsSource="{x:Bind Model.TrayChoices}" IsTabStop="False" Visibility="{x:Bind Model.IsPickingTray, Mode=OneWay}">
             <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:TrayChoice">
-                    <Button Style="{StaticResource RowButtonStyle}" MinHeight="30" Padding="36,2,8,2" Click="OnTrayChoice" ToolTipService.ToolTip="{x:Bind Hint}"
+                    <Button Style="{StaticResource RowButtonStyle}" MinHeight="32" Padding="20,2,8,2" Click="OnTrayChoice" ToolTipService.ToolTip="{x:Bind Hint}"
                             AutomationProperties.Name="{x:Bind vm:Say.OnOff(Name, IsChosen), Mode=OneWay}">
-                        <Grid ColumnSpacing="12">
+                        <Grid ColumnSpacing="10">
                             <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="{x:Bind Name}" Style="{StaticResource NameTextStyle}" />
-                            <FontIcon Grid.Column="1" Style="{StaticResource GlyphStyle}" FontSize="12" Glyph="&#xE73E;" Visibility="{x:Bind IsChosen, Mode=OneWay}" />
+                            <Image Width="20" Height="20" Source="{x:Bind Picture, Mode=OneWay}" AutomationProperties.AccessibilityView="Raw" />
+                            <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{x:Bind Name}" Style="{StaticResource NameTextStyle}" />
+                            <FontIcon Grid.Column="2" Style="{StaticResource GlyphStyle}" FontSize="12" Glyph="&#xE73E;" Visibility="{x:Bind IsChosen, Mode=OneWay}" />
                         </Grid>
                     </Button>
                 </DataTemplate>

@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.UI.Dispatching;
+using Microsoft.UI.Xaml.Media;
 using TrayHub.Core;
 using TrayHub.Shell;
 
@@ -9,7 +10,8 @@ namespace TrayHub.App.ViewModels;
 public enum FlyoutPage { Home, Bluetooth, Wifi, Output, Input, Menu }
 
 /// <summary>One thing the tray icon can show.</summary>
-public sealed partial class TrayChoice(TrayIconKind kind, string name, string hint) : ObservableObject
+/// <param name="example">A typical reading, or null for the battery, to show what the icon looks like.</param>
+public sealed partial class TrayChoice(TrayIconKind kind, string name, string hint, TrayReading? example) : ObservableObject
 {
     public TrayIconKind Kind { get; } = kind;
 
@@ -19,6 +21,14 @@ public sealed partial class TrayChoice(TrayIconKind kind, string name, string hi
 
     [ObservableProperty]
     public partial bool IsChosen { get; set; }
+
+    [ObservableProperty]
+    public partial ImageSource? Picture { get; private set; }
+
+    /// <summary>Draws the picture with the same code as the tray icon itself.</summary>
+    /// <param name="size">In real pixels, so that it is as sharp as in the tray.</param>
+    public void DrawPicture(int size, bool light) =>
+        Picture = IconPicture.From(example is null ? BatteryIcon.Draw(size, new BatteryState(80, false), light) : StatusIcon.Draw(size, example, light), size);
 }
 
 /// <summary>Owns the services, the current page and the one inline message.</summary>
@@ -150,12 +160,12 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
 
     public TrayChoice[] TrayChoices { get; } =
     [
-        new(TrayIconKind.Battery, "Battery", "How full the battery is, with a bolt when plugged in"),
-        new(TrayIconKind.Headphones, "Headphone battery", "How full your Bluetooth headphones are. Grey when none are connected, or they don't say."),
-        new(TrayIconKind.Wifi, "Wi-Fi signal", "How strong the Wi-Fi signal is, from red to green"),
-        new(TrayIconKind.Internet, "Internet quality", "How quickly the internet answers. Checked every 15 seconds with the Microsoft server that Windows itself uses. Takes next to no data."),
-        new(TrayIconKind.Download, "Download speed", "How fast this PC is downloading at the moment. Grey when it isn't."),
-        new(TrayIconKind.Volume, "Volume", "How loud the sound is set, and whether it is muted"),
+        new(TrayIconKind.Battery, "Battery", "How full the battery is, with a bolt when plugged in", null),
+        new(TrayIconKind.Headphones, "Headphone battery", "How full your Bluetooth headphones are. Grey when none are connected, or they don't say.", TrayReading.Headphones("", 70)),
+        new(TrayIconKind.Wifi, "Wi-Fi signal", "How strong the Wi-Fi signal is, from red to green", TrayReading.Wifi("", 5)),
+        new(TrayIconKind.Internet, "Internet quality", "How quickly the internet answers. Checked every 15 seconds with the Microsoft server that Windows itself uses. Takes next to no data.", TrayReading.Internet(40)),
+        new(TrayIconKind.Download, "Download speed", "How fast this PC is downloading at the moment. Grey when it isn't.", TrayReading.Download(20)),
+        new(TrayIconKind.Volume, "Volume", "How loud the sound is set, and whether it is muted", TrayReading.Volume(70, false)),
     ];
 
     /// <summary>What the tray icon shows. While unplugged that is the battery, unless the user picks something else.</summary>
