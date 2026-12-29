@@ -75,6 +75,8 @@ public sealed partial class FlyoutWindow : Window
 
     public FlyoutViewModel Model { get; }
 
+    public bool IsOpen => _isOpen;
+
     /// <summary>Lays out and draws once, unseen, so the first real opening is as quick as the rest.</summary>
     public void WarmUp()
     {

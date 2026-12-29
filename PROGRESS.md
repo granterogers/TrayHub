@@ -22,7 +22,7 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 
 | Check | Result |
 |---|---|
-| Unit tests | Pass: 134 of 134 (2026-12-29) |
+| Unit tests | Pass: 148 of 148 (2026-12-29) |
 | Flyout opens and closes from the icon messages, menu, second launch, Exit | Pass, using simulated icon messages |
 | Closes when another window takes focus | Pass |
 | Home, sound output, Bluetooth, Wi-Fi and menu pages | Pass in the dark theme at 125% |
@@ -110,6 +110,7 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 - Brightness uses Windows' `\\.\LCD` interface, not WMI, and sets the plugged-in and battery levels together. Windows can lose changes that come close together, so `BrightnessService` spaces them out and checks the result.
 
 - The tray icons are drawn in code as one set: a plain white shape (dark on a light taskbar), one part coloured by level, and one line thickness with round ends. Three fixed colours, as a blend passes through brown. The battery (`BatteryIcon`) is the percentage over a slim bar, with a bolt beside it while charging; at 100% there is no room for the bolt. `IconNumber` starts each digit on a whole pixel, as smoothed uprights blur. The user rejected thin outlines, a shaded upright cylinder, and then chunky digits on top of a coloured battery. Microsoft's own symbols were tried and are too thin at 20 pixels. Windows reports level changes, so nothing polls. PCs without a battery keep the old .ico files.
+- The hover summary is our own window (`HoverWindow`), because Windows' hover text holds only 127 characters. Leaving out `NIF_SHOWTIP` makes Windows send `NIN_POPUPOPEN` and `NIN_POPUPCLOSE` instead of showing its own. The lines are written in `HoverSummary`. Settings keep the lines turned off, so new ones appear by themselves. Nothing is measured while it is hidden.
 - Unplugging shows the battery icon until the PC is plugged in again or the user picks another (`TrayIconChooser`). It never changes the saved choice, and starting on battery changes nothing.
 
 - The other tray icons are drawn by `StatusIcon` in the same style. `TrayStatus` takes only the chosen reading: Wi-Fi every 10 s, internet every 15 s, download every 3 s, and nothing for battery and volume.

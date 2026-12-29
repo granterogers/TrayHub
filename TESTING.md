@@ -52,7 +52,7 @@ Build first: `dotnet build TrayHub.slnx`
 - [ ] Captive portal
 - [ ] Airplane mode
 - [ ] Bluetooth and Wi-Fi switches in the panel title (Bluetooth drops the mouse, Wi-Fi drops the network)
-- [ ] Battery icon: unplug and plug in (the bolt and hover text change), and watch the level fall
+- [ ] Battery icon: unplug and plug in (the bolt and the hover summary change), and watch the level fall
 - [ ] Tray icon: try each choice in the right-click menu; mute the sound and turn Wi-Fi off to see the red cross
 - [ ] Headphone battery: the icon matches the headphones, and a notification comes once below 20%
 - [ ] Auto-switch moves to a stronger saved network that Windows has as manual

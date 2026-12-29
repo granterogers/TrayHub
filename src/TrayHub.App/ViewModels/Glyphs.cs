@@ -23,6 +23,23 @@ public static class Glyphs
     public const string ChevronUp = "\uE70E";
     public const string ChevronDown = "\uE70D";
 
+    public static string For(HoverLine line) => line.Device is DeviceKind device ? For(device) : For(line.Kind);
+
+    // Microsoft names these Battery10, Recent, Globe and Download.
+    public static string For(HoverKind kind) => kind switch
+    {
+        HoverKind.Battery => "\uE83F",
+        HoverKind.TimeLeft => "\uE823",
+        HoverKind.Headphones => For(DeviceKind.Headphones),
+        HoverKind.OtherBatteries => For(DeviceKind.Mouse),
+        HoverKind.Wifi => Wifi,
+        HoverKind.Internet => "\uE774",
+        HoverKind.Download => "\uE896",
+        HoverKind.Volume => Volume,
+        HoverKind.Output => For(DeviceKind.Speaker),
+        _ => Microphone,
+    };
+
     public static string For(DeviceKind kind) => kind switch
     {
         DeviceKind.Headphones => "\uE7F6",

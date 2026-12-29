@@ -29,7 +29,7 @@ To undo it, turn the mod off. Windhawk works by changing Windows Explorer while 
 - **Hide or rename devices:** on a sound page click the pencil beside a device, or on the Bluetooth page "Edit devices". Untick a device to hide it, or type a new name. Clear the name to get the original back. For a Wi-Fi network, click it and then the pencil. Names apply only inside TrayHub.
 - **Light and dark mode:** click the sun or moon to switch Windows and your apps to the other one.
 - **Send sound to a headset when it connects:** on the Bluetooth page click "Edit devices" and tick "Play sound here when it connects" under it. Your microphone stays as it was. Programs that listen all the time can make a Bluetooth headset sound poor, because using its microphone drops it to call quality. If that happens, choose another microphone in that program.
-- **Tray icon:** right-click it and open "Tray icon" to choose what it shows. Each choice has a picture of its icon. Hover over it for the exact figure. The version number is beside "Exit".
+- **Tray icon:** right-click it and open "Tray icon" to choose what it shows. Each choice has a picture of its icon. The version number is beside "Exit".
   - Unplug the PC and the icon changes to the battery by itself, then back when you plug it in. Pick another while unplugged and it stays.
   - **Battery:** the percentage, over a bar that is green, amber at 50% or less, and red at 20% or less, with a bolt while charging. The number turns red too at 10% or less.
   - **Headphone battery:** the same colours for your Bluetooth headphones. Grey when none are connected, or they don't report it.
@@ -37,6 +37,7 @@ To undo it, turn the mod off. Windhawk works by changing Windows Explorer while 
   - **Internet quality:** how quickly the internet answers, from green when quick to red when slow. TrayHub checks every 15 seconds with the Microsoft server that Windows itself uses, only while this icon is chosen. It takes next to no data.
   - **Download speed:** how fast this PC is downloading at the moment, not the fastest it could. Grey when it isn't.
   - **Volume:** how loud the sound is set, and whether it is muted.
+- **Hover summary:** hover over the icon for the battery and time left, headphones and other Bluetooth batteries, Wi-Fi, internet quality, volume, and the sound output and input in use. Right-click and open "Hover summary" to choose the lines, including download speed. Nothing is measured until you hover.
 - **Headphone battery warning:** Windows notifies you once when connected headphones fall below 20%, whichever tray icon you chose. TrayHub checks once a minute. You won't see it while Do not disturb is on. To stop it, turn TrayHub off under Settings > System > Notifications.
 - **Volume:** scroll the mouse wheel over either level.
 - **Brightness:** drag or scroll the bottom slider. It controls the built-in screen only.

@@ -14,6 +14,7 @@ public partial class App : Application
     private FlyoutWindow? _window;
     private FlyoutViewModel? _model;
     private TrayStatus? _status;
+    private HoverWindow? _hover;
 
     public App()
     {
@@ -34,6 +35,17 @@ public partial class App : Application
         _model = new FlyoutViewModel(sound, bluetooth, wifi, new BrightnessService());
         _tray = new TrayIcon("TrayHub", light => Path.Combine(AppContext.BaseDirectory, "Assets", light ? "tray-light.ico" : "tray-dark.ico"));
         _window = new FlyoutWindow(_model, _tray);
+        _hover = new HoverWindow(_model, _tray, sound, wifi, bluetooth);
+        _tray.HoverStarted += () =>
+        {
+            if (!_window.IsOpen)
+            {
+                _hover.Open();
+            }
+        };
+        _tray.HoverEnded += _hover.Hide;
+        _tray.Clicked += _hover.Hide;
+        _tray.MenuRequested += _hover.Hide;
         _tray.Clicked += _window.Toggle;
         _tray.OpenRequested += () => _window.Open(FlyoutPage.Home);
         _tray.MenuRequested += () => _window.Open(FlyoutPage.Menu);
@@ -54,6 +66,7 @@ public partial class App : Application
     private void Quit()
     {
         _status?.Stop();
+        _hover?.Close();
         _window?.Close();
         _tray?.Dispose();
         _model?.Dispose();

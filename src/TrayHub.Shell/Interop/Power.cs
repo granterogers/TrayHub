@@ -40,6 +40,12 @@ internal static partial class Power
     [return: MarshalAs(UnmanagedType.Bool)]
     public static partial bool UnregisterPowerSettingNotification(nint registration);
 
+    /// <summary>How long the battery will last, or null when plugged in or not worked out yet, which is reported as -1.</summary>
+    public static TimeSpan? TimeLeft() =>
+        GetSystemPowerStatus(out SYSTEM_POWER_STATUS s) && s.ACLineStatus != AC_LINE_ONLINE && s.BatteryLifeTime != uint.MaxValue
+            ? TimeSpan.FromSeconds(s.BatteryLifeTime)
+            : null;
+
     /// <summary>The battery now, or null on a PC without one.</summary>
     public static BatteryState? Read() =>
         GetSystemPowerStatus(out SYSTEM_POWER_STATUS s) && s.BatteryLifePercent <= 100

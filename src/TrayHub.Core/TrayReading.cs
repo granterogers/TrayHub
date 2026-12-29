@@ -9,6 +9,9 @@ public enum TrayIconKind { Battery, Wifi, Internet, Download, Volume, Headphones
 /// <param name="Description">For the hover text.</param>
 public sealed record TrayReading(TrayIconKind Kind, int Level, bool Off, string Description)
 {
+    /// <summary>How long the internet took to reply.</summary>
+    public int? Milliseconds { get; private init; }
+
     // A reply this quick is as good as it gets, and one this slow makes pages drag. Between them, each
     // doubling loses the same amount, because 20 to 40 ms is felt as much as 200 to 400 ms.
     private const double QuickReply = 20;
@@ -24,11 +27,13 @@ public sealed record TrayReading(TrayIconKind Kind, int Level, bool Off, string 
 
     /// <param name="milliseconds">How long the internet took to reply, or null when it did not.</param>
     public static TrayReading Internet(int? milliseconds) => milliseconds is int ms
-        ? new(TrayIconKind.Internet, ReplyScore(ms), false, $"Internet replies in {ms} ms")
+        ? new(TrayIconKind.Internet, ReplyScore(ms), false, $"Internet replies in {ms} ms") { Milliseconds = ms }
         : new(TrayIconKind.Internet, 0, true, "No reply from the internet");
 
     public static TrayReading Download(double mbps) =>
-        new(TrayIconKind.Download, OnScale(mbps, LeastMbps, MostMbps), false, $"Downloading at {(mbps < 10 ? $"{mbps:0.0}" : $"{mbps:0}")} Mbps");
+        new(TrayIconKind.Download, OnScale(mbps, LeastMbps, MostMbps), false, $"Downloading at {Mbps(mbps)}");
+
+    public static string Mbps(double mbps) => $"{(mbps < 10 ? $"{mbps:0.0}" : $"{mbps:0}")} Mbps";
 
     public static TrayReading Volume(int percent, bool muted) =>
         new(TrayIconKind.Volume, percent, muted, muted ? "Sound muted" : $"Volume {percent}%");

@@ -52,6 +52,10 @@ public sealed partial class MenuPage : UserControl
 
     private void OnTrayChoice(object sender, RoutedEventArgs e) => Model.TrayIcon = ((TrayChoice)((FrameworkElement)sender).DataContext).Kind;
 
+    private void OnHover(object sender, RoutedEventArgs e) => Model.IsPickingHover = !Model.IsPickingHover;
+
+    private void OnHoverChoice(object sender, RoutedEventArgs e) => Model.ToggleHover((HoverChoice)((FrameworkElement)sender).DataContext);
+
     private void OnLevels(object sender, RoutedEventArgs e) => Model.LiveLevels = !Model.LiveLevels;
 
     private void OnExit(object sender, RoutedEventArgs e) => Model.RequestExit();

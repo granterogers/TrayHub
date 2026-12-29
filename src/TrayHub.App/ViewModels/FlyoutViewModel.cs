@@ -31,6 +31,19 @@ public sealed partial class TrayChoice(TrayIconKind kind, string name, string hi
         Picture = IconPicture.From(example is null ? BatteryIcon.Draw(size, new BatteryState(80, false), light) : StatusIcon.Draw(size, example, light), size);
 }
 
+/// <summary>One line that the panel over the tray icon can show.</summary>
+public sealed partial class HoverChoice(HoverKind kind, string name) : ObservableObject
+{
+    public HoverKind Kind { get; } = kind;
+
+    public string Name { get; } = name;
+
+    public string Glyph { get; } = Glyphs.For(kind);
+
+    [ObservableProperty]
+    public partial bool IsChosen { get; set; }
+}
+
 /// <summary>Owns the services, the current page and the one inline message.</summary>
 public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
 {
@@ -57,6 +70,11 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         (_sound, _bluetooth, _wifi, _brightness) = (sound, bluetooth, wifi, brightness);
         Settings = AppSettings.Load(AppSettings.DefaultPath);
         MarkTrayChoice();
+        foreach (HoverChoice choice in HoverChoices)
+        {
+            choice.IsChosen = Settings.ShowsOnHover(choice.Kind);
+        }
+
         Output = new SoundViewModel(this, sound, SoundDirection.Output);
         Input = new SoundViewModel(this, sound, SoundDirection.Input);
         Bluetooth = new BluetoothViewModel(this, bluetooth);
@@ -201,6 +219,40 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(TrayArrow))]
     public partial bool IsPickingTray { get; set; }
+
+    public HoverChoice[] HoverChoices { get; } =
+    [
+        new(HoverKind.Battery, "Battery"),
+        new(HoverKind.TimeLeft, "Battery time left"),
+        new(HoverKind.Headphones, "Headphones"),
+        new(HoverKind.OtherBatteries, "Other batteries"),
+        new(HoverKind.Wifi, "Wi-Fi"),
+        new(HoverKind.Internet, "Internet quality"),
+        new(HoverKind.Download, "Download speed"),
+        new(HoverKind.Volume, "Volume"),
+        new(HoverKind.Output, "Sound output"),
+        new(HoverKind.Input, "Sound input"),
+    ];
+
+    public bool ShowsOnHover(HoverKind kind) => Settings.ShowsOnHover(kind);
+
+    public void ToggleHover(HoverChoice choice)
+    {
+        choice.IsChosen = !choice.IsChosen;
+        Settings = Settings.WithHover(choice.Kind, choice.IsChosen);
+        Settings.Save(AppSettings.DefaultPath);
+    }
+
+    /// <summary>The list of hover lines is open in the right-click menu. Only one list is open at a time, or the menu gets very tall.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HoverArrow))]
+    public partial bool IsPickingHover { get; set; }
+
+    public string HoverArrow => IsPickingHover ? Glyphs.ChevronUp : Glyphs.ChevronDown;
+
+    partial void OnIsPickingHoverChanged(bool value) => IsPickingTray &= !value;
+
+    partial void OnIsPickingTrayChanged(bool value) => IsPickingHover &= !value;
 
     public string TrayArrow => IsPickingTray ? Glyphs.ChevronUp : Glyphs.ChevronDown;
 
@@ -433,7 +485,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         }
     }
 
-    private void StopChoosing() => Output.IsChoosing = Input.IsChoosing = Bluetooth.IsChoosing = IsPickingTray = false;
+    private void StopChoosing() => Output.IsChoosing = Input.IsChoosing = Bluetooth.IsChoosing = IsPickingTray = IsPickingHover = false;
 
     /// <summary>Failures show in the flyout; successes are visible in the rows, so they are only spoken.</summary>
     public void Report(OperationResult result)

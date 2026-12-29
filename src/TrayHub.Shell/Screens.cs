@@ -50,6 +50,16 @@ public static unsafe class Screens
         LayeredWindow.SetLayeredWindowAttributes(window, 0, (byte)Math.Round(Math.Clamp(opacity, 0, 1) * 255), LayeredWindow.LWA_ALPHA);
     }
 
+    /// <summary>Makes a window that is only for looking at: clicks go to whatever is behind it, and it never takes the focus.</summary>
+    public static void LetEverythingThrough(nint window)
+    {
+        nint style = LayeredWindow.GetWindowLongPtrW(window, LayeredWindow.GWL_EXSTYLE);
+        LayeredWindow.SetWindowLongPtrW(window, LayeredWindow.GWL_EXSTYLE,
+            style | LayeredWindow.WS_EX_LAYERED | LayeredWindow.WS_EX_TRANSPARENT | LayeredWindow.WS_EX_NOACTIVATE);
+        DWM_WINDOW_CORNER_PREFERENCE round = DWM_WINDOW_CORNER_PREFERENCE.DWMWCP_ROUND;
+        PInvoke.DwmSetWindowAttribute(new HWND((void*)window), DWMWINDOWATTRIBUTE.DWMWA_WINDOW_CORNER_PREFERENCE, &round, sizeof(DWM_WINDOW_CORNER_PREFERENCE));
+    }
+
     /// <summary>Lets what is behind the window show wherever the window draws nothing.</summary>
     public static void MakeClear(nint window)
     {

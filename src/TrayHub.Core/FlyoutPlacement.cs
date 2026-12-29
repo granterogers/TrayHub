@@ -39,5 +39,32 @@ public static class FlyoutPlacement
             width, height);
     }
 
+    /// <summary>
+    /// Puts a panel next to the icon: above it, or below when there is no room, or at its side when the taskbar runs
+    /// down the side of the screen. The icon may also be in the overflow window, which lies inside the work area.
+    /// </summary>
+    public static PixelRect Beside(PixelRect icon, PixelRect work, double scale, double widthDips, double heightDips)
+    {
+        int margin = Scale(MarginDips, scale);
+        int width = (int)Math.Ceiling(widthDips * scale);
+        int height = (int)Math.Ceiling(heightDips * scale);
+        int x = icon.X + (icon.Width - width) / 2;
+        int y = Math.Min(icon.Y, work.Bottom) - margin - height;
+        if (icon.Right <= work.X || icon.X >= work.Right)
+        {
+            x = icon.Right <= work.X ? work.X + margin : work.Right - margin - width;
+            y = icon.Y + (icon.Height - height) / 2;
+        }
+        else if (y < work.Y)
+        {
+            y = Math.Max(icon.Bottom, work.Y) + margin;
+        }
+
+        return new PixelRect(
+            Math.Max(work.X + margin, Math.Min(x, work.Right - margin - width)),
+            Math.Max(work.Y + margin, Math.Min(y, work.Bottom - margin - height)),
+            width, height);
+    }
+
     private static int Scale(double dips, double scale) => (int)Math.Round(dips * scale);
 }

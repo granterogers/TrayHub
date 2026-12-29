@@ -8,10 +8,12 @@ namespace TrayHub.Core;
 /// <param name="LiveLevels">Show how loud the sound and microphone are while the flyout is open.</param>
 /// <param name="TrayIcon">What the tray icon shows.</param>
 /// <param name="NoAutoSwitch">Wi-Fi networks, by SSID, that auto-switching neither joins nor leaves.</param>
+/// <param name="HoverOff">Lines left out of the panel over the tray icon, or null for <see cref="HoverOffAtFirst"/>.</param>
 /// <param name="Names">The user's own names, by device ID, or by <see cref="WifiKey"/> for Wi-Fi networks.</param>
 public sealed record AppSettings(IReadOnlyList<string>? Hidden = null, IReadOnlyDictionary<string, string>? Names = null, bool StrongestWifi = false,
     IReadOnlyList<string>? AutoOutput = null, int Opacity = AppSettings.DefaultOpacity, bool LiveLevels = true,
-    TrayIconKind TrayIcon = TrayIconKind.Battery, IReadOnlyList<string>? NoAutoSwitch = null)
+    TrayIconKind TrayIcon = TrayIconKind.Battery, IReadOnlyList<string>? NoAutoSwitch = null,
+    IReadOnlyList<HoverKind>? HoverOff = null)
 {
     public const int DefaultOpacity = 80;
 
@@ -35,6 +37,17 @@ public sealed record AppSettings(IReadOnlyList<string>? Hidden = null, IReadOnly
     {
         IEnumerable<string> others = (NoAutoSwitch ?? []).Where(x => x != ssid);
         return this with { NoAutoSwitch = [.. use ? others : others.Append(ssid)] };
+    }
+
+    // The least useful line for most people, in a list that is long already.
+    private static readonly HoverKind[] HoverOffAtFirst = [HoverKind.Download];
+
+    public bool ShowsOnHover(HoverKind kind) => !(HoverOff ?? HoverOffAtFirst).Contains(kind);
+
+    public AppSettings WithHover(HoverKind kind, bool show)
+    {
+        IEnumerable<HoverKind> others = (HoverOff ?? HoverOffAtFirst).Where(k => k != kind);
+        return this with { HoverOff = [.. show ? others : others.Append(kind)] };
     }
 
     /// <summary>Keeps network names apart from device IDs.</summary>

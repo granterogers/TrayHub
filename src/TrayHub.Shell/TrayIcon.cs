@@ -79,6 +79,11 @@ public sealed unsafe class TrayIcon : IDisposable
 
     public event Action? MenuRequested;
 
+    /// <summary>The pointer is resting on the icon, or the keyboard has reached it.</summary>
+    public event Action? HoverStarted;
+
+    public event Action? HoverEnded;
+
     /// <summary>Another copy of the app was started and has asked this one to open.</summary>
     public event Action? OpenRequested;
 
@@ -100,6 +105,11 @@ public sealed unsafe class TrayIcon : IDisposable
             return PInvoke.Shell_NotifyIconGetRect(id, out RECT r).Succeeded ? new PixelRect(r.left, r.top, r.Width, r.Height) : null;
         }
     }
+
+    /// <summary>Null on a PC without one.</summary>
+    public BatteryState? Battery => _battery;
+
+    public static TimeSpan? BatteryTimeLeft => Power.TimeLeft();
 
     public bool IsPointerOver => PInvoke.GetCursorPos(out System.Drawing.Point p) && Bounds is PixelRect bounds && bounds.Contains(p.X, p.Y);
 
@@ -203,9 +213,11 @@ public sealed unsafe class TrayIcon : IDisposable
             cbSize = (uint)sizeof(NOTIFYICONDATAW),
             hWnd = _window,
             uID = IconId,
-            uFlags = NOTIFY_ICON_DATA_FLAGS.NIF_MESSAGE | NOTIFY_ICON_DATA_FLAGS.NIF_ICON | NOTIFY_ICON_DATA_FLAGS.NIF_TIP | NOTIFY_ICON_DATA_FLAGS.NIF_SHOWTIP,
+            uFlags = NOTIFY_ICON_DATA_FLAGS.NIF_MESSAGE | NOTIFY_ICON_DATA_FLAGS.NIF_ICON | NOTIFY_ICON_DATA_FLAGS.NIF_TIP,
             uCallbackMessage = IconMessage,
             hIcon = _icon,
+
+            // Only Narrator uses this. Without NIF_SHOWTIP Windows leaves the hover text to HoverStarted.
             szTip = _reading?.Description ?? _battery?.Description ?? _tip,   // The name only when there is nothing to show.
         };
     }
@@ -225,6 +237,12 @@ public sealed unsafe class TrayIcon : IDisposable
                         break;
                     case PInvoke.WM_CONTEXTMENU:
                         MenuRequested?.Invoke();
+                        break;
+                    case IconHover.NIN_POPUPOPEN:
+                        HoverStarted?.Invoke();
+                        break;
+                    case IconHover.NIN_POPUPCLOSE:
+                        HoverEnded?.Invoke();
                         break;
                 }
 
