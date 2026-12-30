@@ -37,6 +37,7 @@ Or download **`TrayHub-Setup-x64.exe`** from the [latest release](https://github
 | **Needs** | Windows 11 on an Intel or AMD PC |
 | **Administrator rights** | Never |
 | **Appears in** | The Start menu, and Settings > Apps |
+| **Its icon** | Windows hides new ones behind the ^ arrow by the clock. Drag it onto the taskbar to keep it in view |
 | **Starts with Windows** | Yes, unless you untick it in the right-click menu |
 | **Upgrade** | Run the same command again |
 | **Remove** | Settings > Apps |

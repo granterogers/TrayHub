@@ -23,7 +23,8 @@
         $process.Handle | Out-Null   # Keeps the exit code available. Not -Wait, which would also wait for TrayHub itself to close.
         $process.WaitForExit()
         if ($process.ExitCode -ne 0) { throw "The installer stopped with code $($process.ExitCode)." }
-        Write-Host "$($release.name) is installed and running. Look for the battery icon by the clock."
+        Write-Host "$($release.name) is installed and running."
+        Write-Host "Windows hides new icons behind the ^ arrow by the clock. Drag TrayHub's icon from there onto the taskbar to keep it in view."
     }
     finally {
         Remove-Item $folder -Recurse -Force -ErrorAction SilentlyContinue
