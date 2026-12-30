@@ -12,6 +12,9 @@ Record results in `PROGRESS.md` with the Windows build, which every spike prints
 | Headset, 10 cycles | `dotnet run --project tests/LiveCheck -- headset "<name>"` | Connects and disconnects that headset. Turn it on first |
 | Bluetooth batteries | `dotnet run --project tests/LiveCheck -- battery` | None |
 | Busiest apps | `dotnet run --project tests/LiveCheck -- apps` | None |
+| Power settings | `dotnet run --project tests/LiveCheck -- power` | None |
+| Power saving, quietly | `dotnet run --project tests/LiveCheck -- power --go` | Changes the processor, timers, power mode and background apps for a few seconds, then restores them |
+| Power saving, everything | `dotnet run --project tests/LiveCheck -- power --go --all` | **Turns off Wi-Fi and Bluetooth**, dims the screen and changes its refresh rate, then restores them |
 | Compare Wi-Fi strengths | `dotnet run --project tests/LiveCheck -- strongest` | None |
 | Auto-switch there and back | `dotnet run --project tests/LiveCheck -- strongest --go` | **Drops Wi-Fi** briefly, twice |
 | Wi-Fi failure and recovery | `dotnet run --project tests/LiveCheck -- wifi --go` | **Drops Wi-Fi** for up to a minute, then reconnects |
@@ -59,7 +62,7 @@ Build first: `dotnet build TrayHub.slnx`
 - [ ] Headphone battery: the icon matches the headphones, and a notification comes once below 20%
 - [ ] Auto-switch moves to a stronger saved network that Windows has as manual
 - [ ] Multiple monitors
-- [ ] Power saving (TURNS OFF WI-FI AND BLUETOOTH unless they are unticked in the panel): press the leaf, then Yes, and later the switch at the top; on and off five times; changing a box while it is on; Wi-Fi, Bluetooth and brightness come back; ending TrayHub meanwhile changes nothing
+- [ ] Power saving (TURNS OFF WI-FI AND BLUETOOTH unless they are unticked in the panel): press the leaf, then Yes, and later the switch at the top; on and off five times; changing a box while it is on; Wi-Fi, Bluetooth and brightness come back; the question about the refresh rate, answered and left alone; Exit puts everything back
 - [ ] Busiest apps (CLOSES OR PAUSES THE TICKED ONES): tick one, switch on and off; one in a call is left alone
 - [ ] Pause an app you use, bring it up from the taskbar, and check that it carries on
 - [ ] Brightness: keyboard keys move the slider while the flyout is open; the slider goes away with the lid closed and an external monitor in use

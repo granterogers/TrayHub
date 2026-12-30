@@ -88,7 +88,7 @@ One click on the sun or moon switches Windows and your apps together. TrayHub fo
 <td width="50%" valign="top">
 <img src="docs/images/power.webp" alt="The power saving panel with a tick box for each thing it changes, and its list of the busiest apps with two of them paused">
 <h3>🍃 Power saving</h3>
-One switch stretches the battery, then puts your own settings back. Tick what it may change: Wi-Fi, Bluetooth, the screen, the processor and more. It also finds the apps that drain the battery, and can pause them for you meanwhile. It works through <a href="https://github.com/granterogers/EnergySaverSwitch">Travel Mode</a>, a separate program.
+One switch stretches the battery, then puts your own settings back. Tick what it may change: Wi-Fi, Bluetooth, the screen, the processor and more. It also finds the apps that drain the battery, and can pause them for you meanwhile.
 </td>
 <td width="50%" valign="top">
 <img src="docs/images/menu.webp" alt="The right-click menu, and the same menu with the tray icon choices open">
@@ -166,7 +166,12 @@ Right-click the icon and open "Hover summary". Download speed is off to begin wi
 
 Click the leaf. Its panel opens and asks whether you are sure, and says if Wi-Fi or Bluetooth would go off. "Yes" turns power saving on, and "No" closes the panel. To turn it off, click the leaf again, then the switch at the top. The leaf is lit while power is being saved, and TrayHub rests its switching between Wi-Fi networks meanwhile.
 
-The tick boxes choose what changes. A box you change while power saving is on takes effect straight away. This needs [Travel Mode](https://github.com/granterogers/EnergySaverSwitch) 0.10 or newer installed.
+The tick boxes choose what changes. A box you change while power saving is on takes effect straight away. It is all built in, with nothing else to install.
+
+- If the refresh rate changes, TrayHub asks whether the screen looks right. Without an answer it goes back after 15 seconds.
+- Anything you change by hand meanwhile, such as the brightness, stays as you set it.
+- Your own settings are saved before anything changes. Turning power saving off or closing TrayHub puts them back, and after a crash TrayHub picks up where it was.
+- If you used the separate Travel Mode program, turn it off and remove it, so that the two don't get in each other's way.
 
 **Busiest apps**, at the bottom of the panel, lists what keeps the processor and graphics busy, averaged over the last few minutes so that a short burst doesn't count. Hover over an app for the figures.
 
