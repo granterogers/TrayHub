@@ -15,11 +15,15 @@ public sealed class TrayStatus
     private static readonly TimeSpan InternetEvery = TimeSpan.FromSeconds(15);
     private static readonly TimeSpan DownloadEvery = TimeSpan.FromSeconds(3);
 
+    // Every new connection has no internet for a moment, until Windows has checked it.
+    private static readonly TimeSpan ProblemAfter = TimeSpan.FromSeconds(5);
+
     private static readonly TimeSpan HeadphonesEvery = TimeSpan.FromMinutes(1);
 
     private readonly DispatcherQueue _dispatcher = DispatcherQueue.GetForCurrentThread();
     private readonly DispatcherQueueTimer _timer;
     private readonly DispatcherQueueTimer _headphoneTimer;
+    private readonly DispatcherQueueTimer _problemTimer;
     private readonly LowBatteryRule _lowBattery = new();
     private readonly TrayIcon _tray;
     private readonly FlyoutViewModel _model;
@@ -39,9 +43,17 @@ public sealed class TrayStatus
         _headphoneTimer.Interval = HeadphonesEvery;
         _headphoneTimer.Tick += (_, _) => CheckHeadphones();
         _headphoneTimer.Start();
+        _problemTimer = _dispatcher.CreateTimer();
+        _problemTimer.Interval = ProblemAfter;
+        _problemTimer.IsRepeating = false;
+        _problemTimer.Tick += (_, _) => ShowProblem(_wifi.State.Problem);
         bluetooth.Changed += () => ShowIf(TrayIconKind.Headphones);
         sound.Changed += () => ShowIf(TrayIconKind.Volume, TrayIconKind.Headphones);
-        wifi.Changed += () => ShowIf(TrayIconKind.Wifi);
+        wifi.Changed += () =>
+        {
+            ShowIf(TrayIconKind.Wifi);
+            _dispatcher.TryEnqueue(CheckInternet);
+        };
         model.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(FlyoutViewModel.TrayIcon))
@@ -78,6 +90,27 @@ public sealed class TrayStatus
     {
         _timer.Stop();
         _headphoneTimer.Stop();
+        _problemTimer.Stop();
+    }
+
+    private void CheckInternet()
+    {
+        string? problem = _wifi.State.Problem;
+        if (problem is null || _tray.WifiProblem is not null)
+        {
+            _problemTimer.Stop();
+            ShowProblem(problem);
+        }
+        else if (!_problemTimer.IsRunning)
+        {
+            _problemTimer.Start();
+        }
+    }
+
+    private void ShowProblem(string? problem)
+    {
+        _tray.WifiProblem = problem;
+        ShowKnown();
     }
 
     // Raised on the services' own threads.
@@ -96,7 +129,7 @@ public sealed class TrayStatus
             case TrayIconKind.Wifi:
                 WifiState wifi = _wifi.State;
                 string? name = wifi.Radio == RadioStatus.On && wifi.CurrentName is string ssid ? _model.NameFor(AppSettings.WifiKey(ssid), ssid) : null;
-                _tray.Show(TrayReading.Wifi(name, wifi.SignalBars));
+                _tray.Show(TrayReading.Wifi(name, wifi.SignalBars, _tray.WifiProblem));
                 break;
             case TrayIconKind.Volume:
                 SoundChannel output = _sound.State.Output;
@@ -109,7 +142,8 @@ public sealed class TrayStatus
             case TrayIconKind.Internet or TrayIconKind.Download:
                 break;   // Nothing is known until it is measured.
             default:
-                _tray.Show(null);
+                // A PC without a battery has only a plain picture, which cannot carry the mark.
+                _tray.Show(_tray.Battery is null && _tray.WifiProblem is string problem ? TrayReading.Wifi(_wifi.State.CurrentName, null, problem) : null);
                 break;
         }
     }

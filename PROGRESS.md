@@ -22,7 +22,7 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 
 | Check | Result |
 |---|---|
-| Unit tests | Pass: 185 of 185 (2026-12-29) |
+| Unit tests | Pass: 199 of 199 (2026-12-30, build 26300) |
 | Flyout opens and closes from the icon messages, menu, second launch, Exit | Pass, using simulated icon messages |
 | Closes when another window takes focus | Pass |
 | Home, sound output, Bluetooth, Wi-Fi and menu pages | Pass in the dark theme at 125% |
@@ -31,6 +31,8 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 | CPU while hidden with auto-switching on | 188 ms in 65 s, about 0.3% of one core; 112 MB private |
 | Move to another network and back (`LiveCheck strongest --go`) | Not run |
 | Auto-switch in daily use | Pass (build 26300): moved by itself from signal 33 to 88, and stayed connected. A move to a manual network has not been seen yet; it is now listed as a candidate |
+| Mark on the icon for Wi-Fi without internet | Tests and pictures pass for every icon at 16 to 32 pixels, light and dark (build 26300, 2026-12-30). Not yet seen with a real loss, as testing that drops the network |
+| Graphics use in the busiest apps | Pass with real apps (`LiveCheck apps`, build 26300, 2026-12-30). Memory matches Windows' own counter |
 | Percentage on the battery icon | Pass from pictures at 16, 20, 24 and 32 pixels, light and dark; tests check every number at seven sizes |
 | Headphone battery icon and low battery notification | Pass on GitHub's Windows Server 2025 machine (build 26100) with pretend headphones draining from 22%: one banner, at 19%. Not yet seen with real headphones |
 | Tray icons for Wi-Fi, internet, download and volume | Pass with real readings in a test copy (build 26300, 2026-12-29). The menu and "Use for auto-switch" were pressed in an unseen window. "Not connected" and "muted" checked from pictures only |
@@ -111,6 +113,8 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 - The power saving tick boxes edit Travel Mode's `config.json` as its own window does (`TravelModeConfig`), then send "reload". A format 3 or 4 file is upgraded to 5 on the first change, with Travel Mode's own steps, because it would otherwise repeat them on every load and tick boxes again. Other formats, and Travel Mode before 0.10, are left alone. The user does not want Travel Mode's own window opened from here.
 - The README's pictures come from a separate test copy with made-up devices, which draws each page with `RenderTargetBitmap` at three times the size. `docs/images/panels.png` is the banner, and keeps that name because every release's notes link to it.
 - Reading the current Wi-Fi network asks for the connection in use first. Listing all remembered networks each time cost about 2% of a processor core here with the Wi-Fi tray icon.
+- Wi-Fi without internet: Windows decides, and announces it, so nothing is measured. It counts a network that wants a sign-in too. On 2026-12-30 it noticed a real loss within 16 seconds. `TrayStatus` waits 5 seconds before showing the mark, as every new connection starts without internet. A cable or VPN that has internet clears it. The log says when it starts and ends.
+- Graphics use: `GraphicsUse` asks Windows' graphics kernel through `gdi32.dll`, about 2 ms a look. The header gives running time in microseconds, but it is in units of 100 ns: Windows' own counter showed 10.2% and 2% where these gave 9.5% and 1.75%. Memory counts only in a chip that has its own.
 - Busiest apps: `AppLoadService` looks once a minute, and every two seconds while the power panel is open. Listing processes with their details costs about 45 ms here, so programs stay open between looks and only their times are read, which is too little to measure.
 - Tested with real programs on GitHub's machine (build 26100): an ordinary one and one that hides beside the clock closed and came back, also after TrayHub was ended meanwhile; one that refuses stayed and was reported. Leaving an app in a call open is not tested there, as that machine has no sound.
 - Pausing uses `NtChangeProcessState` in ntdll, which Microsoft does not document. The pause belongs to a handle, so Windows wakes the program when TrayHub ends in any way. `NtSuspendProcess` would leave it frozen for good. Apps are minimised first, or Windows would bring one back to the front as the flyout closes. After each pause `AppPauser` sends a mouse movement of nothing and the release of a key that does not exist: if Windows takes over 150 ms, the app handles all input and is woken again. TrayHub asks to be told first when Windows signs out, so that no paused app holds that up.

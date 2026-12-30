@@ -21,9 +21,9 @@ public sealed record TrayReading(TrayIconKind Kind, int Level, bool Off, string 
     private const double LeastMbps = 0.1;
     private const double MostMbps = 100;
 
-    public static TrayReading Wifi(string? network, int? bars) => network is null
+    public static TrayReading Wifi(string? network, int? bars, string? problem = null) => network is null
         ? new(TrayIconKind.Wifi, 0, true, "Wi-Fi not connected")
-        : new(TrayIconKind.Wifi, Math.Clamp(bars ?? 5, 0, 5) * 20, false, $"Wi-Fi: {network}{(bars is int b ? $", {b} of 5 bars" : "")}");
+        : new(TrayIconKind.Wifi, Math.Clamp(bars ?? 5, 0, 5) * 20, false, $"Wi-Fi: {network}{(problem is not null ? $", {problem}" : bars is int b ? $", {b} of 5 bars" : "")}");
 
     /// <param name="milliseconds">How long the internet took to reply, or null when it did not.</param>
     public static TrayReading Internet(int? milliseconds) => milliseconds is int ms

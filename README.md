@@ -67,7 +67,7 @@ Pick your speakers and microphone, and scroll the mouse wheel to change either l
 <td width="50%" valign="top">
 <img src="docs/images/icons.webp" alt="The six tray icons: battery, headphones, Wi-Fi signal, internet quality, download speed and volume">
 <h3>🔋 A tray icon that tells you something</h3>
-Choose from six: battery, headphone battery, Wi-Fi signal, internet quality, download speed or volume. Unplug the PC and it becomes the battery by itself.
+Choose from six: battery, headphone battery, Wi-Fi signal, internet quality, download speed or volume. Unplug the PC and it becomes the battery by itself. A red exclamation mark warns when Wi-Fi is connected but there is no internet.
 </td>
 </tr>
 <tr>
@@ -147,6 +147,8 @@ Right-click the icon and open "Tray icon".
 | **Volume** | How loud the sound is set, and whether it is muted. |
 
 Unplug the PC and the icon changes to the battery, then back when you plug it in. Pick another while unplugged and it stays.
+
+**A red exclamation mark** on any of them means that Wi-Fi is connected but leads nowhere: either there is no internet, or the network wants you to sign in first. Hover over the icon to see which. It goes as soon as Windows finds the internet again.
 </details>
 
 <details>
@@ -164,7 +166,9 @@ Click the leaf, then the switch at the top of its panel. The leaf is lit while p
 
 The tick boxes choose what changes. They are also in the right-click menu, under "Power saving". A box you change while power saving is on takes effect straight away. This needs [Travel Mode](https://github.com/granterogers/EnergySaverSwitch) 0.10 or newer installed.
 
-**Busiest apps**, at the bottom of the panel, lists what keeps the processor busy, averaged over the last few minutes so that a short burst doesn't count.
+**Busiest apps**, at the bottom of the panel, lists what keeps the processor and graphics busy, averaged over the last few minutes so that a short burst doesn't count. Hover over an app for the figures.
+
+"Holds graphics memory" means an app is keeping a lot in a separate graphics chip while doing little, which can keep that chip awake. Closing the app frees it; pausing doesn't.
 
 - **Press pause** to freeze an app. It is minimised, stops using the processor and loses nothing. Press play, or bring up its window, and it carries on where it was.
 - **Press its X** to close it now. If it stays open, a second press forces it.

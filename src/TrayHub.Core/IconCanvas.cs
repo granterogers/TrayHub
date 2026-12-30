@@ -46,6 +46,15 @@ public static class IconCanvas
         _ => lightTaskbar ? new(0.06, 0.55, 0.26) : new(0.29, 0.87, 0.50),
     };
 
+    /// <summary>The exclamation mark for Wi-Fi without internet. It fills the right edge, and as much of the height as is asked for.</summary>
+    public static bool InMark(double x, double y, double left, double top, double bottom)
+    {
+        double corner = (Grid - 0.5 - left) * 0.43;
+        return InBox(x, y, left, top, Grid - 0.5, bottom - 3.2, corner) || InBox(x, y, left, bottom - 2.1, Grid - 0.5, bottom, corner);
+    }
+
+    public const double MarkLeft = 13.4;
+
     /// <summary>Whether a point is in a box with rounded corners.</summary>
     public static bool InBox(double x, double y, double left, double top, double right, double bottom, double corner)
     {

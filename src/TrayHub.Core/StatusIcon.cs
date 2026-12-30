@@ -15,7 +15,11 @@ public static class StatusIcon
     private const double CrossHalf = 0.85;
     private const double CrossEdge = 1.3;
 
-    public static uint[] Draw(int size, TrayReading reading, bool lightTaskbar)
+    // The exclamation mark in the same corner, when there is Wi-Fi but no internet.
+    private const double MarkTop = 6.4;
+
+    /// <param name="noInternet">Wi-Fi is connected but leads nowhere, which matters whatever the icon shows.</param>
+    public static uint[] Draw(int size, TrayReading reading, bool lightTaskbar, bool noInternet = false)
     {
         Rgb ink = IconCanvas.Ink(lightTaskbar);
         Rgb unlit = IconCanvas.Unlit(lightTaskbar);
@@ -24,10 +28,23 @@ public static class StatusIcon
         Rgb blue = lightTaskbar ? new(0, 0.42, 0.80) : new(0.33, 0.70, 1);
         int level = reading.Level;
         bool off = reading.Off;
+        bool hasCross = off && reading.Kind is not (TrayIconKind.Headphones or TrayIconKind.Volume);
+        bool marked = noInternet && !hasCross;
+        double markEdge = reading.Kind == TrayIconKind.Headphones ? 1.9 : 1.2;   // Hides the whole of the right cup.
+        if (marked && reading.Kind == TrayIconKind.Wifi)
+        {
+            lit = ink;   // Green would say that all is well.
+        }
+
         return IconCanvas.Draw(size, (x, y) =>
         {
             // Having no headphones on is normal, so those only turn grey. The muted speaker has a cross of its own.
-            if (off && reading.Kind is not (TrayIconKind.Headphones or TrayIconKind.Volume))
+            if (marked && x >= IconCanvas.MarkLeft - markEdge && y >= MarkTop - markEdge)
+            {
+                return IconCanvas.InMark(x, y, IconCanvas.MarkLeft, MarkTop, 15.8) ? red : null;
+            }
+
+            if (hasCross)
             {
                 double away = FromCross(x, y, CrossAt, CrossAt, CrossReach);
                 if (away <= CrossHalf + CrossEdge)
@@ -42,7 +59,7 @@ public static class StatusIcon
                 TrayIconKind.Internet => Gauge(x, y, level / 100.0, off, lit, unlit, ink),
                 TrayIconKind.Download => Arrow(x, y, level / 100.0, ink, lit, unlit),
                 TrayIconKind.Headphones => Headphones(x, y, off, level / 100.0, ink, lit, unlit),
-                _ => Speaker(x, y, off, level == 0 ? 0 : level < 50 ? 1 : 2, off ? unlit : ink, blue, unlit, red),
+                _ => Speaker(x, y, off, level == 0 ? 0 : level < 50 ? 1 : 2, off ? unlit : ink, blue, unlit, red, marked),
             };
         });
     }
@@ -106,7 +123,7 @@ public static class StatusIcon
         return y <= CupTop && (y <= BandY ? Math.Abs(Distance(across, y - BandY) - 6.2) : Math.Abs(across - 6.2)) <= Half ? (off ? unlit : ink) : null;
     }
 
-    private static Rgb? Speaker(double x, double y, bool muted, int waves, Rgb body, Rgb blue, Rgb unlit, Rgb red)
+    private static Rgb? Speaker(double x, double y, bool muted, int waves, Rgb body, Rgb blue, Rgb unlit, Rgb red, bool marked)
     {
         const double WaveX = 5.6;
         const double Round = 0.8;
@@ -122,7 +139,8 @@ public static class StatusIcon
 
         if (muted)
         {
-            return FromCross(x, y, 12.6, Middle, CrossReach) <= CrossHalf ? red : null;
+            // Smaller when it has to share the space with the mark.
+            return (marked ? FromCross(x, y, 10.2, Middle, 1.3) : FromCross(x, y, 12.6, Middle, CrossReach)) <= CrossHalf ? red : null;
         }
 
         return OnArc(y, x, Middle, WaveX, -5, 38) ? (waves >= 1 ? blue : unlit)

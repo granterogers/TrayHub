@@ -30,7 +30,7 @@ public sealed record AppUse(double Cores, double Graphics = 0, long GraphicsMemo
     public string Describe() => Score < AppLoad.WorthShowing ? "Quiet"
         : Held > Cores + Graphics ? "Holds graphics memory"
         : (Cores + Graphics >= 0.5 ? "Very busy" : Cores + Graphics >= 0.1 ? "Busy" : "Light")
-            + (Graphics >= 2 * Cores ? ", mostly graphics" : Graphics >= Cores / 2 ? ", some graphics" : "");
+            + (Graphics >= Cores / 2 ? " with graphics" : "");
 
     public string Explain() => $"{Cores * 100:0}% of one processor core"
         + (Graphics >= 0.005 ? $" and {Graphics * 100:0}% of a graphics chip" : "") + ", on average over the last few minutes."

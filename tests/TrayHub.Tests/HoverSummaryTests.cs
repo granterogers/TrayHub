@@ -55,6 +55,14 @@ public class HoverSummaryTests
     }
 
     [Fact]
+    public void Wifi_without_internet_is_always_listed()
+    {
+        HoverReadings cutOff = Everything with { Wifi = Everything.Wifi with { NoInternet = true } };
+        Assert.Equal(["Wi-Fi: home, no internet", "Volume: 48%"], Text(cutOff, HoverKind.Volume));
+        Assert.Equal(["Wi-Fi: home, sign-in needed"], Text(cutOff with { Wifi = cutOff.Wifi with { NeedsSignIn = true } }, HoverKind.Wifi));
+    }
+
+    [Fact]
     public void Settings_remember_the_lines()
     {
         string path = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.json");

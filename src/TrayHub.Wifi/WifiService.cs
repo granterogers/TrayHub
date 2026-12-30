@@ -24,6 +24,7 @@ public sealed class WifiService : IWifiService
     private WlanClient? _wlan;
     private Radio? _radio;
     private bool _hasAdapter;
+    private bool _hadNoInternet;
     private long _lastScan = long.MinValue / 2;
     private WifiListStatus _listStatus;
     private List<WifiNetwork> _networks = [];
@@ -492,7 +493,7 @@ public sealed class WifiService : IWifiService
         };
 
         string? name = null;
-        bool signIn = false;
+        bool signIn = false, noInternet = false;
         int? bars = null;
         try
         {
@@ -506,6 +507,10 @@ public sealed class WifiService : IWifiService
                     name = p.WlanConnectionProfileDetails.GetConnectedSsid() is { Length: > 0 } ssid ? ssid : p.ProfileName;
                     signIn = level == NetworkConnectivityLevel.ConstrainedInternetAccess;
 
+                    // A cable may still have it. Windows checks by itself and announces changes, so there is nothing to measure here.
+                    noInternet = level != NetworkConnectivityLevel.InternetAccess
+                        && NetworkInformation.GetInternetConnectionProfile()?.GetNetworkConnectivityLevel() != NetworkConnectivityLevel.InternetAccess;
+
                     // Source: https://learn.microsoft.com/en-us/uwp/api/windows.networking.connectivity.connectionprofile.getsignalbars
                     bars = p.GetSignalBars();
                     break;
@@ -517,7 +522,13 @@ public sealed class WifiService : IWifiService
             Log.Error(Area, "Could not read the current network", ex);
         }
 
-        State = new WifiState(radio, name, signIn, _listStatus, radio == RadioStatus.On ? _networks : [], bars);
+        State = new WifiState(radio, name, signIn, _listStatus, radio == RadioStatus.On ? _networks : [], bars, noInternet);
+        if (noInternet != _hadNoInternet)
+        {
+            _hadNoInternet = noInternet;
+            Log.Info(Area, !noInternet ? "There is internet again, or no Wi-Fi" : signIn ? "Connected, but sign-in is needed" : "Connected, but without internet");
+        }
+
         Changed?.Invoke();
     }
 

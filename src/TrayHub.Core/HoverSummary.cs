@@ -22,9 +22,10 @@ public static class HoverSummary
 {
     private const string Waiting = "Checking…";
 
+    /// <remarks>Wi-Fi without internet is always listed, to explain the mark on the icon.</remarks>
     /// <param name="nameFor">The user's name for a device or network, given its ID and original name.</param>
     public static IReadOnlyList<HoverLine> Build(HoverReadings now, Func<HoverKind, bool> isChosen, Func<string, string, string> nameFor) =>
-        [.. Enum.GetValues<HoverKind>().Where(isChosen).SelectMany(k => Lines(k, now, nameFor))];
+        [.. Enum.GetValues<HoverKind>().Where(k => isChosen(k) || k == HoverKind.Wifi && now.Wifi.Problem is not null).SelectMany(k => Lines(k, now, nameFor))];
 
     /// <summary>None when it does not apply, such as headphones when none are connected.</summary>
     private static IEnumerable<HoverLine> Lines(HoverKind kind, HoverReadings now, Func<string, string, string> nameFor)
@@ -53,7 +54,8 @@ public static class HoverSummary
                 break;
             case HoverKind.Wifi when now.Wifi.Radio != RadioStatus.Missing:
                 yield return now.Wifi is { Radio: RadioStatus.On, CurrentName: string ssid }
-                    ? new(kind, "Wi-Fi", nameFor(AppSettings.WifiKey(ssid), ssid) + (now.Wifi.SignalBars is int bars ? $", {bars} of 5 bars" : ""), now.Wifi.SignalBars * 20)
+                    ? new(kind, "Wi-Fi", nameFor(AppSettings.WifiKey(ssid), ssid) + (now.Wifi.Problem is string problem ? $", {problem}"
+                        : now.Wifi.SignalBars is int bars ? $", {bars} of 5 bars" : ""), now.Wifi.Problem is null ? now.Wifi.SignalBars * 20 : 0)
                     : new(kind, "Wi-Fi", now.Wifi.Radio == RadioStatus.On ? "Not connected" : "Off");
                 break;
             case HoverKind.Internet:

@@ -100,8 +100,8 @@ public class AppLoadTests
 
     [Theory]
     [InlineData(0.6, 0, 0, "Very busy")]
-    [InlineData(0.05, 0.3, 0, "Busy, mostly graphics")]
-    [InlineData(0.05, 0.03, 0, "Light, some graphics")]
+    [InlineData(0.05, 0.3, 0, "Busy with graphics")]
+    [InlineData(0.05, 0.03, 0, "Light with graphics")]
     [InlineData(0.01, 0, 4, "Holds graphics memory")]
     [InlineData(0.3, 0, 4, "Busy")]
     [InlineData(0.001, 0, 0.1, "Quiet")]

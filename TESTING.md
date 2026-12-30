@@ -55,6 +55,7 @@ Build first: `dotnet build TrayHub.slnx`
 - [ ] Bluetooth and Wi-Fi switches in the panel title (Bluetooth drops the mouse, Wi-Fi drops the network)
 - [ ] Battery icon: unplug and plug in (the bolt and the hover summary change), and watch the level fall
 - [ ] Tray icon: try each choice in the right-click menu; mute the sound and turn Wi-Fi off to see the red cross
+- [ ] Wi-Fi without internet (unplug the router's line, or join a phone hotspot with its mobile data off): a red exclamation mark on the icon within about a minute, and it goes when the internet is back
 - [ ] Headphone battery: the icon matches the headphones, and a notification comes once below 20%
 - [ ] Auto-switch moves to a stronger saved network that Windows has as manual
 - [ ] Multiple monitors

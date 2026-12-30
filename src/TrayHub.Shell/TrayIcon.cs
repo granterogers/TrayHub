@@ -32,6 +32,7 @@ public sealed unsafe partial class TrayIcon : IDisposable
     private BatteryState? _battery = Power.Read();
     private readonly nint[] _powerNotices;
     private TrayReading? _reading;
+    private string? _wifiProblem;
 
     /// <param name="iconPath">For a PC without a battery. Returns the .ico path; the argument is true when the taskbar is light.</param>
     public TrayIcon(string tip, Func<bool, string> iconPath)
@@ -138,6 +139,20 @@ public sealed unsafe partial class TrayIcon : IDisposable
         }
     }
 
+    /// <summary>What is wrong with the Wi-Fi connection, which puts a mark on the icon, or null.</summary>
+    public string? WifiProblem
+    {
+        get => _wifiProblem;
+        set
+        {
+            if (value != _wifiProblem)
+            {
+                _wifiProblem = value;
+                RefreshIcon();
+            }
+        }
+    }
+
     /// <summary>Redraws the icon in the colour that suits the current taskbar.</summary>
     public void RefreshIcon()
     {
@@ -211,11 +226,11 @@ public sealed unsafe partial class TrayIcon : IDisposable
         int size = PInvoke.GetSystemMetricsForDpi(SYSTEM_METRICS_INDEX.SM_CXSMICON, Screens.TaskbarDpi());
         if (_reading is TrayReading reading)
         {
-            _icon = IconMaker.Create(StatusIcon.Draw(size, reading, SystemTheme.IsLight), size);
+            _icon = IconMaker.Create(StatusIcon.Draw(size, reading, SystemTheme.IsLight, _wifiProblem is not null), size);
         }
         else if (_battery is BatteryState battery)
         {
-            _icon = IconMaker.Create(BatteryIcon.Draw(size, battery, SystemTheme.IsLight), size);
+            _icon = IconMaker.Create(BatteryIcon.Draw(size, battery, SystemTheme.IsLight, _wifiProblem is not null), size);
         }
         else
         {
@@ -223,6 +238,7 @@ public sealed unsafe partial class TrayIcon : IDisposable
             _icon = new HICON(PInvoke.LoadImage(HINSTANCE.Null, path, GDI_IMAGE_TYPE.IMAGE_ICON, size, size, IMAGE_FLAGS.LR_LOADFROMFILE).Value);
         }
 
+        string tip = _reading?.Description ?? _battery?.Description ?? _tip;   // The name only when there is nothing to show.
         return new NOTIFYICONDATAW
         {
             cbSize = (uint)sizeof(NOTIFYICONDATAW),
@@ -233,7 +249,7 @@ public sealed unsafe partial class TrayIcon : IDisposable
             hIcon = _icon,
 
             // Only Narrator uses this. Without NIF_SHOWTIP Windows leaves the hover text to HoverStarted.
-            szTip = _reading?.Description ?? _battery?.Description ?? _tip,   // The name only when there is nothing to show.
+            szTip = _wifiProblem is null || _reading?.Kind == TrayIconKind.Wifi ? tip : $"{tip}. Wi-Fi: {_wifiProblem}",
         };
     }
 

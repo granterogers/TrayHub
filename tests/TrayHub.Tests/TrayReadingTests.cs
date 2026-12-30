@@ -55,9 +55,29 @@ public class TrayReadingTests
         TrayReading[] off = [TrayReading.Wifi(null, null), TrayReading.Internet(null), TrayReading.Volume(50, true)];
         Assert.All(off, r => Assert.Contains(Draw(r), IsRed));
         Assert.DoesNotContain(Draw(TrayReading.Volume(50, false)), IsRed);
-
-        static bool IsRed(uint p) => p >> 24 > 128 && (p >> 16 & 0xFF) > (p >> 8 & 0xFF) + 120;
     }
+
+    private static bool IsRed(uint p) => p >> 24 > 128 && (p >> 16 & 0xFF) > (p >> 8 & 0xFF) + 120;
+
+    [Theory]
+    [InlineData(16)]
+    [InlineData(20)]
+    [InlineData(24)]
+    [InlineData(32)]
+    public void Wifi_without_internet_marks_every_icon(int size)
+    {
+        TrayReading[] all = [TrayReading.Wifi("a", 5), TrayReading.Internet(20), TrayReading.Download(100), TrayReading.Volume(50, false), TrayReading.Headphones("a", 100)];
+        Assert.All(all, r => Marked(StatusIcon.Draw(size, r, false), StatusIcon.Draw(size, r, false, true)));
+        Assert.All([5, 64, 100], p => Marked(BatteryIcon.Draw(size, new(p, false), false), BatteryIcon.Draw(size, new(p, false), false, true)));
+
+        // Down the right-hand side, where the mark goes. A low battery is red already.
+        void Marked(uint[] plain, uint[] marked) => Assert.True(Red(marked) >= Red(plain) + 5);
+        int Red(uint[] icon) => icon.Where((p, i) => i % size >= size * 13 / 16 && IsRed(p)).Count();
+    }
+
+    [Fact]
+    public void Without_internet_the_wifi_icon_is_not_green() =>
+        Assert.DoesNotContain(StatusIcon.Draw(20, TrayReading.Wifi("a", 5), false, true), p => IsColoured(p) && !IsRed(p));
 
     [Fact]
     public void No_headphones_is_plain_grey() => Assert.DoesNotContain(Draw(TrayReading.Headphones(null, null)), IsColoured);

@@ -118,7 +118,7 @@ public sealed partial class WifiViewModel(FlyoutViewModel flyout, IWifiService s
             RadioStatus.Missing => "Not available on this PC",
             RadioStatus.Blocked => "Turned off by this PC",
             RadioStatus.Off => "Off",
-            _ => current is null ? "Not connected" : state.NeedsSignIn ? $"{current}, sign-in needed" : current,
+            _ => current is null ? "Not connected" : state.Problem is string problem ? $"{current}, {problem}" : current,
         };
 
         bool connected = IsOn && state.CurrentName is not null;

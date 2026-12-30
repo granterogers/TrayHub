@@ -42,8 +42,13 @@ public sealed record WifiNetwork(string Ssid, string? Profile, WifiSecurity Secu
 public enum WifiListStatus { NotScanned, Scanning, Ready, LocationDenied, Failed }
 
 /// <param name="SignalBars">0 to 5, as Windows shows for the current network, or null when not connected.</param>
+/// <param name="NoInternet">Connected, but there is no way to the internet, by Wi-Fi or otherwise.</param>
 public sealed record WifiState(RadioStatus Radio, string? CurrentName, bool NeedsSignIn, WifiListStatus ListStatus, IReadOnlyList<WifiNetwork> Networks,
-    int? SignalBars = null)
+    int? SignalBars = null, bool NoInternet = false)
 {
+    /// <summary>What stops the connection from being of use, or null. Signing in comes first, as it is something to do.</summary>
+    public string? Problem => CurrentName is null ? null : NeedsSignIn ? "sign-in needed" : NoInternet ? "no internet" : null;
+
+
     public static readonly WifiState Empty = new(RadioStatus.Missing, null, false, WifiListStatus.NotScanned, []);
 }
