@@ -23,4 +23,15 @@ public class PowerSavingTests
     [Fact]
     public void Still_busy_is_not_called_a_failure() =>
         Assert.Contains("still", PowerSavingText.Outcome(false, PowerSaving.TurningOff).Message);
+
+    [Theory]
+    [InlineData(true, true, "This turns off Wi-Fi and Bluetooth, including any Bluetooth mouse or keyboard.")]
+    [InlineData(true, false, "This turns off Wi-Fi.")]
+    [InlineData(false, true, "This turns off Bluetooth, including any Bluetooth mouse or keyboard.")]
+    [InlineData(false, false, "")]
+    public void Warns_about_what_would_be_cut_off(bool wifi, bool bluetooth, string text) =>
+        Assert.Equal(text, PowerSavingText.Warning(
+        [
+            new(PowerOptionKind.WifiOff, "", "", "", wifi), new(PowerOptionKind.BluetoothOff, "", "", "", bluetooth), new(PowerOptionKind.DimScreen, "", "", "", true),
+        ]));
 }

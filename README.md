@@ -162,7 +162,7 @@ Right-click the icon and open "Hover summary". Download speed is off to begin wi
 <summary><b>Save power</b></summary>
 <br>
 
-Click the leaf, then the switch at the top of its panel. The leaf is lit while power is being saved, and TrayHub rests its switching between Wi-Fi networks meanwhile.
+Click the leaf. Its panel opens and asks whether you are sure, and says if Wi-Fi or Bluetooth would go off. "Yes" turns power saving on, and "No" closes the panel. To turn it off, click the leaf again, then the switch at the top. The leaf is lit while power is being saved, and TrayHub rests its switching between Wi-Fi networks meanwhile.
 
 The tick boxes choose what changes. They are also in the right-click menu, under "Power saving". A box you change while power saving is on takes effect straight away. This needs [Travel Mode](https://github.com/granterogers/EnergySaverSwitch) 0.10 or newer installed.
 

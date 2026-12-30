@@ -47,6 +47,19 @@ public static class PowerSavingText
         _ => "Power saving is off",
     };
 
+    /// <summary>What turning it on would cut off, given the ticked choices. Empty when nothing.</summary>
+    public static string Warning(IEnumerable<PowerOption> options)
+    {
+        PowerOptionKind[] ticked = [.. options.Where(o => o.IsTicked).Select(o => o.Kind)];
+        return (ticked.Contains(PowerOptionKind.WifiOff), ticked.Contains(PowerOptionKind.BluetoothOff)) switch
+        {
+            (true, true) => "This turns off Wi-Fi and Bluetooth, including any Bluetooth mouse or keyboard.",
+            (true, false) => "This turns off Wi-Fi.",
+            (false, true) => "This turns off Bluetooth, including any Bluetooth mouse or keyboard.",
+            _ => "",
+        };
+    }
+
     /// <summary>What to tell the user after asking for a change, given what Travel Mode ended up doing.</summary>
     public static OperationResult Outcome(bool asked, PowerSaving now) => (asked, now) switch
     {

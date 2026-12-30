@@ -5,6 +5,21 @@
     xmlns:vm="using:TrayHub.App.ViewModels">
     <StackPanel Padding="4,2,4,6">
         <StackPanel Visibility="{x:Bind vm:Say.ShowUnless(Model.Apps.IsOpen), Mode=OneWay}">
+        <StackPanel Visibility="{x:Bind Model.Power.IsAsking, Mode=OneWay}">
+            <TextBlock Margin="8,2" TextWrapping="Wrap" Text="Are you sure you want to turn on power saving mode?" />
+            <TextBlock Margin="8,2" Text="{x:Bind Model.Power.Warning, Mode=OneWay}" Style="{StaticResource DetailTextStyle}" Foreground="{ThemeResource SystemFillColorCautionBrush}"
+                       Visibility="{x:Bind vm:Say.ShowIfAny(Model.Power.Warning), Mode=OneWay}" />
+            <Grid ColumnSpacing="8" Margin="8,6,8,4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Button HorizontalAlignment="Stretch" Content="Yes" Style="{StaticResource AccentButtonStyle}" Click="OnYes" AutomationProperties.Name="Yes, turn on power saving" />
+                <Button Grid.Column="1" HorizontalAlignment="Stretch" Content="No" Click="OnNo" AutomationProperties.Name="No, leave power saving off" />
+            </Grid>
+            <Border Height="1" Margin="8,4,8,2" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+        </StackPanel>
+        <TextBlock Text="{x:Bind Model.Power.Description, Mode=OneWay}" Margin="8,2" Visibility="{x:Bind Model.Power.IsBusy, Mode=OneWay}" />
         <TextBlock Text="{x:Bind Model.Power.Note, Mode=OneWay}" Style="{StaticResource DetailTextStyle}" Margin="8,2,8,4" />
         <ItemsControl ItemsSource="{x:Bind Model.Power.Options}" IsTabStop="False">
             <ItemsControl.ItemTemplate>

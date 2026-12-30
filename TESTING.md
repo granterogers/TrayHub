@@ -59,7 +59,7 @@ Build first: `dotnet build TrayHub.slnx`
 - [ ] Headphone battery: the icon matches the headphones, and a notification comes once below 20%
 - [ ] Auto-switch moves to a stronger saved network that Windows has as manual
 - [ ] Multiple monitors
-- [ ] Power saving (TURNS OFF WI-FI AND BLUETOOTH unless they are unticked in the panel): on and off five times; changing a box while it is on; Wi-Fi, Bluetooth and brightness come back; ending TrayHub meanwhile changes nothing
+- [ ] Power saving (TURNS OFF WI-FI AND BLUETOOTH unless they are unticked in the panel): press the leaf, then Yes, and later the switch at the top; on and off five times; changing a box while it is on; Wi-Fi, Bluetooth and brightness come back; ending TrayHub meanwhile changes nothing
 - [ ] Busiest apps (CLOSES OR PAUSES THE TICKED ONES): tick one, switch on and off; one in a call is left alone
 - [ ] Pause an app you use, bring it up from the taskbar, and check that it carries on
 - [ ] Brightness: keyboard keys move the slider while the flyout is open; the slider goes away with the lid closed and an external monitor in use

@@ -28,13 +28,15 @@ public sealed partial class PowerSavingViewModel(FlyoutViewModel flyout, IPowerS
 
     /// <summary>Lit only once every setting has been changed.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsAsking))]
     public partial bool IsOn { get; private set; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsAsking))]
     public partial bool IsBusy { get; private set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SymbolOpacity))]
+    [NotifyPropertyChangedFor(nameof(SymbolOpacity), nameof(IsAsking))]
     public partial bool IsInstalled { get; private set; }
 
     [ObservableProperty]
@@ -47,6 +49,17 @@ public sealed partial class PowerSavingViewModel(FlyoutViewModel flyout, IPowerS
     [ObservableProperty]
     public partial bool HasOptions { get; private set; }
 
+    /// <summary>The panel asks before turning it on, and never before turning it off.</summary>
+    public bool IsAsking => IsInstalled && !IsOn && !IsBusy && !IsAnswered;
+
+    /// <summary>Yes was pressed, so that a second press can't follow before Travel Mode has begun.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsAsking))]
+    public partial bool IsAnswered { get; private set; }
+
+    [ObservableProperty]
+    public partial string Warning { get; private set; } = "";
+
     public double SymbolOpacity => IsInstalled ? 1 : 0.35;
 
     public void Update()
@@ -58,6 +71,7 @@ public sealed partial class PowerSavingViewModel(FlyoutViewModel flyout, IPowerS
         Description = PowerSavingText.Describe(state);
         PowerOption[] options = IsInstalled ? [.. service.Options ?? []] : [];
         HasOptions = options.Length > 0;
+        Warning = PowerSavingText.Warning(options);
         Note = !IsInstalled ? "This needs Travel Mode, a separate free program."
             : options.Length == 0 ? "Travel Mode's settings can't be read. Updating it may help."
             : "Changes these while it is on, then puts your own settings back.";
@@ -66,7 +80,16 @@ public sealed partial class PowerSavingViewModel(FlyoutViewModel flyout, IPowerS
 
     public async Task SetAsync(bool on)
     {
-        flyout.Report(await service.SetAsync(on));
+        IsAnswered = on;
+        try
+        {
+            flyout.Report(await service.SetAsync(on));
+        }
+        finally
+        {
+            IsAnswered = false;
+        }
+
         Update();
         OnPropertyChanged(nameof(IsOn));   // The switch has already moved, so move it back if nothing changed.
     }

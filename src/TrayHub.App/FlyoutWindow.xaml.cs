@@ -438,10 +438,9 @@ public sealed partial class FlyoutWindow : Window
 
     private async void OnPowerSwitch(object sender, RoutedEventArgs e)
     {
-        bool wanted = ((ToggleSwitch)sender).IsOn;
-        if (wanted != Model.Power.IsOn)
+        if (!((ToggleSwitch)sender).IsOn && Model.Power.IsOn)
         {
-            await Model.Power.SetAsync(wanted);
+            await Model.Power.SetAsync(false);
         }
     }
 

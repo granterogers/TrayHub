@@ -15,6 +15,10 @@ public sealed partial class PowerPage : UserControl
 
     public FlyoutViewModel Model { get; }
 
+    private async void OnYes(object sender, RoutedEventArgs e) => await Model.Power.SetAsync(true);
+
+    private void OnNo(object sender, RoutedEventArgs e) => Model.GoTo(FlyoutPage.Home);
+
     private async void OnOption(object sender, RoutedEventArgs e)
     {
         CheckBox box = (CheckBox)sender;

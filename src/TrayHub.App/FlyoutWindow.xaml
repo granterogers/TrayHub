@@ -44,9 +44,11 @@
                 <ToggleSwitch Grid.Column="1" MinWidth="0" OnContent="" OffContent="" Visibility="{x:Bind Model.ShowsWifi, Mode=OneWay}"
                               IsOn="{x:Bind Model.Wifi.IsOn, Mode=OneWay}" IsEnabled="{x:Bind Model.Wifi.CanToggle, Mode=OneWay}"
                               Toggled="OnWifiSwitch" AutomationProperties.Name="Wi-Fi" />
-                <ToggleSwitch Grid.Column="1" MinWidth="0" OnContent="" OffContent="" Visibility="{x:Bind Model.ShowsPower, Mode=OneWay}"
-                              IsOn="{x:Bind Model.Power.IsOn, Mode=OneWay}" IsEnabled="{x:Bind Model.Power.IsInstalled, Mode=OneWay}"
-                              Toggled="OnPowerSwitch" AutomationProperties.Name="Power saving" />
+                <!-- Only for turning it off. The panel asks first when turning it on. -->
+                <Grid Grid.Column="1" Visibility="{x:Bind Model.ShowsPower, Mode=OneWay}">
+                    <ToggleSwitch MinWidth="0" OnContent="" OffContent="" Visibility="{x:Bind Model.Power.IsOn, Mode=OneWay}" IsOn="{x:Bind Model.Power.IsOn, Mode=OneWay}"
+                                  Toggled="OnPowerSwitch" AutomationProperties.Name="Power saving" />
+                </Grid>
                 <Button Grid.Column="1" Style="{StaticResource IconButtonStyle}" Click="OnSoundSettings" Visibility="{x:Bind Model.ShowsSound, Mode=OneWay}"
                         AutomationProperties.Name="Sound settings" ToolTipService.ToolTip="Sound settings">
                     <FontIcon Style="{StaticResource GlyphStyle}" Glyph="&#xE713;" />
