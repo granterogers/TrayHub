@@ -28,7 +28,7 @@
 
         <Border Height="1" Margin="8,4,8,2" Background="{ThemeResource DividerStrokeColorDefaultBrush}" Visibility="{x:Bind vm:Say.ShowUnless(Model.Apps.IsOpen), Mode=OneWay}" />
         <Button Style="{StaticResource RowButtonStyle}" MinHeight="34" Padding="8,2" Click="OnApps" AutomationProperties.Name="{x:Bind vm:Say.Row('Busiest apps', Model.Apps.Summary), Mode=OneWay}"
-                ToolTipService.ToolTip="The apps that keep the processor busiest, which drains the battery">
+                ToolTipService.ToolTip="The apps that keep the processor and graphics busiest, which drains the battery">
             <Grid ColumnSpacing="8">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="20" />
@@ -54,18 +54,19 @@
             <ItemsControl ItemsSource="{x:Bind Model.Apps.Rows}" IsTabStop="False">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:AppRow">
-                        <Grid ColumnSpacing="8" Padding="8,1" MinHeight="36" Background="Transparent" ToolTipService.ToolTip="{x:Bind Hint, Mode=OneWay}">
+                        <Grid ColumnSpacing="8" Padding="8,3" MinHeight="44" Background="Transparent" ToolTipService.ToolTip="{x:Bind Hint, Mode=OneWay}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="20" />
                                 <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="64" />
                             </Grid.ColumnDefinitions>
                             <CheckBox MinWidth="20" IsChecked="{x:Bind IsTicked, Mode=OneWay}" Click="OnAppTick" Visibility="{x:Bind CanTick, Mode=OneWay}"
                                       ToolTipService.ToolTip="Pause or close it while power saving is on, unless it is using sound" AutomationProperties.Name="{x:Bind vm:Say.Row('Pause or close while saving power', Name)}" />
-                            <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{x:Bind Name}" Style="{StaticResource NameTextStyle}" />
-                            <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="{x:Bind Detail, Mode=OneWay}" Style="{StaticResource DetailTextStyle}" />
-                            <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4" Visibility="{x:Bind CanAct, Mode=OneWay}">
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="{x:Bind Name}" Style="{StaticResource NameTextStyle}" />
+                                <TextBlock Text="{x:Bind Detail, Mode=OneWay}" Style="{StaticResource DetailTextStyle}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" Visibility="{x:Bind CanAct, Mode=OneWay}">
                                 <Button Width="30" Height="{StaticResource RowActionHeight}" Padding="0" Click="OnAppPause"
                                         ToolTipService.ToolTip="{x:Bind PauseLabel, Mode=OneWay}" AutomationProperties.Name="{x:Bind PauseLabel, Mode=OneWay}">
                                     <FontIcon Style="{StaticResource GlyphStyle}" FontSize="12" Glyph="{x:Bind PauseGlyph, Mode=OneWay}" />
@@ -75,7 +76,7 @@
                                     <FontIcon Style="{StaticResource GlyphStyle}" FontSize="12" Glyph="&#xE711;" />
                                 </Button>
                             </StackPanel>
-                            <ProgressRing Grid.Column="3" Width="18" Height="18" MinWidth="18" MinHeight="18" IsActive="{x:Bind IsWorking, Mode=OneWay}" Visibility="{x:Bind IsWorking, Mode=OneWay}" />
+                            <ProgressRing Grid.Column="2" Width="18" Height="18" MinWidth="18" MinHeight="18" IsActive="{x:Bind IsWorking, Mode=OneWay}" Visibility="{x:Bind IsWorking, Mode=OneWay}" />
                         </Grid>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>

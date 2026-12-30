@@ -5,9 +5,39 @@ namespace TrayHub.Core;
 /// <summary>A running program of the user's.</summary>
 /// <param name="Created">Start time. Windows reuses process numbers, so this tells them apart.</param>
 /// <param name="Busy">Processor time used so far.</param>
-public readonly record struct AppProcess(int Pid, int Parent, long Created, string Path, TimeSpan Busy);
+/// <param name="Graphics">Time it has kept the graphics chips busy so far.</param>
+/// <param name="GraphicsMemory">Bytes it holds in the own memory of a separate graphics chip.</param>
+public readonly record struct AppProcess(int Pid, int Parent, long Created, string Path, TimeSpan Busy, TimeSpan Graphics = default, long GraphicsMemory = 0);
 
-/// <summary>Works out which processes belong to one app, and which app keeps the processor busiest.</summary>
+/// <summary>What an app uses, on average over the last few minutes.</summary>
+/// <param name="Cores">Processor cores kept busy.</param>
+/// <param name="Graphics">Share of a graphics chip's time. All its parts count, so it can pass 1.</param>
+/// <param name="GraphicsMemory">Bytes held in a separate graphics chip at the moment. That can keep the chip awake, even with nothing to do.</param>
+public sealed record AppUse(double Cores, double Graphics = 0, long GraphicsMemory = 0)
+{
+    private const long Gigabyte = 1L << 30;
+
+    /// <summary>Less than this is common, and says little.</summary>
+    private const long MuchMemory = Gigabyte / 4;
+
+    // Windows has no figure for the power an app uses. A busy graphics chip counts like a busy processor core, which is on the low side.
+    // Four gigabytes held count like a fifth of a core, so that such an app is listed, but below those that are really busy.
+    private double Held => GraphicsMemory >= MuchMemory ? 0.05 * GraphicsMemory / Gigabyte : 0;
+
+    public double Score => Cores + Graphics + Held;
+
+    /// <summary>In words, as a share of the whole processor looks tiny even for an app that drains the battery.</summary>
+    public string Describe() => Score < AppLoad.WorthShowing ? "Quiet"
+        : Held > Cores + Graphics ? "Holds graphics memory"
+        : (Cores + Graphics >= 0.5 ? "Very busy" : Cores + Graphics >= 0.1 ? "Busy" : "Light")
+            + (Graphics >= 2 * Cores ? ", mostly graphics" : Graphics >= Cores / 2 ? ", some graphics" : "");
+
+    public string Explain() => $"{Cores * 100:0}% of one processor core"
+        + (Graphics >= 0.005 ? $" and {Graphics * 100:0}% of a graphics chip" : "") + ", on average over the last few minutes."
+        + (Held > 0 ? $" It holds {(double)GraphicsMemory / Gigabyte:0.0} GB in the separate graphics chip, which can keep that chip awake. Closing it frees that; pausing does not." : "");
+}
+
+/// <summary>Works out which processes belong to one app, and which app keeps the processor and graphics busiest.</summary>
 public sealed partial class AppLoad
 {
     // Long enough that a short burst does not count for much.
@@ -40,8 +70,8 @@ public sealed partial class AppLoad
         }
     }
 
-    /// <summary>Processor cores kept busy on average, for each app's main program, the busiest first.</summary>
-    public IReadOnlyList<(string Path, double Cores)> Busiest()
+    /// <summary>What each app used on average, by its main program, the busiest first.</summary>
+    public IReadOnlyList<(string Path, AppUse Use)> Busiest()
     {
         if (_looks.Count < 2 || _looks[^1].At - _looks[0].At < Shortest)
         {
@@ -50,11 +80,15 @@ public sealed partial class AppLoad
 
         Dictionary<int, AppProcess> before = _looks[0].Processes;
         double time = (_looks[^1].At - _looks[0].At).TotalSeconds;
-        double Used(AppProcess p) => (p.Busy - (before.TryGetValue(p.Pid, out AppProcess b) && b.Created == p.Created ? b.Busy : TimeSpan.Zero)).TotalSeconds;
+        AppProcess Before(AppProcess p) => before.TryGetValue(p.Pid, out AppProcess b) && b.Created == p.Created ? b : default;
+
+        // The graphics figure can fall when a chip goes away or its driver restarts.
+        AppUse Use(AppProcess[] parts) => new(parts.Sum(p => (p.Busy - Before(p).Busy).TotalSeconds) / time,
+            parts.Sum(p => Math.Max(0, (p.Graphics - Before(p).Graphics).TotalSeconds)) / time, parts.Sum(p => p.GraphicsMemory));
         return [.. Group([.. _looks[^1].Processes.Values])
             .GroupBy(g => g[0].Path, StringComparer.OrdinalIgnoreCase)
-            .Select(g => (g.Key, g.SelectMany(parts => parts).Sum(Used) / time))
-            .OrderByDescending(a => a.Item2)];
+            .Select(g => (g.Key, Use([.. g.SelectMany(parts => parts)])))
+            .OrderByDescending(a => a.Item2.Score)];
     }
 
     /// <summary>Each app's main program with all of its processes, the main one first.</summary>
@@ -88,16 +122,7 @@ public sealed partial class AppLoad
     [GeneratedRegex(@"\d+(\.\d+)+")]
     private static partial Regex VersionNumber();
 
-    /// <summary>In words, as a share of the whole processor looks tiny even for an app that drains the battery.</summary>
-    public static string Describe(double cores) => cores switch
-    {
-        >= 0.5 => "Very busy",
-        >= 0.1 => "Busy",
-        >= WorthShowing => "Light",
-        _ => "",
-    };
-
-    /// <summary>One fiftieth of a processor core.</summary>
+    /// <summary>One fiftieth of a processor core. Compare it with <see cref="AppUse.Score"/>.</summary>
     public const double WorthShowing = 0.02;
 
     // Programs that run something else cannot be started again by name alone.

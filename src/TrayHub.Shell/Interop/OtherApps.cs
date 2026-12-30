@@ -10,6 +10,7 @@ internal static unsafe partial class OtherApps
 
     // winnt.h
     public const uint PROCESS_TERMINATE = 0x0001;
+    public const uint PROCESS_QUERY_INFORMATION = 0x0400;
     public const uint PROCESS_QUERY_LIMITED_INFORMATION = 0x1000;
 
     // winuser.h

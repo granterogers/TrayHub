@@ -19,6 +19,7 @@ public sealed class AppLoadService : IAppLoadService
 
     private readonly SerialWorker _worker = new(Area);
     private readonly AppLoad _load = new();   // Used only on the worker.
+    private readonly GraphicsUse _graphics = new();   // This too.
     private readonly Dictionary<int, Known> _known = [];
     private readonly ConcurrentDictionary<string, string> _names = new(StringComparer.OrdinalIgnoreCase);
     private IReadOnlyList<BusyApp> _busiest = [];
@@ -36,7 +37,7 @@ public sealed class AppLoadService : IAppLoadService
 
     public IReadOnlyList<BusyApp> Busiest => Volatile.Read(ref _busiest);
 
-    public IReadOnlyList<BusyApp> Paused => (BusyApp[])[.. _pauser.Paths.Select(p => new BusyApp(p, NameOf(p), 0))];
+    public IReadOnlyList<BusyApp> Paused => (BusyApp[])[.. _pauser.Paths.Select(p => new BusyApp(p, NameOf(p), new AppUse(0)))];
 
     public event Action? Changed;
 
@@ -54,7 +55,7 @@ public sealed class AppLoadService : IAppLoadService
                     _pauser.Check(AppLoad.Group(running).SelectMany(g => g.Select(p => (g[0].Path, p.Pid))).ToLookup(p => p.Path, p => p.Pid, StringComparer.OrdinalIgnoreCase));
                 }
 
-                Volatile.Write(ref _busiest, [.. _load.Busiest().Where(a => a.Cores >= AppLoad.WorthShowing).Take(Most).Select(a => new BusyApp(a.Path, NameOf(a.Path), a.Cores))]);
+                Volatile.Write(ref _busiest, [.. _load.Busiest().Where(a => a.Use.Score >= AppLoad.WorthShowing).Take(Most).Select(a => new BusyApp(a.Path, NameOf(a.Path), a.Use))]);
                 Changed?.Invoke();
             });
         }
@@ -373,12 +374,14 @@ public sealed class AppLoadService : IAppLoadService
             Forget(gone);
         }
 
+        _graphics.Refresh();
         List<AppProcess> found = [];
         foreach ((int pid, Known known) in _known)
         {
             if (known.Handle != 0 && Describe(known.Handle, pid, known.Parent, known.Path) is AppProcess process)
             {
-                found.Add(process);
+                (TimeSpan busy, long memory) = _graphics.Read(known.Handle);
+                found.Add(process with { Graphics = busy, GraphicsMemory = memory });
             }
         }
 
@@ -446,8 +449,17 @@ public sealed class AppLoadService : IAppLoadService
     }
 
     /// <summary>Zero for programs of other people or of Windows' own services, and those that may not be looked at.</summary>
-    private static nint Open(int pid) => ProcessIdToSessionId((uint)pid, out uint session) && session == OurSession
-        ? OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, (uint)pid) : 0;
+    private static nint Open(int pid)
+    {
+        if (!ProcessIdToSessionId((uint)pid, out uint session) || session != OurSession)
+        {
+            return 0;
+        }
+
+        // The first is needed for graphics use. A few programs allow only the second.
+        nint handle = OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_QUERY_LIMITED_INFORMATION, false, (uint)pid);
+        return handle != 0 ? handle : OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, (uint)pid);
+    }
 
     /// <summary>Null for a program that is never offered.</summary>
     private static unsafe string? PathOf(nint handle)

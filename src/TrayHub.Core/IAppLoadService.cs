@@ -1,7 +1,6 @@
 namespace TrayHub.Core;
 
-/// <param name="Cores">Processor cores kept busy, on average over the last few minutes.</param>
-public sealed record BusyApp(string Path, string Name, double Cores);
+public sealed record BusyApp(string Path, string Name, AppUse Use);
 
 /// <summary>An app the user wants closed while power is being saved.</summary>
 /// <param name="Key">From <see cref="AppLoad.KeyOf"/>.</param>
@@ -33,7 +32,7 @@ public enum AppOutcome
     NotPossible,
 }
 
-/// <summary>Finds the apps that keep the processor busy, and closes, reopens, pauses or wakes them.</summary>
+/// <summary>Finds the apps that keep the processor and graphics busy, and closes, reopens, pauses or wakes them.</summary>
 public interface IAppLoadService : IDisposable
 {
     /// <summary>The busiest first. Empty until there is something to compare.</summary>

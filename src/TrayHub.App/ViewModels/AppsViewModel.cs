@@ -17,7 +17,7 @@ public sealed partial class AppRow(string key, string name) : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Detail), nameof(Hint))]
-    public partial double Cores { get; set; }
+    public partial AppUse Use { get; set; } = new(0);
 
     [ObservableProperty]
     public partial bool IsTicked { get; set; }
@@ -40,10 +40,10 @@ public sealed partial class AppRow(string key, string name) : ObservableObject
 
     public bool CanAct => Path is not null && !IsWorking;
 
-    public string Detail => IsStubborn ? "Still open" : IsPaused ? "Paused" : Path is null ? "" : AppLoad.Describe(Cores) is { Length: > 0 } busy ? busy : "Quiet";
+    public string Detail => IsStubborn ? "Still open" : IsPaused ? "Paused" : Path is null ? "Not busy" : Use.Describe();
 
     public string Hint => IsPaused ? $"{Name} is paused. Bring up its window, or press play, and it carries on."
-        : Path is null ? Name : $"{Name}: {Cores * 100:0}% of one processor core, on average over the last few minutes";
+        : Path is null ? Name : $"{Name}: {Use.Explain()}";
 
     public string CloseLabel => IsStubborn ? $"Force {Name} to close" : $"Close {Name}";
 
@@ -55,7 +55,7 @@ public sealed partial class AppRow(string key, string name) : ObservableObject
     public void Redraw() => OnPropertyChanged(nameof(IsTicked));
 }
 
-/// <summary>The apps that use the most power, as far as the processor shows, and which of them to pause or close while saving.</summary>
+/// <summary>The apps that use the most power, as far as the processor and graphics show, and which of them to pause or close while saving.</summary>
 public sealed partial class AppsViewModel(FlyoutViewModel flyout, IAppLoadService service, IPowerSavingService power) : ObservableObject
 {
     private const int Most = 5;
@@ -148,15 +148,15 @@ public sealed partial class AppsViewModel(FlyoutViewModel flyout, IAppLoadServic
             BusyApp? asleep = paused.FirstOrDefault(a => AppLoad.KeyOf(a.Path) == row.Key);
             row.IsPaused = asleep is not null;
             row.Path = asleep?.Path ?? app?.Path ?? row.Path;
-            row.Cores = app?.Cores ?? 0;
+            row.Use = app?.Use ?? new AppUse(0);
             row.IsTicked = ticked.Any(t => t.Key == row.Key);
             row.CanTick = installed && (row.IsTicked || (row.Path is string path && (Pauses || AppLoad.CanReopen(path))));
         }
 
-        Note = Rows.Count == 0 ? "No app is keeping the processor busy."
+        Note = Rows.Count == 0 ? "No app is keeping the processor or graphics busy."
             : installed ? Pauses ? "Ticked apps pause while power saving is on, then carry on. Bring one up to wake it sooner."
             : "Ticked apps close while power saving is on, then open again."
-            : "The apps that keep the processor busiest.";
+            : "The apps that keep the processor and graphics busiest.";
     }
 
     public void SetTicked(AppRow row, bool on)

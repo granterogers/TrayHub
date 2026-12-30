@@ -80,7 +80,7 @@ async Task AppsAsync()
     Console.WriteLine($"  processor time of each look, in ms: {string.Join(" ", costs.Select(c => c.ToString("0")))}");
     foreach (BusyApp app in apps.Busiest)
     {
-        Console.WriteLine($"  {app.Name}: {app.Cores:0%} of a core, {AppLoad.Describe(app.Cores)}, {(AppLoad.CanReopen(app.Path) ? "can be reopened" : "cannot be reopened")}");
+        Console.WriteLine($"  {app.Name}: {app.Use.Describe()}. {app.Use.Explain()} {(AppLoad.CanReopen(app.Path) ? "can be reopened" : "cannot be reopened")}");
     }
 
     Console.WriteLine($"  using sound: {SoundUsers.ProcessIds().Count} programs");
