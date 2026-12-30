@@ -36,7 +36,7 @@ Read `docs/BRIEF.md` for scope, technical guidance and milestones, and `PROGRESS
 
 ## Layout
 - `src/` App, Shell, Bluetooth, Wifi, Audio, Core ; `tests/` unit tests, and `LiveCheck` for this PC's real devices
-- `dist/` the published app (not in git)
+- `dist/` the published app (not in git). Once `%LOCALAPPDATA%\Programs\TrayHub\TrayHub.exe` exists, this PC runs that installed copy: after a release, update it with `install.ps1` in the user's own terminal, and do not start the one in `dist`.
 - `spikes/` milestone 0 console projects. Commands that change anything need `--go`.
 
 ## Commands

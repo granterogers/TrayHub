@@ -36,6 +36,7 @@ Or download **`TrayHub-Setup-x64.exe`** from the [latest release](https://github
 |---|---|
 | **Needs** | Windows 11 on an Intel or AMD PC |
 | **Administrator rights** | Never |
+| **Appears in** | The Start menu, and Settings > Apps |
 | **Starts with Windows** | Yes, unless you untick it in the right-click menu |
 | **Upgrade** | Run the same command again |
 | **Remove** | Settings > Apps |
