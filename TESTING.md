@@ -69,3 +69,4 @@ Build first: `dotnet build TrayHub.slnx`
 - [ ] Scaling from 100% to 225%, and 200% text size
 - [ ] Theme changes while the flyout is open
 - [ ] Sleep and resume
+- [ ] Microsoft Store package, once there is an account: Wi-Fi, Bluetooth, microphone levels, and beside the installed copy

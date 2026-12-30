@@ -21,21 +21,25 @@ function Named($like) {
     }
 }
 function Press($like) {
-    $e = Named $like | Select-Object -First 1
-    if (-not $e) { throw "No button $like" }
+    for ($i = 0; -not ($e = Named $like | Select-Object -First 1) -and $i -lt 10; $i++) { Start-Sleep 1 }
+    if (-not $e) {
+        "windows: $(($A::RootElement.FindAll('Children', [Windows.Automation.Condition]::TrueCondition) | ForEach-Object { $_.Current.Name }) -join ' | ')"
+        "buttons: $((Named '*' | ForEach-Object { $_.Current.Name }) -join ' | ')"
+        throw "No button $like"
+    }
     $e.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke(); Start-Sleep 2
 }
-function Open($lParam, $message = 0x8001) { [void][Test.Native]::PostMessage([Test.Native]::FindWindow('TrayHub.TrayWindow', $null), $message, 0, $lParam); Start-Sleep 2 }
+function Open($lParam, $message = 0x8001) { [void][Test.Native]::PostMessage([Test.Native]::FindWindow('TrayHub.TrayWindow', [NullString]::Value), $message, 0, $lParam); Start-Sleep 2 }
 function Open-Home { Open 0 0x8002 }
 function Open-Menu { Open 0x7B }   # WM_CONTEXTMENU, as from a right click on the icon.
 function Theme { (Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize -ErrorAction SilentlyContinue).AppsUseLightTheme }
 function Read-Power { (dotnet run --project tests/LiveCheck -c Release --no-build -- power) | Where-Object { $_ -match '^\s+\w+ \((Battery|PluggedIn|Device)\)' } }
 function Same($a, $b) { -not (Compare-Object $a $b) }
-function Start-It { Start-Process "shell:AppsFolder\$family!App"; for ($i = 0; -not [int64][Test.Native]::FindWindow('TrayHub.TrayWindow', $null) -and $i -lt 30; $i++) { Start-Sleep 1 }; Start-Sleep 4 }
+function Start-It { Start-Process "shell:AppsFolder\$family!App"; for ($i = 0; -not [int64][Test.Native]::FindWindow('TrayHub.TrayWindow', [NullString]::Value) -and $i -lt 30; $i++) { Start-Sleep 1 }; Start-Sleep 4 }
 
 $tool = (Get-ChildItem "$env:USERPROFILE\.nuget\packages\microsoft.windows.sdk.buildtools\*\bin\*\x64\signtool.exe" | Select-Object -Last 1).FullName
 $cert = New-SelfSignedCertificate -Type Custom -Subject 'CN=TrayHub Test' -KeyUsage DigitalSignature -CertStoreLocation Cert:\CurrentUser\My -TextExtension '2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}'
-Export-Certificate $cert -FilePath "$env:TEMP\trayhub-test.cer" | Out-Null
+Export-Certificate -Cert $cert -FilePath "$env:TEMP\trayhub-test.cer" | Out-Null
 Import-Certificate "$env:TEMP\trayhub-test.cer" -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
 foreach ($p in $First, $Update) { & $tool sign /q /fd SHA256 /sha1 $cert.Thumbprint $p; if ($LASTEXITCODE) { throw 'Not signed' } }
 dotnet build tests/LiveCheck -c Release | Select-Object -Last 3
@@ -64,13 +68,15 @@ try {
     Start-Sleep 4; $child = Get-Process charmap -ErrorAction SilentlyContinue
     if ($child) { "a program opened from inside the package belongs to: $(Family $child.Id)"; $child | Stop-Process -Force } else { 'the other program did not open' }
 
-    function Save-Power { Open-Home; Press 'Power saving*'; Press 'Yes, turn on power saving'; Start-Sleep 5; Check (-not (Same $before (Read-Power))) 'power saving changes the settings' }
+    # The panel closes whenever another window comes to the front, so this may take more than one try.
+    function Open-Power($wanted) { for ($i = 0; -not (Named $wanted) -and $i -lt 6; $i++) { Open-Home; if (-not (Named $wanted) -and (Named 'Power saving*')) { Press 'Power saving*' } } }
+    function Save-Power { Open-Power 'Yes, turn on*'; Press 'Yes, turn on power saving'; Start-Sleep 5; Check (-not (Same $before (Read-Power))) 'power saving changes the settings' }
     Save-Power
     Add-AppxPackage $Update -ForceApplicationShutdown; Start-Sleep 3
     Check ((Get-AppxPackage TrayHub.Test).Version -ne $package.Version) "updated to $((Get-AppxPackage TrayHub.Test).Version) while saving"
     "after the update: settings are $(if (Same $before (Read-Power)) { 'back' } else { 'still changed' }); running: $([bool](Get-Process TrayHub -ErrorAction SilentlyContinue))"
-    Start-It; Open-Home
-    if (Named 'Power saving is on*') { Press 'Power saving*'; $s = Named 'Power saving' ; $s.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Toggle(); Start-Sleep 5 }
+    Start-It
+    if (-not (Same $before (Read-Power))) { Open-Power 'Power saving'; (Named 'Power saving').GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Toggle(); Start-Sleep 5 }
     Check (Same $before (Read-Power)) 'the settings come back after the update'
 
     Save-Power
@@ -79,8 +85,16 @@ try {
     Remove-AppxPackage (Get-AppxPackage TrayHub.Test).PackageFullName
     "removed in $($stop.Elapsed.TotalSeconds) s"; Start-Sleep 3
     Check (-not (Get-Process TrayHub -ErrorAction SilentlyContinue)) 'removing closes it'
-    Check (Same $before (Read-Power)) 'the settings come back when it is removed while saving'
-    Check (-not (Test-Path "$env:LOCALAPPDATA\Packages\$family")) 'removing leaves no files'
+    Check (-not (Test-Path "$env:LOCALAPPDATA\Packages\$family")) 'removing deletes its files'
+    $record = Test-Path "$env:LOCALAPPDATA\TrayHub\Power\power.json"; $after = Read-Power
+    if (Same $before $after) { "the settings came back when it was removed while saving; record left: $record" }
+    else {
+        # Windows may end it too soon. Then the record has to outlive it, so that installing it again brings the settings back.
+        'NOT BACK after removing while saving:'; Compare-Object $before $after | ForEach-Object { "  $($_.SideIndicator) $($_.InputObject)" }
+        Check $record 'the record of the settings outlives it'
+        Add-AppxPackage $Update; Start-It; Open-Power 'Power saving'; (Named 'Power saving').GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Toggle(); Start-Sleep 5
+        Check (Same $before (Read-Power)) 'installing it again and turning power saving off brings them back'
+    }
     '--- last lines of the log'; Receive-Job $watch -Wait
 }
 catch { "STOPPED: $_ $($_.ScriptStackTrace)"; $failed += "$_" }

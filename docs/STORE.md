@@ -5,14 +5,29 @@ Checked on 2026-12-30. Nothing has been submitted yet.
 ## Route
 A full package (MSIX): the Store signs and hosts it for free and updates it. The other route, submitting the `.exe` installer, needs every file signed with our own certificate.
 
-## What must change in the package
-| Part | Why | Plan |
-|---|---|---|
-| Light and dark mode, graphics chip choice | A package's registry writes are private to it, so Windows would not see them | Ask for `unvirtualizedResources`, which Microsoft must approve. If refused, leave both out of the Store copy |
-| Start with Windows | It writes the `Run` registry value | Use the package's own startup task |
-| Settings folder | A package gets a private copy of `%LOCALAPPDATA%` | Check that the power saving record survives updates |
-| Uninstalling during power saving | A package cannot run `--restore` when it is removed | Find out what is possible. At the least, say so in the listing |
-| Installed copy beside the Store copy | Both would run | Detect it and say so |
+## The package
+`store/Build-Package.ps1` makes it and `store/Test-Package.ps1` tests it. The test installs a certificate, so run it on a build machine only. The name and publisher are placeholders until the Store account gives the real ones. Build the copy to submit on GitHub.
+
+Tested on GitHub's Windows Server 2025 machine (build 26100) on 2026-12-30:
+
+| Part | Result |
+|---|---|
+| Windows App Certification Kit | Pass overall. Two optional checks fail: "General metadata correctness", in Microsoft's own files, and "Blocked executables", mostly in Microsoft's files but also because TrayHub opens other programs |
+| Installing, updating, removing | Pass. An update closes TrayHub and does not start it again |
+| Light and dark mode | Pass, with the `unvirtualizedResources` permission, which Microsoft must approve. If refused, leave the button out of the Store copy |
+| Start with Windows | Pass, through the package's own startup task. Off until the user turns it on |
+| Programs opened from TrayHub | Pass: they do not become part of the package |
+| Power saving across an update | Pass: TrayHub carries on with it when next started, and turning it off puts everything back |
+| Removing it while power saving is on | **The settings stay changed.** Windows ends TrayHub within a few milliseconds; a second copy and an uninstall event were both tried and are too slow. The record of the user's settings is kept outside the package, so installing it again and turning power saving off puts everything back (pass) |
+| Wi-Fi, Bluetooth and microphone inside a package | Not tested: that machine has none |
+| Graphics chip choice | Left out of the package |
+| The installer's copy beside the Store copy | Not tested. Only one can run at a time |
+
+## Left to do
+1. The user opens the account and reserves the name.
+2. Put the real name and publisher into the build.
+3. Try the package on a real laptop.
+4. Write the listing, with "Turn power saving off before you uninstall", and the notes for certification.
 
 ## Risks with the rules
 Policy 10.2.8 asks for supported methods and the user's consent when changing Windows settings, and names undocumented APIs.

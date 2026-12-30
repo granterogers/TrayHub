@@ -48,7 +48,11 @@ public sealed class PowerSavingService : IPowerSavingService
         _confirm = new Timer(_ => _worker.Post(() => AnswerRate(looksRight: false, asked: false)));
     }
 
-    public static string DefaultPath => Path.Combine(Log.AppFolder, "power.json");
+    /// <summary>
+    /// A packaged copy keeps it outside its package. Windows ends that copy without a word when removing it, too soon to put anything
+    /// back, and deletes its other files. With this one left, installing it again brings the user's settings back.
+    /// </summary>
+    public static string DefaultPath => AppPackage.IsPackaged ? Path.Combine(Log.AppFolder, "Power", "power.json") : Path.Combine(Log.AppFolder, "power.json");
 
     public PowerSaving State => (PowerSaving)Volatile.Read(ref _state);
 

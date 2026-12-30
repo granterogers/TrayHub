@@ -25,6 +25,7 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 | Unit tests | Pass: 218 of 218 (2026-12-30, build 26300) |
 | Power saving on and off three times, and by closing (`LiveCheck power --go`: processor, timers, power mode and background apps only) | Pass (2026-12-30, build 26300): every value and the whole `powercfg` plan as before |
 | Power saving after a crash (carries on, or `--restore` ends it), closing the app, and uninstalling after a crash | Pass on GitHub's machine (2026-12-30, build 26100): every value back. It has no battery, Wi-Fi, Bluetooth or screen brightness |
+| Microsoft Store package: install, update, remove, and the certification kit | Pass on GitHub's machine (2026-12-30, build 26100), except that removing it during power saving leaves the settings changed until it is installed again. Details in `docs/STORE.md` |
 | Power saving with real Wi-Fi, Bluetooth, brightness and refresh rate | Not tested for real, only with a pretend laptop in the unit tests |
 | Flyout opens and closes from the icon messages, menu, second launch, Exit | Pass, using simulated icon messages |
 | Closes when another window takes focus | Pass |

@@ -12,6 +12,12 @@
     <DisplayName>TrayHub</DisplayName>
     <PublisherDisplayName>TrayHub Test</PublisherDisplayName>
     <Logo>Images\StoreLogo.png</Logo>
+    <!-- The record of the user's own power settings. Windows ends the app at once when removing it, and must not delete this too. -->
+    <virtualization:FileSystemWriteVirtualization>
+      <virtualization:ExcludedDirectories>
+        <virtualization:ExcludedDirectory>$(KnownFolder:LocalAppData)\TrayHub\Power</virtualization:ExcludedDirectory>
+      </virtualization:ExcludedDirectories>
+    </virtualization:FileSystemWriteVirtualization>
     <!-- The light and dark mode button. Windows reads its choice from here, so it must not go to the package's private copy.
          Source: https://learn.microsoft.com/en-us/windows/msix/desktop/flexible-virtualization -->
     <virtualization:RegistryWriteVirtualization>

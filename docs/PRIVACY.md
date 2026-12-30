@@ -12,7 +12,7 @@ TrayHub reads these from Windows to show them and act on your choices:
 - the apps that are running, with how much processor and graphics they use
 - your screen, power and light or dark mode settings.
 
-It keeps its settings and a log in `%LOCALAPPDATA%\TrayHub`:
+It keeps its settings and a log in `%LOCALAPPDATA%\TrayHub`. A copy from the Microsoft Store keeps only the power saving record there, and the rest in its own package folder:
 
 - **Settings** hold your choices, any names you give to devices and networks, and which apps you ticked.
 - **The power saving record** holds the settings to put back afterwards and, while power saving is on, the names of the apps it slowed.
@@ -31,7 +31,7 @@ TrayHub shares nothing with anyone else.
 
 ## Deleting your data
 
-Uninstall TrayHub, then delete the folder `%LOCALAPPDATA%\TrayHub`.
+Turn power saving off, uninstall TrayHub, then delete the folder `%LOCALAPPDATA%\TrayHub`.
 
 ## Questions and changes
 
