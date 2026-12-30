@@ -20,6 +20,8 @@ public static class Glyphs
     // Microsoft names these Brightness and QuietHours: a sun and a moon.
     public const string Sun = "\uE706";
     public const string Moon = "\uE708";
+    public const string Pause = "\uE769";
+    public const string Play = "\uE768";
     public const string ChevronUp = "\uE70E";
     public const string ChevronDown = "\uE70D";
 

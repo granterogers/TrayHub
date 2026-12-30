@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using TrayHub.Core;
@@ -7,8 +8,7 @@ using static TrayHub.Shell.OtherWindows;
 namespace TrayHub.Shell;
 
 /// <summary>Watches the user's own apps. It leaves out Windows' own programs, other people's, and any it may not look at.</summary>
-/// <param name="usingSound">The processes that play or record sound right now.</param>
-public sealed class AppLoadService(Func<IReadOnlyCollection<int>> usingSound) : IAppLoadService
+public sealed class AppLoadService : IAppLoadService
 {
     private const string Area = "Apps";
     private const int Most = 5;
@@ -20,11 +20,23 @@ public sealed class AppLoadService(Func<IReadOnlyCollection<int>> usingSound) : 
     private readonly SerialWorker _worker = new(Area);
     private readonly AppLoad _load = new();   // Used only on the worker.
     private readonly Dictionary<int, Known> _known = [];
-    private readonly Dictionary<string, string> _names = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ConcurrentDictionary<string, string> _names = new(StringComparer.OrdinalIgnoreCase);
     private IReadOnlyList<BusyApp> _busiest = [];
+    private readonly AppPauser _pauser = new();
     private int _looking;
 
+    private readonly Func<IReadOnlyCollection<int>> _usingSound;
+
+    /// <param name="usingSound">The processes that play or record sound right now.</param>
+    public AppLoadService(Func<IReadOnlyCollection<int>> usingSound)
+    {
+        _usingSound = usingSound;
+        _pauser.Woken += () => Changed?.Invoke();
+    }
+
     public IReadOnlyList<BusyApp> Busiest => Volatile.Read(ref _busiest);
+
+    public IReadOnlyList<BusyApp> Paused => (BusyApp[])[.. _pauser.Paths.Select(p => new BusyApp(p, NameOf(p), 0))];
 
     public event Action? Changed;
 
@@ -35,7 +47,13 @@ public sealed class AppLoadService(Func<IReadOnlyCollection<int>> usingSound) : 
             _worker.Post(() =>
             {
                 Volatile.Write(ref _looking, 0);
-                _load.Add(Stopwatch.GetElapsedTime(0), RunningCheaply());
+                List<AppProcess> running = RunningCheaply();
+                _load.Add(Stopwatch.GetElapsedTime(0), running);
+                if (_pauser.Paths.Length > 0)
+                {
+                    _pauser.Check(AppLoad.Group(running).SelectMany(g => g.Select(p => (g[0].Path, p.Pid))).ToLookup(p => p.Path, p => p.Pid, StringComparer.OrdinalIgnoreCase));
+                }
+
                 Volatile.Write(ref _busiest, [.. _load.Busiest().Where(a => a.Cores >= AppLoad.WorthShowing).Take(Most).Select(a => new BusyApp(a.Path, NameOf(a.Path), a.Cores))]);
                 Changed?.Invoke();
             });
@@ -43,27 +61,78 @@ public sealed class AppLoadService(Func<IReadOnlyCollection<int>> usingSound) : 
     }
 
     // Closing waits for the app, so it stays off the worker, which has to keep looking.
-    public Task<CloseOutcome> CloseAsync(string path, bool force) => Task.Run(() =>
+    public Task<AppOutcome> CloseAsync(string path, bool force) => Task.Run(() =>
     {
-        CloseOutcome outcome = Close(path, force);
+        AppOutcome outcome = Close(path, force);
         Log.Info(Area, $"Asked an app to close{(force ? " by force" : "")}: {outcome}");
         return outcome;
     });
 
-    public Task<(IReadOnlyList<ClosedApp> Closed, IReadOnlyList<(string Key, CloseOutcome Outcome)> Left)> CloseAllAsync(IReadOnlyList<string> keys) => Task.Run(() =>
+    public Task<(IReadOnlyList<ClosedApp> Closed, IReadOnlyList<(string Key, AppOutcome Outcome)> Left)> CloseAllAsync(IReadOnlyList<string> keys) => Task.Run(() =>
     {
-        IReadOnlyCollection<int> sound = usingSound();   // If this fails nothing closes, as one of them may be in a call.
+        IReadOnlyCollection<int> sound = _usingSound();   // If this fails nothing closes, as one of them may be in a call.
         var apps = AppLoad.Group(Running())
             .GroupBy(g => g[0].Path, StringComparer.OrdinalIgnoreCase)
             .Where(g => keys.Contains(AppLoad.KeyOf(g.Key)))
-            .Select(g => (Path: g.Key, Id: StoreId(g.First()[0].Pid), Sound: g.SelectMany(p => p).Any(p => sound.Contains(p.Pid))))
+            .Select(g => (Path: g.Key, Id: StoreId(g.First()[0].Pid), Reason: ReasonToLeave(g.SelectMany(p => p), sound)))
             .ToArray();
         // All at once, as each may take its time.
-        var results = apps.AsParallel().WithDegreeOfParallelism(Math.Max(1, apps.Length)).Select(a => (App: a, Outcome: a.Sound ? CloseOutcome.UsingSound : Close(a.Path, force: false))).ToArray();
+        var results = apps.AsParallel().WithDegreeOfParallelism(Math.Max(1, apps.Length)).Select(a => (App: a, Outcome: a.Reason ?? (AppLoad.CanReopen(a.Path) ? Close(a.Path, force: false) : AppOutcome.NotPossible))).ToArray();
         Log.Info(Area, $"Closing apps to save power: {string.Join(", ", results.GroupBy(r => r.Outcome).Select(g => $"{g.Count()} {g.Key}"))}");
-        return ((IReadOnlyList<ClosedApp>)[.. results.Where(r => r.Outcome == CloseOutcome.Closed).Select(r => new ClosedApp(r.App.Path, r.App.Id))],
-            (IReadOnlyList<(string, CloseOutcome)>)[.. results.Where(r => r.Outcome is CloseOutcome.StillRunning or CloseOutcome.UsingSound).Select(r => (AppLoad.KeyOf(r.App.Path), r.Outcome))]);
+        return ((IReadOnlyList<ClosedApp>)[.. results.Where(r => r.Outcome == AppOutcome.Done).Select(r => new ClosedApp(r.App.Path, r.App.Id))],
+            (IReadOnlyList<(string, AppOutcome)>)[.. results.Where(r => r.Outcome is not (AppOutcome.Done or AppOutcome.NotRunning)).Select(r => (AppLoad.KeyOf(r.App.Path), r.Outcome))]);
     });
+
+    // One at a time, so that the check for held up input blames the right one.
+    public Task<AppOutcome> PauseAsync(string path) => Task.Run(() =>
+    {
+        AppOutcome outcome = _pauser.Pause(path, () => PartsOf(path), WindowsOf);
+        Log.Info(Area, $"Pausing an app: {outcome}");
+        Changed?.Invoke();
+        return outcome;
+    });
+
+    public Task<(IReadOnlyList<string> Paused, IReadOnlyList<(string Key, AppOutcome Outcome)> Left)> PauseAllAsync(IReadOnlyList<string> keys) => Task.Run(() =>
+    {
+        IReadOnlyCollection<int> sound = _usingSound();   // If this fails nothing pauses, as one of them may be in a call.
+        string[] already = _pauser.Paths;   // By the user, who also decides when they carry on.
+        List<string> paused = [];
+        List<(string, AppOutcome)> left = [];
+        foreach (var app in AppLoad.Group(Running()).GroupBy(g => g[0].Path, StringComparer.OrdinalIgnoreCase)
+            .Where(g => keys.Contains(AppLoad.KeyOf(g.Key)) && !already.Contains(g.Key, StringComparer.OrdinalIgnoreCase)))
+        {
+            AppOutcome outcome = ReasonToLeave(app.SelectMany(p => p), sound) ?? _pauser.Pause(app.Key, () => PartsOf(app.Key), WindowsOf);
+            if (outcome == AppOutcome.Done)
+            {
+                paused.Add(app.Key);
+            }
+            else if (outcome != AppOutcome.NotRunning)
+            {
+                left.Add((AppLoad.KeyOf(app.Key), outcome));
+            }
+        }
+
+        Log.Info(Area, $"Pausing apps to save power: {paused.Count} paused{string.Concat(left.GroupBy(l => l.Item2).Select(g => $", {g.Count()} {g.Key}"))}");
+        Changed?.Invoke();
+        return ((IReadOnlyList<string>)paused, (IReadOnlyList<(string, AppOutcome)>)left);
+    });
+
+    public Task WakeAsync(IReadOnlyList<string> paths) => Task.Run(() =>
+    {
+        int woken = paths.Count(_pauser.Wake);
+        Log.Info(Area, $"Woke {woken} paused app{(woken == 1 ? "" : "s")}");
+        Changed?.Invoke();
+    });
+
+    public void WakeAll() => _pauser.Dispose();
+
+    private static AppOutcome? ReasonToLeave(IEnumerable<AppProcess> parts, IReadOnlyCollection<int> sound)
+    {
+        AppProcess[] all = [.. parts];
+        return all.Any(p => sound.Contains(p.Pid)) ? AppOutcome.UsingSound
+            : GetWindowThreadProcessId(Pausing.GetForegroundWindow(), out uint front) != 0 && all.Any(p => p.Pid == front) ? AppOutcome.InUse
+            : null;
+    }
 
     public Task ReopenAsync(IReadOnlyList<ClosedApp> apps) => Task.Run(() =>
     {
@@ -80,6 +149,7 @@ public sealed class AppLoadService(Func<IReadOnlyCollection<int>> usingSound) : 
 
     public void Dispose()
     {
+        _pauser.Dispose();
         _worker.Post(() =>
         {
             foreach (int pid in _known.Keys.ToArray())
@@ -90,12 +160,13 @@ public sealed class AppLoadService(Func<IReadOnlyCollection<int>> usingSound) : 
         _worker.Dispose();
     }
 
-    private static CloseOutcome Close(string path, bool force)
+    private AppOutcome Close(string path, bool force)
     {
+        _pauser.Wake(path);   // A paused app cannot answer.
         AppProcess[] parts = PartsOf(path);
         if (parts.Length == 0)
         {
-            return CloseOutcome.NotRunning;
+            return AppOutcome.NotRunning;
         }
 
         if (force)
@@ -105,7 +176,7 @@ public sealed class AppLoadService(Func<IReadOnlyCollection<int>> usingSound) : 
                 Terminate(part);
             }
 
-            return WaitUntilGone(path, Patience, null) ? CloseOutcome.Closed : CloseOutcome.StillRunning;
+            return WaitUntilGone(path, Patience, null) ? AppOutcome.Done : AppOutcome.StillRunning;
         }
 
         foreach (nint window in WindowsOf(parts))
@@ -116,17 +187,17 @@ public sealed class AppLoadService(Func<IReadOnlyCollection<int>> usingSound) : 
         // Many apps only hide beside the clock. With no window left there is no question about unsaved work either.
         if (WaitUntilGone(path, Patience, parts))
         {
-            return CloseOutcome.Closed;
+            return AppOutcome.Done;
         }
 
         parts = PartsOf(path);
         if (parts.Length > 0 && WindowsOf(parts).Count > 0)
         {
-            return CloseOutcome.StillRunning;
+            return AppOutcome.StillRunning;
         }
 
         AskToQuit(parts);
-        return WaitUntilGone(path, Patience, null) ? CloseOutcome.Closed : CloseOutcome.StillRunning;
+        return WaitUntilGone(path, Patience, null) ? AppOutcome.Done : AppOutcome.StillRunning;
     }
 
     /// <param name="orHidden">Stops waiting once these have had no window for a second.</param>

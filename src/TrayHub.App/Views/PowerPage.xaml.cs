@@ -31,5 +31,11 @@ public sealed partial class PowerPage : UserControl
 
     private async void OnAppClose(object sender, RoutedEventArgs e) => await Model.Apps.CloseAsync((AppRow)((Button)sender).DataContext);
 
+    private async void OnAppPause(object sender, RoutedEventArgs e) => await Model.Apps.PauseOrWakeAsync((AppRow)((Button)sender).DataContext);
+
+    private void OnPauses(object sender, RoutedEventArgs e) => Model.Apps.SetPauses(true);
+
+    private void OnCloses(object sender, RoutedEventArgs e) => Model.Apps.SetPauses(false);
+
     private void OnTravelMode(object sender, RoutedEventArgs e) => Model.OpenSettings(SettingsPage.TravelMode);
 }

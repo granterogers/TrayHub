@@ -23,6 +23,7 @@ public static class Program
         }
 
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Log.Error("App", "Stopped by an unhandled error", (e.ExceptionObject as Exception)!);
+        GraphicsChoice.PreferPowerSaving();   // Before anything loads the graphics driver.
         WinRT.ComWrappersSupport.InitializeComWrappers();
         Application.Start(parameters =>
         {

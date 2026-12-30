@@ -436,6 +436,15 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         Settings.Save(AppSettings.DefaultPath);
     }
 
+    public void SetPauseToSave(bool pause)
+    {
+        Settings = Settings with { PauseToSave = pause };
+        Settings.Save(AppSettings.DefaultPath);
+    }
+
+    /// <summary>Windows is about to sign out or restart.</summary>
+    public void SessionEnding() => _apps.WakeAll();
+
     public void SetClosedToSave(IReadOnlyList<ClosedApp>? closed)
     {
         Settings = Settings with { ClosedToSave = closed };

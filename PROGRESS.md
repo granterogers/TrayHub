@@ -2,7 +2,7 @@
 
 ## Current state
 The whole app is built and runs from `dist\TrayHub\TrayHub.exe`. On 2026-12-28 the user asked for the milestones to be built without stopping between them.
-Next: the hardware checks in `TESTING.md` that need the user, then memory use.
+Next: the hardware checks in `TESTING.md` that need the user, then anything found there.
 
 ## Switch to the strongest Wi-Fi network
 Built, off by default. The rule is in `WifiSwitchRule.cs`. It uses every saved network except those left out with "Use for auto-switch". Up to 1.7.0 it used only the ones Windows joins automatically, which the user took for a fault: a much stronger saved network was ignored because Windows had it as manual.
@@ -15,7 +15,7 @@ Built, off by default. The rule is in `WifiSwitchRule.cs`. It uses every saved n
 | 2. Sound | Built. Volume tested live. Switching tested in the spike, not through the app |
 | 3. Bluetooth | Built. Listing tested; connecting not proven |
 | 4. Wi-Fi | Built. Listing tested; connecting not tested |
-| 5. Polish | Partly tested; memory is over target |
+| 5. Polish | Partly tested |
 
 ## Test results
 All on 2026-12-28, Windows build 26300.10251, not elevated.
@@ -66,7 +66,8 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 | Volume changes made elsewhere arrive live, output and input | Pass |
 | Time from open request to first frame callback | 4 to 38 ms over 13 openings in the release build (target 150). Not measured on the screen itself |
 | CPU while hidden | 47 ms in 30 s, about 0.2% of one core |
-| Private memory | **Over target:** 99 to 115 MB (target 90) |
+| Private memory | 87 MB half a minute after starting, was 99 (target 90). Not measured over a day |
+| Processor time while closed | 16 ms in 25 s, was 109 ms; 36 threads, was 78 (build 26300) |
 | Default device switching (spike) | Partial: all roles switch. Within 8 s another program switched output back; inputs held |
 | Trace two headsets to their filters | Pass: 3 of 3 endpoints each |
 | Headset connect | Inconclusive: requests accepted, no link in 15 s. The headsets may have been off |
@@ -95,7 +96,7 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 - The live levels replace the blue part of the sound sliders (`LevelBar`). The colours span the part up to the handle. Windows measures before the volume setting, so the level is scaled to the handle. The scale is -60 to 0 dB.
 - `LevelBar` draws the line for all three home sliders, so they always match. It moves a clip, not a width, so the page is not laid out 30 times a second.
 - Ten seconds after closing, `SpareMemory` hands unused memory back to Windows. This lowers real memory in use, not private bytes, which stay near 100 MB: that is mostly WinUI and the graphics driver.
-- Running on the Intel graphics chip instead of the NVIDIA one saved only about 7 MB, so Windows' per-app graphics setting was left alone.
+- `GraphicsChoice` puts TrayHub on the power saving graphics chip, through the per-app choice that Windows' own Settings writes, unless the user has chosen there. Windows gave it the NVIDIA one here. The NVIDIA driver brought about 40 threads and most of the processor time used while closed.
 - Solid background instead of glass made no measurable difference to TrayHub's own CPU use, so it has no switch beyond the opacity slider.
 - Releases are built, tested and published by GitHub (`release.yml`) for each version tag, using Inno Setup. The installer is per-user and unsigned.
 - The installer starts TrayHub through Explorer. As a child of the installer it made winget and `Start-Process -Wait` wait until TrayHub closed.
@@ -112,6 +113,7 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 - Reading the current Wi-Fi network asks for the connection in use first. Listing all remembered networks each time cost about 2% of a processor core here with the Wi-Fi tray icon.
 - Busiest apps: `AppLoadService` looks once a minute, and every two seconds while the power panel is open. Listing processes with their details costs about 45 ms here, so programs stay open between looks and only their times are read, which is too little to measure.
 - Tested with real programs on GitHub's machine (build 26100): an ordinary one and one that hides beside the clock closed and came back, also after TrayHub was ended meanwhile; one that refuses stayed and was reported. Leaving an app in a call open is not tested there, as that machine has no sound.
+- Pausing uses `NtChangeProcessState` in ntdll, which Microsoft does not document. The pause belongs to a handle, so Windows wakes the program when TrayHub ends in any way. `NtSuspendProcess` would leave it frozen for good. Apps are minimised first, or Windows would bring one back to the front as the flyout closes. After each pause `AppPauser` sends a mouse movement of nothing and the release of a key that does not exist: if Windows takes over 150 ms, the app handles all input and is woken again. TrayHub asks to be told first when Windows signs out, so that no paused app holds that up.
 - Closing asks in two steps: WM_CLOSE to visible windows, then, only if no window is left, the Restart Manager without force, for apps that hide beside the clock. Only a second press of the X ends a program. Ticks are kept by `AppLoad.KeyOf`, as many apps have their version in the folder name. What was closed is in settings.json, so it reopens after a restart too.
 - Power saving switches the separate Travel Mode program and changes no setting itself, as two programs saving "the user's own" values would lose the real ones. `TravelModeClient` is copied from that project, with the owner's approval. Its state file must be opened with `FileShare.Delete`, or Travel Mode cannot save. The state is read only while the flyout is open, and once a minute before a Wi-Fi scan if auto-switching is on.
 - Brightness uses Windows' `\\.\LCD` interface, not WMI, and sets the plugged-in and battery levels together. Windows can lose changes that come close together, so `BrightnessService` spaces them out and checks the result.
@@ -130,7 +132,7 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 - Never pipe `dotnet publish` into `select -First`: it stops the publish part-way and leaves the old app in `dist`.
 - For a network with several access points, Windows lists the best signal in range, not the one in use. The adapter can be on 5 GHz at 24% while the list says 53%. `WifiSwitchRule` compares the listed figures for both networks, because comparing the real one with a listed one would make it switch back and forth.
 - Building `TrayHub.slnx` puts the tests in `bin/x64`, but `dotnet test --project` runs `bin`. Never add `--no-build`, or old tests run.
-- Memory: garbage collector settings and removing the acrylic background made no real difference.
+- Memory: removing the acrylic background made no real difference. Background garbage collection and `TieredPGO` are off, as a small app gains nothing from them.
 - .NET shares one `MMDeviceEnumerator` object per process, so it is created by class ID. Two generated classes for it cannot be cast to each other.
 - In XAML, a function used in `x:Bind` for `Visibility` must return `Visibility`; a `bool` does not compile.
 - `KSPROPSETID_BtAudio` and the 0/1 values are confirmed in `ksmedia.h`.

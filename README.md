@@ -84,9 +84,9 @@ One click on the sun or moon switches Windows and your apps together. TrayHub fo
 </tr>
 <tr>
 <td width="50%" valign="top">
-<img src="docs/images/power.webp" alt="The power saving panel with a tick box for each thing it changes, and its list of the busiest apps with two ticked">
+<img src="docs/images/power.webp" alt="The power saving panel with a tick box for each thing it changes, and its list of the busiest apps with two of them paused">
 <h3>🍃 Power saving</h3>
-One switch stretches the battery, then puts your own settings back. Tick what it may change: Wi-Fi, Bluetooth, the screen, the processor and more. It also finds the apps that drain the battery, and can close them for you meanwhile. It works through <a href="https://github.com/granterogers/EnergySaverSwitch">Travel Mode</a>, a separate program.
+One switch stretches the battery, then puts your own settings back. Tick what it may change: Wi-Fi, Bluetooth, the screen, the processor and more. It also finds the apps that drain the battery, and can pause them for you meanwhile. It works through <a href="https://github.com/granterogers/EnergySaverSwitch">Travel Mode</a>, a separate program.
 </td>
 <td width="50%" valign="top">
 <img src="docs/images/menu.webp" alt="The right-click menu, and the same menu with the power saving choices open">
@@ -166,9 +166,13 @@ The tick boxes choose what changes. They are also in the right-click menu, under
 
 **Busiest apps**, at the bottom of the panel, lists what keeps the processor busy, averaged over the last few minutes so that a short burst doesn't count.
 
-- **Tick an app** to close it whenever power saving turns on. It opens again when power saving turns off.
+- **Press pause** to freeze an app. It is minimised, stops using the processor and loses nothing. Press play, or bring up its window, and it carries on where it was.
 - **Press its X** to close it now. If it stays open, a second press forces it.
-- Ticked apps are asked to close, never forced. One that is using sound, as in a call, or asks about unsaved work is left open, and TrayHub tells you.
+- **Tick an app** to have this done whenever power saving turns on, and undone when it turns off. Choose between "Pause them" and "Close them" above the list.
+- Ticked apps are never forced. One that you are using, that is using sound, as in a call, or that asks about unsaved work is left alone, and TrayHub tells you.
+- A paused app can't fetch messages, sync or remind you of anything, and may have to reconnect afterwards.
+- Apps that handle all your typing or mouse moves, such as shortcut and autocorrect tools, can't be paused, as that would slow the whole PC.
+- Every paused app wakes by itself when TrayHub closes, and before Windows signs out.
 - Windows' own programs are never listed.
 
 > **To begin with, it turns Wi-Fi and Bluetooth off, including a Bluetooth mouse or keyboard.** Untick those two to keep them.

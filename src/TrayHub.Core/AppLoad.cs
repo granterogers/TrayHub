@@ -93,7 +93,7 @@ public sealed partial class AppLoad
     {
         >= 0.5 => "Very busy",
         >= 0.1 => "Busy",
-        >= WorthShowing => "A bit busy",
+        >= WorthShowing => "Light",
         _ => "",
     };
 

@@ -60,6 +60,7 @@ Filename: "{app}\TrayHub.exe"; Parameters: "--exit"; Flags: runhidden waituntilt
 [Code]
 const
   RunKey = 'Software\Microsoft\Windows\CurrentVersion\Run';
+  GraphicsKey = 'Software\Microsoft\DirectX\UserGpuPreferences';
 
 var
   FirstInstall: Boolean;
@@ -88,4 +89,6 @@ begin
   if (Step = usUninstall) and RegQueryStringValue(HKCU, RunKey, 'TrayHub', Command)
     and (CompareText(Command, ExpandConstant('"{app}\TrayHub.exe"')) = 0) then
     RegDeleteValue(HKCU, RunKey, 'TrayHub');
+  if Step = usUninstall then
+    RegDeleteValue(HKCU, GraphicsKey, ExpandConstant('{app}\TrayHub.exe'));
 end;

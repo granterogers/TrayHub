@@ -56,6 +56,7 @@ public partial class App : Application
             _tray.RefreshIcon();
             _window.ApplyTheme();
         };
+        _tray.SessionEnding += _model.SessionEnding;
         _model.ExitRequested += Quit;
         _status = new TrayStatus(_tray, _model, sound, wifi, bluetooth);
         _model.Start();

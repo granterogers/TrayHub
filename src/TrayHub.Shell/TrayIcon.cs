@@ -12,13 +12,16 @@ namespace TrayHub.Shell;
 /// The notification area icon and the hidden window that receives its messages.
 /// Create and use it on the UI thread, whose message loop also serves this window.
 /// </summary>
-public sealed unsafe class TrayIcon : IDisposable
+public sealed unsafe partial class TrayIcon : IDisposable
 {
     internal const string WindowClass = "TrayHub.TrayWindow";
     internal const uint OpenMessage = PInvoke.WM_APP + 2;
     internal const uint ExitMessage = PInvoke.WM_APP + 3;
     private const uint IconMessage = PInvoke.WM_APP + 1;
     private const uint IconId = 1;
+
+    // Source: https://learn.microsoft.com/en-us/windows/win32/shutdown/wm-queryendsession
+    private const uint WM_QUERYENDSESSION = 0x0011;
 
     private readonly WNDPROC _windowProcedure;   // Held so it is not collected while the window exists.
     private readonly uint _taskbarCreated;
@@ -63,6 +66,7 @@ public sealed unsafe class TrayIcon : IDisposable
             throw new Win32Exception();
         }
 
+        SetProcessShutdownParameters(AskedFirst, 0);
         Add();
         _powerNotices =
         [
@@ -74,6 +78,14 @@ public sealed unsafe class TrayIcon : IDisposable
             Log.Info("Shell", "Windows will not report battery changes, so the icon may be out of date");
         }
     }
+
+    // Windows asks the highest number first. Programs start at 0x280, and may choose up to 0x3FF.
+    // Source: https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-setprocessshutdownparameters
+    private const uint AskedFirst = 0x3FF;
+
+    [LibraryImport("kernel32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool SetProcessShutdownParameters(uint level, uint flags);
 
     public event Action? Clicked;
 
@@ -92,6 +104,9 @@ public sealed unsafe class TrayIcon : IDisposable
 
     /// <summary>The PC was plugged in (true) or unplugged (false).</summary>
     public event Action<bool>? PowerSourceChanged;
+
+    /// <summary>Windows is about to sign out, restart or shut down. It waits for this to return.</summary>
+    public event Action? SessionEnding;
 
     /// <summary>The theme, accent colour, contrast or display layout may have changed.</summary>
     public event Action? SystemSettingsChanged;
@@ -247,6 +262,12 @@ public sealed unsafe class TrayIcon : IDisposable
                 }
 
                 return new LRESULT(0);
+            }
+
+            if (message == WM_QUERYENDSESSION)
+            {
+                SessionEnding?.Invoke();
+                return new LRESULT(1);   // Nothing here stands in the way.
             }
 
             if (message == ExitMessage)

@@ -15,6 +15,9 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <SatelliteResourceLanguages>en-GB;en</SatelliteResourceLanguages>
+    <!-- A small app that mostly waits. Each of these saves threads, memory or start-up work. -->
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <TieredPGO>false</TieredPGO>
   </PropertyGroup>
   <ItemGroup>
     <!-- Only the parts in use, not the whole Windows App SDK with its AI, search and widget packages. -->

@@ -99,5 +99,6 @@ public class AppLoadTests
         Assert.Equal([new ClosedApp(@"C:\a.exe", "id!App")], read.ClosedToSave!);
         Assert.Empty(read.WithCloseToSave(chat, false).CloseToSave!);
         Assert.Null(new AppSettings().ClosedToSave);
+        Assert.True(JsonSerializer.Deserialize<AppSettings>("{}")!.PauseToSave);   // Also for settings saved before there was a choice.
     }
 }
