@@ -93,17 +93,17 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         wifi.Changed += Follow(Wifi.Update);
         brightness.Changed += Follow(Brightness.Update);
         power.Changed += Follow(Power.Update);
+        power.Told += result => _dispatcher.TryEnqueue(() => ReportOrKeep(result));
         power.Changed += () => _dispatcher.TryEnqueue(() => _ = Apps.MatchSavingAsync());   // Open or not.
         apps.Changed += Follow(Apps.Update);
 
-        // Neither the brightness keys, the Wi-Fi signal nor Travel Mode announce changes here, so look while the flyout is open.
+        // Neither the brightness keys nor the Wi-Fi signal announce changes here, so look while the flyout is open.
         _liveCheck = _dispatcher.CreateTimer();
         _liveCheck.Interval = TimeSpan.FromMilliseconds(500);
         _liveCheck.Tick += (_, _) =>
         {
             Brightness.Update();
             _brightness.Refresh();
-            _power.Refresh();
             if (++_liveChecks % 4 == 0)
             {
                 _wifi.Refresh();   // Every two seconds.
@@ -123,7 +123,6 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
             if (Settings.ClosedToSave is not null || Settings.CloseToSave is { Count: > 0 })
             {
                 _ = Apps.MatchSavingAsync();
-                _power.Refresh();   // Travel Mode may have switched by itself.
             }
         };
 
@@ -307,9 +306,6 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial bool MessageHasSettings { get; private set; }
 
-    [ObservableProperty]
-    public partial string MessageAction { get; private set; } = "";
-
     public bool HasMessage => Message.Length > 0;
 
     /// <summary>The panel still in view. While one closes, this lags behind <see cref="Page"/> until it has faded.</summary>
@@ -434,7 +430,14 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>Windows is about to sign out or restart.</summary>
-    public void SessionEnding() => _apps.WakeAll();
+    public void SessionEnding()
+    {
+        _apps.WakeAll();
+        _power.SessionEnding();
+    }
+
+    /// <summary>Either can undo what power saving changed.</summary>
+    public void WokeOrScreensChanged() => _power.Recheck();
 
     public void SetClosedToSave(IReadOnlyList<ClosedApp>? closed)
     {
@@ -473,7 +476,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         _bluetooth.Start();
         _wifi.Start();
         _brightness.Refresh();
-        _power.Refresh();
+        _power.Start();
         _apps.Look();
         _appCheck.Start();
         _wifi.SetAutoSwitch(Settings.StrongestWifi, AutoSwitchUses, _power.IsSaving);
@@ -501,7 +504,6 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         UpdateAll();
         _ = _bluetooth.RefreshBatteriesAsync();
         _brightness.Refresh();
-        _power.Refresh();
         _wifi.Refresh();
         _liveCheck.Start();
         MeasureLevels(Settings.LiveLevels);
@@ -578,7 +580,6 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         }
 
         _messageSettings = result.Settings;
-        MessageAction = result.Settings == SettingsPage.TravelMode ? "See Travel Mode" : "Open settings";
         MessageHasSettings = result.Settings != SettingsPage.None;
         Message = result.Message;
     }
@@ -608,7 +609,6 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         SettingsPage.Sound => "ms-settings:sound",
         SettingsPage.Location => "ms-settings:privacy-location",
         SettingsPage.AvailableNetworks => "ms-availablenetworks:",
-        SettingsPage.TravelMode => "https://github.com/granterogers/EnergySaverSwitch",
         _ => "ms-settings:network-status",
     }, page == SettingsPage.AvailableNetworks ? "ms-settings:network-wifi" : null);
 

@@ -36,20 +36,16 @@ public sealed partial class PowerSavingViewModel(FlyoutViewModel flyout, IPowerS
     public partial bool IsBusy { get; private set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SymbolOpacity), nameof(IsAsking))]
-    public partial bool IsInstalled { get; private set; }
-
-    [ObservableProperty]
     public partial string Description { get; private set; } = "";
 
-    /// <summary>What the list is, or why it is empty.</summary>
+    /// <summary>What the list is, or what is not back yet.</summary>
     [ObservableProperty]
     public partial string Note { get; private set; } = "";
 
     /// <summary>The panel asks before turning it on, and never before turning it off.</summary>
-    public bool IsAsking => IsInstalled && !IsOn && !IsBusy && !IsAnswered;
+    public bool IsAsking => !IsOn && !IsBusy && !IsAnswered;
 
-    /// <summary>Yes was pressed, so that a second press can't follow before Travel Mode has begun.</summary>
+    /// <summary>Yes was pressed, so that a second press can't follow before the first has begun.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsAsking))]
     public partial bool IsAnswered { get; private set; }
@@ -57,19 +53,20 @@ public sealed partial class PowerSavingViewModel(FlyoutViewModel flyout, IPowerS
     [ObservableProperty]
     public partial string Warning { get; private set; } = "";
 
-    public double SymbolOpacity => IsInstalled ? 1 : 0.35;
+    /// <summary>Whether the screen looks right at its new refresh rate, or nothing to ask.</summary>
+    [ObservableProperty]
+    public partial string RateQuestion { get; private set; } = "";
 
     public void Update()
     {
         PowerSaving state = service.State;
         IsOn = state == PowerSaving.On;
         IsBusy = state is PowerSaving.TurningOn or PowerSaving.TurningOff;
-        IsInstalled = state != PowerSaving.NotInstalled;
         Description = PowerSavingText.Describe(state);
-        PowerOption[] options = IsInstalled ? [.. service.Options ?? []] : [];
+        IReadOnlyList<PowerOption> options = service.Options;
         Warning = PowerSavingText.Warning(options);
-        Note = !IsInstalled ? "This needs Travel Mode, a separate free program."
-            : options.Length == 0 ? "Travel Mode's settings can't be read. Updating it may help."
+        RateQuestion = service.RateToConfirm is uint rate ? $"Does the screen look right at {rate} Hz?" : "";
+        Note = service.Leftovers.Length > 0 ? $"Not back to your own setting yet: {service.Leftovers}. TrayHub tries again when it starts, after sleep and when a screen changes."
             : "Changes these while it is on, then puts your own settings back.";
         ListSync.Apply(Options, options, (row, o) => row.Kind == o.Kind, o => new PowerOptionRow(o), (row, o) => (row.Detail, row.IsTicked) = (o.Detail, o.IsTicked));
     }
@@ -89,6 +86,8 @@ public sealed partial class PowerSavingViewModel(FlyoutViewModel flyout, IPowerS
         Update();
         OnPropertyChanged(nameof(IsOn));   // The switch has already moved, so move it back if nothing changed.
     }
+
+    public Task ConfirmRateAsync(bool looksRight) => service.ConfirmRateAsync(looksRight);
 
     public async Task SetOptionAsync(PowerOptionRow row, bool on)
     {

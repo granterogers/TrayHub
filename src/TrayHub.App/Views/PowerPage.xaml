@@ -19,6 +19,19 @@
             </Grid>
             <Border Height="1" Margin="8,4,8,2" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
         </StackPanel>
+        <StackPanel Visibility="{x:Bind vm:Say.ShowIfAny(Model.Power.RateQuestion), Mode=OneWay}">
+            <TextBlock Margin="8,2" TextWrapping="Wrap" Text="{x:Bind Model.Power.RateQuestion, Mode=OneWay}" />
+            <TextBlock Margin="8,2" Text="Without an answer, it goes back after 15 seconds." Style="{StaticResource DetailTextStyle}" />
+            <Grid ColumnSpacing="8" Margin="8,6,8,4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Button HorizontalAlignment="Stretch" Content="Yes, keep it" Style="{StaticResource AccentButtonStyle}" Click="OnRateRight" />
+                <Button Grid.Column="1" HorizontalAlignment="Stretch" Content="No, go back" Click="OnRateWrong" />
+            </Grid>
+            <Border Height="1" Margin="8,4,8,2" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+        </StackPanel>
         <TextBlock Text="{x:Bind Model.Power.Description, Mode=OneWay}" Margin="8,2" Visibility="{x:Bind Model.Power.IsBusy, Mode=OneWay}" />
         <TextBlock Text="{x:Bind Model.Power.Note, Mode=OneWay}" Style="{StaticResource DetailTextStyle}" Margin="8,2,8,4" />
         <ItemsControl ItemsSource="{x:Bind Model.Power.Options}" IsTabStop="False">
@@ -38,7 +51,6 @@
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>
-        <Button Content="See Travel Mode" Margin="8,4" Click="OnTravelMode" Visibility="{x:Bind vm:Say.ShowUnless(Model.Power.IsInstalled), Mode=OneWay}" />
         </StackPanel>
 
         <Border Height="1" Margin="8,4,8,2" Background="{ThemeResource DividerStrokeColorDefaultBrush}" Visibility="{x:Bind vm:Say.ShowUnless(Model.Apps.IsOpen), Mode=OneWay}" />
@@ -60,7 +72,7 @@
         </Button>
         <StackPanel Visibility="{x:Bind Model.Apps.IsOpen, Mode=OneWay}">
             <TextBlock Text="{x:Bind Model.Apps.Note, Mode=OneWay}" Style="{StaticResource DetailTextStyle}" Margin="8,2,8,4" />
-            <StackPanel Orientation="Horizontal" Spacing="16" Margin="8,0" Visibility="{x:Bind Model.Apps.CanChoose, Mode=OneWay}">
+            <StackPanel Orientation="Horizontal" Spacing="16" Margin="8,0">
                 <RadioButton Content="Pause them" MinWidth="0" GroupName="AppsToSave" IsChecked="{x:Bind Model.Apps.Pauses, Mode=OneWay}" Click="OnPauses"
                              ToolTipService.ToolTip="They stay in memory, use no processor time and lose nothing" />
                 <RadioButton Content="Close them" MinWidth="0" GroupName="AppsToSave" IsChecked="{x:Bind Model.Apps.Closes, Mode=OneWay}" Click="OnCloses"

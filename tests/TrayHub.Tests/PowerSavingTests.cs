@@ -5,24 +5,33 @@ namespace TrayHub.Tests;
 
 public class PowerSavingTests
 {
-    [Theory]
-    [InlineData(true, PowerSaving.On, true, SettingsPage.None)]
-    [InlineData(false, PowerSaving.Off, true, SettingsPage.None)]
-    [InlineData(true, PowerSaving.Off, false, SettingsPage.None)]
-    [InlineData(false, PowerSaving.On, false, SettingsPage.None)]
-    [InlineData(true, PowerSaving.TurningOn, false, SettingsPage.None)]
-    [InlineData(false, PowerSaving.TurningOff, false, SettingsPage.None)]
-    [InlineData(true, PowerSaving.NotInstalled, false, SettingsPage.TravelMode)]
-    public void Succeeds_only_when_travel_mode_did_what_was_asked(bool asked, PowerSaving now, bool succeeded, SettingsPage page)
+    private static PowerLine Line(PowerSettingId id, PowerOutcome outcome) => new(new PowerKey(id, PowerScope.Device, ""), outcome, 0);
+
+    [Fact]
+    public void Succeeds_when_windows_did_what_was_asked()
     {
-        OperationResult result = PowerSavingText.Outcome(asked, now);
-        Assert.Equal((succeeded, page), (result.Succeeded, result.Settings));
-        Assert.NotEmpty(result.Message);
+        PowerLine[] fine = [Line(PowerSettingId.PowerMode, PowerOutcome.Applied), Line(PowerSettingId.Brightness, PowerOutcome.KeptYourChange), Line(PowerSettingId.RefreshRate, PowerOutcome.Skipped)];
+        Assert.Equal((true, "Power saving is on"), (PowerSavingText.Outcome(true, fine).Succeeded, PowerSavingText.Outcome(true, fine).Message));
+        Assert.Equal((true, "Power saving is off"), (PowerSavingText.Outcome(false, fine).Succeeded, PowerSavingText.Outcome(false, fine).Message));
     }
 
     [Fact]
-    public void Still_busy_is_not_called_a_failure() =>
-        Assert.Contains("still", PowerSavingText.Outcome(false, PowerSaving.TurningOff).Message);
+    public void Names_the_box_of_whatever_failed_once()
+    {
+        OperationResult on = PowerSavingText.Outcome(true, [Line(PowerSettingId.PowerMode, PowerOutcome.Failed), Line(PowerSettingId.ProcessorBoost, PowerOutcome.Failed), Line(PowerSettingId.Brightness, PowerOutcome.Applied)]);
+        Assert.Equal((false, "Power saving is on, but Windows did not change this: processor speed."), (on.Succeeded, on.Message));
+        OperationResult off = PowerSavingText.Outcome(false, [Line(PowerSettingId.WifiRadio, PowerOutcome.Unresolved)]);
+        Assert.Equal((false, "Not back to your own setting yet: Wi-Fi. TrayHub keeps trying."), (off.Succeeded, off.Message));
+    }
+
+    [Fact]
+    public void Every_setting_belongs_to_one_box_and_only_sleep_starts_unticked()
+    {
+        PowerOptionKind[] kinds = Enum.GetValues<PowerOptionKind>();
+        Assert.Equal(Enum.GetValues<PowerSettingId>(), PowerChoices.Rules(kinds).Select(r => r.Setting));
+        Assert.Equal(kinds, PowerChoices.Options([]).Select(o => o.Kind));
+        Assert.Equal([PowerOptionKind.Sleep], PowerChoices.Options(PowerChoices.Usual).Where(o => !o.IsTicked).Select(o => o.Kind));
+    }
 
     [Theory]
     [InlineData(true, true, "This turns off Wi-Fi and Bluetooth, including any Bluetooth mouse or keyboard.")]

@@ -55,7 +55,8 @@ Filename: "{app}\TrayHub.exe"; Description: "Start TrayHub now"; Flags: nowait p
 Filename: "{win}\explorer.exe"; Parameters: """{app}\TrayHub.exe"""; Flags: nowait; Check: WizardSilent
 
 [UninstallRun]
-Filename: "{app}\TrayHub.exe"; Parameters: "--exit"; Flags: runhidden waituntilterminated; RunOnceId: "CloseTrayHub"
+; Also puts back what power saving changed, even if TrayHub is not running.
+Filename: "{app}\TrayHub.exe"; Parameters: "--restore"; Flags: runhidden waituntilterminated; RunOnceId: "CloseTrayHub"
 
 [Code]
 const

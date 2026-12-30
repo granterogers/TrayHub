@@ -47,7 +47,8 @@ switch (args.FirstOrDefault())
             strongest                Compare the networks auto-switching may use. Changes nothing
             strongest --go           DROPS WI-FI briefly: moves to the strongest other one, then comes back
             power                    Show whether power saving is on. Changes nothing
-            power --go               MAY TURN OFF WI-FI AND BLUETOOTH: switches Travel Mode on and off five times
+            power --go               switches power saving on and off, but only what nobody notices
+            power --go --all         TURNS OFF WI-FI AND BLUETOOTH, dims the screen and changes its refresh rate, then puts all back
             apps                     Show the busiest apps over 15 seconds, and what looking costs. Changes nothing
             wifi --go                DROPS WI-FI for up to a minute. Checks failure clean-up and reconnecting
             """);
@@ -108,48 +109,58 @@ static async Task<bool> UntilAsync(Func<bool> condition, double seconds)
     return condition();
 }
 
+// Without --go this only reads. With it, only what nobody notices is changed, and put back, unless --all is given.
 async Task PowerAsync(bool go)
 {
-    using PowerSavingService power = new();
-    power.Refresh();
-    await Task.Delay(500);
-    Console.WriteLine($"  {PowerSavingText.Describe(power.State)}");
-    foreach (PowerOption option in power.Options ?? [])
+    PowerBackend windows = new(SoundUsers.ProcessIds);
+    Dictionary<PowerKey, PowerAnswer> before = ReadAll();
+    foreach ((PowerKey key, PowerAnswer now) in before)
     {
-        Console.WriteLine($"  [{(option.IsTicked ? "x" : " ")}] {option.Name} {option.Detail}");
+        Console.WriteLine($"  {key.Setting} ({key.Scope}): {(now.Ok ? now.Value.ToString() : $"{now.Fault} {now.Detail}")}");
     }
 
+    Console.WriteLine($"  background apps that could be slowed: {windows.Targets(PowerSettingId.AppEfficiency)?.Count.ToString() ?? "can't tell"}; Energy Saver is {(windows.IsEnergySaverOn ? "on" : "off")}");
     if (!go)
     {
         return;
     }
 
-    if (power.State == PowerSaving.NotInstalled)
+    PowerOptionKind[] ticked = args.Contains("--all") ? Enum.GetValues<PowerOptionKind>() : [PowerOptionKind.SlowProcessor, PowerOptionKind.ScreenOff, PowerOptionKind.Sleep, PowerOptionKind.SlowApps];
+    using (PowerSavingService power = new(SoundUsers.ProcessIds, args.Contains("--real-record") ? null : Path.Combine(Path.GetTempPath(), "TrayHub.LiveCheck.power.json")))
     {
-        OperationResult missing = await power.SetAsync(true);
-        Check("switching without Travel Mode says so", missing is { Succeeded: false, Settings: SettingsPage.TravelMode }, missing.Message);
-        return;
-    }
-
-    Check("starts off", power.State == PowerSaving.Off);
-    foreach (PowerOption option in power.Options ?? [])
-    {
-        OperationResult flipped = await power.SetOptionAsync(option.Kind, !option.IsTicked);
-        bool changed = power.Options?.First(o => o.Kind == option.Kind).IsTicked == !option.IsTicked;
-        await power.SetOptionAsync(option.Kind, option.IsTicked);
-        Check($"\"{option.Name}\" changes and goes back", flipped.Succeeded && changed && power.Options?.First(o => o.Kind == option.Kind).IsTicked == option.IsTicked, flipped.Message);
-    }
-
-    for (int round = 1; round <= 5; round++)
-    {
-        foreach (bool on in new[] { true, false })
+        power.Start();
+        foreach (PowerOption option in power.Options)
         {
-            long started = System.Diagnostics.Stopwatch.GetTimestamp();
-            OperationResult result = await power.SetAsync(on);
-            Check($"round {round}, {(on ? "on" : "off")}", result.Succeeded && power.IsSaving() == on,
-                $"{power.State} in {System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalSeconds:0.0} s {result.Message}");
+            await power.SetOptionAsync(option.Kind, ticked.Contains(option.Kind));
         }
+
+        for (int round = 1; round <= 3; round++)
+        {
+            foreach (bool on in new[] { true, false })
+            {
+                long started = System.Diagnostics.Stopwatch.GetTimestamp();
+                OperationResult result = await power.SetAsync(on);
+                Check($"round {round}, {(on ? "on" : "off")}", result.Succeeded && power.IsSaving() == on, $"{power.State} in {System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalSeconds:0.0} s. {result.Message}");
+                Dictionary<PowerKey, PowerAnswer> now = ReadAll();
+                string[] changed = [.. now.Where(v => before[v.Key] != v.Value).Select(v => $"{v.Key.Setting} ({v.Key.Scope}) {before[v.Key].Value}->{v.Value.Value}")];
+                Console.WriteLine($"        {(changed.Length == 0 ? "everything is as it was" : string.Join(", ", changed))}");
+                Check(on ? "something changed" : "every value is back", changed.Length > 0 == on);
+                if (on && args.Contains("--crash"))
+                {
+                    Console.Out.Flush();
+                    System.Diagnostics.Process.GetCurrentProcess().Kill();   // As when TrayHub crashes.
+                }
+            }
+        }
+
+        await power.SetAsync(true);   // Closing has to end it.
     }
+
+    Check("closing puts everything back", ReadAll().All(v => before[v.Key] == v.Value));
+
+    Dictionary<PowerKey, PowerAnswer> ReadAll() => Enum.GetValues<PowerSettingId>().Where(id => id != PowerSettingId.AppEfficiency)
+        .SelectMany(id => (windows.Targets(id) ?? []).SelectMany(t => (id.HasTwoValues() ? new[] { PowerScope.Battery, PowerScope.PluggedIn } : [PowerScope.Device]).Select(s => new PowerKey(id, s, t))))
+        .ToDictionary(k => k, windows.Read);
 }
 
 async Task LevelsAsync()

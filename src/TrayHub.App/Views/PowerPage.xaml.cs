@@ -41,5 +41,7 @@ public sealed partial class PowerPage : UserControl
 
     private void OnCloses(object sender, RoutedEventArgs e) => Model.Apps.SetPauses(false);
 
-    private void OnTravelMode(object sender, RoutedEventArgs e) => Model.OpenSettings(SettingsPage.TravelMode);
+    private async void OnRateRight(object sender, RoutedEventArgs e) => await Model.Power.ConfirmRateAsync(true);
+
+    private async void OnRateWrong(object sender, RoutedEventArgs e) => await Model.Power.ConfirmRateAsync(false);
 }

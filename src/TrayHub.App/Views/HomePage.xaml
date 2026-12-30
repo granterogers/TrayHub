@@ -53,7 +53,7 @@
                     Style="{x:Bind vm:Say.TileStyle(Model.Power.IsOn), Mode=OneWay}" Click="OnPower"
                     AutomationProperties.Name="{x:Bind vm:Say.Tile(Model.Power.Description, Model.IsPowerOpen), Mode=OneWay}" ToolTipService.ToolTip="{x:Bind Model.Power.Description, Mode=OneWay}">
                 <Grid>
-                    <FontIcon Style="{StaticResource GlyphStyle}" FontSize="20" Glyph="&#xE8BE;" Opacity="{x:Bind Model.Power.SymbolOpacity, Mode=OneWay}"
+                    <FontIcon Style="{StaticResource GlyphStyle}" FontSize="20" Glyph="&#xE8BE;"
                               Visibility="{x:Bind vm:Say.ShowUnless(Model.Power.IsBusy), Mode=OneWay}" />
                     <ProgressRing Width="18" Height="18" MinWidth="0" MinHeight="0" IsActive="{x:Bind Model.Power.IsBusy, Mode=OneWay}" AutomationProperties.AccessibilityView="Raw" />
                     <Grid Width="20" Height="3" Margin="0,0,0,2" VerticalAlignment="Bottom" Visibility="{x:Bind Model.IsPowerOpen, Mode=OneWay}">

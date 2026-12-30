@@ -7,6 +7,7 @@ namespace TrayHub.Shell;
 internal static partial class Power
 {
     public const uint WM_POWERBROADCAST = 0x0218;
+    public const nuint PBT_APMRESUMEAUTOMATIC = 0x0012;
     public const nuint PBT_POWERSETTINGCHANGE = 0x8013;
     public const uint DEVICE_NOTIFY_WINDOW_HANDLE = 0;
     public const byte AC_LINE_ONLINE = 1;

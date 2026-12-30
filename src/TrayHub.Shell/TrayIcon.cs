@@ -106,6 +106,9 @@ public sealed unsafe partial class TrayIcon : IDisposable
     /// <summary>The PC was plugged in (true) or unplugged (false).</summary>
     public event Action<bool>? PowerSourceChanged;
 
+    /// <summary>The PC woke up, or a screen was added, removed or changed.</summary>
+    public event Action? WokeOrScreensChanged;
+
     /// <summary>Windows is about to sign out, restart or shut down. It waits for this to return.</summary>
     public event Action? SessionEnding;
 
@@ -321,9 +324,17 @@ public sealed unsafe partial class TrayIcon : IDisposable
                     }
                 }
             }
+            else if (message == Power.WM_POWERBROADCAST && wParam.Value == Power.PBT_APMRESUMEAUTOMATIC)
+            {
+                WokeOrScreensChanged?.Invoke();
+            }
             else if (message is PInvoke.WM_SETTINGCHANGE or PInvoke.WM_DISPLAYCHANGE)
             {
                 SystemSettingsChanged?.Invoke();
+                if (message == PInvoke.WM_DISPLAYCHANGE)
+                {
+                    WokeOrScreensChanged?.Invoke();
+                }
             }
         }
         catch (Exception ex)

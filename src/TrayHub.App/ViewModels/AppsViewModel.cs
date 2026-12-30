@@ -79,10 +79,6 @@ public sealed partial class AppsViewModel(FlyoutViewModel flyout, IAppLoadServic
     [ObservableProperty]
     public partial string Note { get; private set; } = "";
 
-    /// <summary>There is something to choose between only with Travel Mode.</summary>
-    [ObservableProperty]
-    public partial bool CanChoose { get; private set; }
-
     public bool Pauses => flyout.Settings.PauseToSave;
 
     public bool Closes => !Pauses;
@@ -119,8 +115,6 @@ public sealed partial class AppsViewModel(FlyoutViewModel flyout, IAppLoadServic
             return;
         }
 
-        bool installed = power.State != PowerSaving.NotInstalled;
-        CanChoose = installed;
         IReadOnlyList<AppToClose> ticked = flyout.Settings.CloseToSave ?? [];
         IReadOnlyList<BusyApp> paused = service.Paused;
         foreach (BusyApp app in paused.Where(p => Rows.All(r => r.Key != AppLoad.KeyOf(p.Path))))
@@ -150,13 +144,12 @@ public sealed partial class AppsViewModel(FlyoutViewModel flyout, IAppLoadServic
             row.Path = asleep?.Path ?? app?.Path ?? row.Path;
             row.Use = app?.Use ?? new AppUse(0);
             row.IsTicked = ticked.Any(t => t.Key == row.Key);
-            row.CanTick = installed && (row.IsTicked || (row.Path is string path && (Pauses || AppLoad.CanReopen(path))));
+            row.CanTick = row.IsTicked || (row.Path is string path && (Pauses || AppLoad.CanReopen(path)));
         }
 
         Note = Rows.Count == 0 ? "No app is keeping the processor or graphics busy."
-            : installed ? Pauses ? "Ticked apps pause while power saving is on, then carry on. Bring one up to wake it sooner."
-            : "Ticked apps close while power saving is on, then open again."
-            : "The apps that keep the processor and graphics busiest.";
+            : Pauses ? "Ticked apps pause while power saving is on, then carry on. Bring one up to wake it sooner."
+            : "Ticked apps close while power saving is on, then open again.";
     }
 
     public void SetTicked(AppRow row, bool on)
@@ -228,7 +221,7 @@ public sealed partial class AppsViewModel(FlyoutViewModel flyout, IAppLoadServic
     }
 
     /// <summary>
-    /// Pauses or closes the ticked apps once power saving is on, and undoes that once it is off, whichever program switched it.
+    /// Pauses or closes the ticked apps once power saving is on, and undoes that once it is off.
     /// What was closed is saved, so it also comes back after TrayHub or the PC restarts. Paused apps wake when TrayHub ends,
     /// so they are paused again when it starts.
     /// </summary>
@@ -265,7 +258,7 @@ public sealed partial class AppsViewModel(FlyoutViewModel flyout, IAppLoadServic
                         ReportLeft(left);
                     }
                 }
-                else if (power.State is PowerSaving.Off or PowerSaving.NotInstalled && flyout.Settings.ClosedToSave is IReadOnlyList<ClosedApp> apps)
+                else if (power.State == PowerSaving.Off && flyout.Settings.ClosedToSave is IReadOnlyList<ClosedApp> apps)
                 {
                     _saving = false;
                     flyout.SetClosedToSave(null);

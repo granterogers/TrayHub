@@ -32,7 +32,7 @@ public partial class App : Application
         SoundService sound = new();
         WifiService wifi = new();
         BluetoothService bluetooth = new();
-        _model = new FlyoutViewModel(sound, bluetooth, wifi, new BrightnessService(), new PowerSavingService(), new AppLoadService(SoundUsers.ProcessIds));
+        _model = new FlyoutViewModel(sound, bluetooth, wifi, new BrightnessService(), new PowerSavingService(SoundUsers.ProcessIds), new AppLoadService(SoundUsers.ProcessIds));
         _tray = new TrayIcon("TrayHub", light => Path.Combine(AppContext.BaseDirectory, "Assets", light ? "tray-light.ico" : "tray-dark.ico"));
         _window = new FlyoutWindow(_model, _tray);
         _hover = new HoverWindow(_model, _tray, sound, wifi, bluetooth);
@@ -57,6 +57,7 @@ public partial class App : Application
             _window.ApplyTheme();
         };
         _tray.SessionEnding += _model.SessionEnding;
+        _tray.WokeOrScreensChanged += _model.WokeOrScreensChanged;
         _model.ExitRequested += Quit;
         _status = new TrayStatus(_tray, _model, sound, wifi, bluetooth);
         _model.Start();
