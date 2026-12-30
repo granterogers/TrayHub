@@ -217,6 +217,8 @@ To undo it, turn the mod off.
 - **The internet** is contacted for one thing: timing a reply from the Microsoft server that Windows itself uses, only while the internet quality icon or hover line is showing.
 - **Settings and logs** stay in `%LOCALAPPDATA%\TrayHub`. Uninstalling leaves that folder, so delete it too if you want nothing left.
 
+The full version is in the [privacy policy](docs/PRIVACY.md).
+
 ## Good to know
 
 - This is a personal project, tested on one PC.
