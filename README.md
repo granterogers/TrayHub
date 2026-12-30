@@ -91,9 +91,9 @@ One click on the sun or moon switches Windows and your apps together. TrayHub fo
 One switch stretches the battery, then puts your own settings back. Tick what it may change: Wi-Fi, Bluetooth, the screen, the processor and more. It also finds the apps that drain the battery, and can pause them for you meanwhile. It works through <a href="https://github.com/granterogers/EnergySaverSwitch">Travel Mode</a>, a separate program.
 </td>
 <td width="50%" valign="top">
-<img src="docs/images/menu.webp" alt="The right-click menu, and the same menu with the power saving choices open">
+<img src="docs/images/menu.webp" alt="The right-click menu, and the same menu with the tray icon choices open">
 <h3>⚙️ Yours to arrange</h3>
-Right-click for the icon, the hover lines, power saving, transparency, live levels and starting with Windows, plus shortcuts to the Windows settings behind each panel.
+Right-click for the icon, the hover lines, transparency, live levels and starting with Windows, plus shortcuts to the Windows settings behind each panel.
 </td>
 </tr>
 </table>
@@ -166,7 +166,7 @@ Right-click the icon and open "Hover summary". Download speed is off to begin wi
 
 Click the leaf. Its panel opens and asks whether you are sure, and says if Wi-Fi or Bluetooth would go off. "Yes" turns power saving on, and "No" closes the panel. To turn it off, click the leaf again, then the switch at the top. The leaf is lit while power is being saved, and TrayHub rests its switching between Wi-Fi networks meanwhile.
 
-The tick boxes choose what changes. They are also in the right-click menu, under "Power saving". A box you change while power saving is on takes effect straight away. This needs [Travel Mode](https://github.com/granterogers/EnergySaverSwitch) 0.10 or newer installed.
+The tick boxes choose what changes. A box you change while power saving is on takes effect straight away. This needs [Travel Mode](https://github.com/granterogers/EnergySaverSwitch) 0.10 or newer installed.
 
 **Busiest apps**, at the bottom of the panel, lists what keeps the processor and graphics busy, averaged over the last few minutes so that a short burst doesn't count. Hover over an app for the figures.
 

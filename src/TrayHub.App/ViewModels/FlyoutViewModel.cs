@@ -280,18 +280,9 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
 
     public string HoverArrow => IsPickingHover ? Glyphs.ChevronUp : Glyphs.ChevronDown;
 
-    /// <summary>The list of what power saving changes is open in the right-click menu.</summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(PowerArrow))]
-    public partial bool IsPickingPower { get; set; }
+    partial void OnIsPickingHoverChanged(bool value) => IsPickingTray &= !value;
 
-    public string PowerArrow => IsPickingPower ? Glyphs.ChevronUp : Glyphs.ChevronDown;
-
-    partial void OnIsPickingHoverChanged(bool value) => (IsPickingTray, IsPickingPower) = (IsPickingTray && !value, IsPickingPower && !value);
-
-    partial void OnIsPickingTrayChanged(bool value) => (IsPickingHover, IsPickingPower) = (IsPickingHover && !value, IsPickingPower && !value);
-
-    partial void OnIsPickingPowerChanged(bool value) => (IsPickingHover, IsPickingTray) = (IsPickingHover && !value, IsPickingTray && !value);
+    partial void OnIsPickingTrayChanged(bool value) => IsPickingHover &= !value;
 
     public string TrayArrow => IsPickingTray ? Glyphs.ChevronUp : Glyphs.ChevronDown;
 
@@ -568,7 +559,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
 
     private void StopChoosing()
     {
-        Output.IsChoosing = Input.IsChoosing = Bluetooth.IsChoosing = IsPickingTray = IsPickingHover = IsPickingPower = false;
+        Output.IsChoosing = Input.IsChoosing = Bluetooth.IsChoosing = IsPickingTray = IsPickingHover = false;
         Apps.Collapse();
     }
 

@@ -44,29 +44,6 @@
             </Grid>
         </Button>
         <Border Height="1" Margin="0,4" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
-        <Button Click="OnPower" AutomationProperties.Name="Power saving settings" Visibility="{x:Bind Model.Power.HasOptions, Mode=OneWay}">
-            <Grid ColumnSpacing="12">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="16" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <FontIcon Style="{StaticResource GlyphStyle}" FontSize="14" Glyph="&#xE8BE;" />
-                <TextBlock Grid.Column="1" Text="Power saving" Style="{StaticResource NameTextStyle}" />
-                <FontIcon Grid.Column="2" Style="{StaticResource GlyphStyle}" FontSize="12" Glyph="{x:Bind Model.PowerArrow, Mode=OneWay}" />
-            </Grid>
-        </Button>
-        <!-- The same choices as on the power saving panel. -->
-        <ItemsControl ItemsSource="{x:Bind Model.Power.Options}" IsTabStop="False" Visibility="{x:Bind Model.IsPickingPower, Mode=OneWay}">
-            <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="vm:PowerOptionRow">
-                    <CheckBox Margin="8,0,0,0" MinWidth="0" IsChecked="{x:Bind IsTicked, Mode=OneWay}" Click="OnPowerOption"
-                              AutomationProperties.Name="{x:Bind vm:Say.Row(Name, Detail), Mode=OneWay}" ToolTipService.ToolTip="{x:Bind Hint}">
-                        <TextBlock Text="{x:Bind Name}" Style="{StaticResource NameTextStyle}" />
-                    </CheckBox>
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
         <Button Click="OnTray" AutomationProperties.Name="Choose what the tray icon shows">
             <Grid ColumnSpacing="12">
                 <Grid.ColumnDefinitions>

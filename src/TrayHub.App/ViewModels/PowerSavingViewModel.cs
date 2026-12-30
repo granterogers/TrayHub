@@ -46,9 +46,6 @@ public sealed partial class PowerSavingViewModel(FlyoutViewModel flyout, IPowerS
     [ObservableProperty]
     public partial string Note { get; private set; } = "";
 
-    [ObservableProperty]
-    public partial bool HasOptions { get; private set; }
-
     /// <summary>The panel asks before turning it on, and never before turning it off.</summary>
     public bool IsAsking => IsInstalled && !IsOn && !IsBusy && !IsAnswered;
 
@@ -70,7 +67,6 @@ public sealed partial class PowerSavingViewModel(FlyoutViewModel flyout, IPowerS
         IsInstalled = state != PowerSaving.NotInstalled;
         Description = PowerSavingText.Describe(state);
         PowerOption[] options = IsInstalled ? [.. service.Options ?? []] : [];
-        HasOptions = options.Length > 0;
         Warning = PowerSavingText.Warning(options);
         Note = !IsInstalled ? "This needs Travel Mode, a separate free program."
             : options.Length == 0 ? "Travel Mode's settings can't be read. Updating it may help."
