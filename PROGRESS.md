@@ -66,8 +66,8 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 | Volume changes made elsewhere arrive live, output and input | Pass |
 | Time from open request to first frame callback | 4 to 38 ms over 13 openings in the release build (target 150). Not measured on the screen itself |
 | CPU while hidden | 47 ms in 30 s, about 0.2% of one core |
-| Private memory | 87 MB half a minute after starting, was 99 (target 90). Not measured over a day |
-| Processor time while closed | 16 ms in 25 s, was 109 ms; 36 threads, was 78 (build 26300) |
+| Private memory | 80 to 87 MB in the first minutes, was 99 to 105 (target 90). Not measured over a day |
+| Processor time while closed | 3.9 ms a second over a minute (0.4% of one core), was 5.9 in 1.20.0; 37 threads, was 78 (build 26300). Short measurements vary a lot |
 | Default device switching (spike) | Partial: all roles switch. Within 8 s another program switched output back; inputs held |
 | Trace two headsets to their filters | Pass: 3 of 3 endpoints each |
 | Headset connect | Inconclusive: requests accepted, no link in 15 s. The headsets may have been off |
