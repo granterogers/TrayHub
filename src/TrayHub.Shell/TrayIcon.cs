@@ -23,6 +23,10 @@ public sealed unsafe partial class TrayIcon : IDisposable
     // Source: https://learn.microsoft.com/en-us/windows/win32/shutdown/wm-queryendsession
     private const uint WM_QUERYENDSESSION = 0x0011;
 
+    // Source: https://learn.microsoft.com/en-us/windows/win32/shutdown/wm-endsession
+    private const uint WM_ENDSESSION = 0x0016;
+    private const nint ENDSESSION_CLOSEAPP = 1;
+
     private readonly WNDPROC _windowProcedure;   // Held so it is not collected while the window exists.
     private readonly uint _taskbarCreated;
     private readonly string _tip;
@@ -109,8 +113,10 @@ public sealed unsafe partial class TrayIcon : IDisposable
     /// <summary>The PC woke up, or a screen was added, removed or changed.</summary>
     public event Action? WokeOrScreensChanged;
 
-    /// <summary>Windows is about to sign out, restart or shut down. It waits for this to return.</summary>
-    public event Action? SessionEnding;
+    /// <summary>
+    /// Windows is about to sign out, restart or shut down. It waits for this to return. True if it closes only this app, to update or remove it.
+    /// </summary>
+    public event Action<bool>? SessionEnding;
 
     /// <summary>The theme, accent colour, contrast or display layout may have changed.</summary>
     public event Action? SystemSettingsChanged;
@@ -285,8 +291,15 @@ public sealed unsafe partial class TrayIcon : IDisposable
 
             if (message == WM_QUERYENDSESSION)
             {
-                SessionEnding?.Invoke();
+                SessionEnding?.Invoke((lParam.Value & ENDSESSION_CLOSEAPP) != 0);
                 return new LRESULT(1);   // Nothing here stands in the way.
+            }
+
+            if (message == WM_ENDSESSION && wParam.Value != 0 && (lParam.Value & ENDSESSION_CLOSEAPP) != 0)
+            {
+                Log.Info("Shell", "Windows closes this app to update or remove it");
+                ExitRequested?.Invoke();
+                return default;
             }
 
             if (message == ExitMessage)

@@ -7,6 +7,8 @@
     <LangVersion>latest</LangVersion>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Keeps the folder this was built in, and so the user's name, out of the files. -->
+    <PathMap>$(MSBuildThisFileDirectory)=/TrayHub/</PathMap>
     <NeutralLanguage>en-GB</NeutralLanguage>
   </PropertyGroup>
 </Project>

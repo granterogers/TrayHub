@@ -5,7 +5,9 @@
     <RootNamespace>TrayHub.App</RootNamespace>
     <Version>1.0.0</Version>
     <UseWinUI>true</UseWinUI>
-    <WindowsPackageType>None</WindowsPackageType>
+    <!-- store\Build-Package.ps1 sets StoreManifest to make the Microsoft Store package. -->
+    <WindowsPackageType Condition="'$(StoreManifest)' == ''">None</WindowsPackageType>
+    <WindowsPackageType Condition="'$(StoreManifest)' != ''">MSIX</WindowsPackageType>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
     <EnableMsixTooling>true</EnableMsixTooling>
     <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
@@ -30,5 +32,9 @@
     <ProjectReference Include="..\TrayHub.Bluetooth\TrayHub.Bluetooth.csproj" />
     <ProjectReference Include="..\TrayHub.Wifi\TrayHub.Wifi.csproj" />
     <ProjectReference Include="..\TrayHub.Shell\TrayHub.Shell.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(StoreManifest)' != ''">
+    <AppxManifest Include="$(StoreManifest)" />
+    <Content Include="..\..\store\Images\*.png" Link="Images\%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

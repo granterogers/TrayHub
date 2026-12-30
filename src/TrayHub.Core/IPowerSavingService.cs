@@ -45,8 +45,11 @@ public interface IPowerSavingService : IDisposable
 
     Task ConfirmRateAsync(bool looksRight);
 
-    /// <summary>Windows is about to sign out or restart. If TrayHub won't start again by itself, this puts the user's settings back.</summary>
-    void SessionEnding();
+    /// <summary>
+    /// Windows is about to sign out or restart, or to close only TrayHub so that it can be updated or removed. This puts the user's
+    /// settings back, unless TrayHub starts again by itself at the next sign-in.
+    /// </summary>
+    void SessionEnding(bool onlyThisApp);
 }
 
 public static class PowerSavingText

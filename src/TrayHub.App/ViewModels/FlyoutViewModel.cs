@@ -430,10 +430,10 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>Windows is about to sign out or restart.</summary>
-    public void SessionEnding()
+    public void SessionEnding(bool onlyThisApp)
     {
         _apps.WakeAll();
-        _power.SessionEnding();
+        _power.SessionEnding(onlyThisApp);
     }
 
     /// <summary>Either can undo what power saving changed.</summary>
@@ -457,17 +457,19 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         }
     }
 
-    public bool StartsWithWindows
+    public bool StartsWithWindows => StartWithWindows.IsEnabled;
+
+    public async void ToggleStartsWithWindows()
     {
-        get => StartWithWindows.IsEnabled;
-        set
-        {
-            if (value != StartWithWindows.IsEnabled)
-            {
-                StartWithWindows.IsEnabled = value;
-                OnPropertyChanged();
-            }
-        }
+        OperationResult result = await StartWithWindows.SetAsync(!StartWithWindows.IsEnabled);
+        OnPropertyChanged(nameof(StartsWithWindows));
+        ReportOrKeep(result);
+    }
+
+    private async void CheckStartsWithWindows()
+    {
+        await StartWithWindows.RefreshAsync();   // The user may have changed it in Windows' own list.
+        OnPropertyChanged(nameof(StartsWithWindows));
     }
 
     public void Start()
@@ -477,6 +479,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         _wifi.Start();
         _brightness.Refresh();
         _power.Start();
+        CheckStartsWithWindows();
         _apps.Look();
         _appCheck.Start();
         _wifi.SetAutoSwitch(Settings.StrongestWifi, AutoSwitchUses, _power.IsSaving);
@@ -513,7 +516,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
             Report(missed);
         }
 
-        OnPropertyChanged(nameof(StartsWithWindows));
+        CheckStartsWithWindows();
     }
 
     public void Closed()
@@ -609,6 +612,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IDisposable
         SettingsPage.Sound => "ms-settings:sound",
         SettingsPage.Location => "ms-settings:privacy-location",
         SettingsPage.AvailableNetworks => "ms-availablenetworks:",
+        SettingsPage.Startup => "ms-settings:startupapps",
         _ => "ms-settings:network-status",
     }, page == SettingsPage.AvailableNetworks ? "ms-settings:network-wifi" : null);
 

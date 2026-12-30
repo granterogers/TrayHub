@@ -145,9 +145,9 @@ public sealed class PowerSavingService : IPowerSavingService
         return true;
     });
 
-    public void SessionEnding()
+    public void SessionEnding(bool onlyThisApp)
     {
-        if (IsSaving() && !_startsAgain())
+        if (IsSaving() && (onlyThisApp || !_startsAgain()))
         {
             // Quickly, as Windows does not wait long. What is left stays on record for the next start.
             PutBack(settle: false, SignOutLimit);

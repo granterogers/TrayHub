@@ -16,6 +16,11 @@ public static class GraphicsChoice
     /// <summary>Leaves a choice the user has made in Settings alone.</summary>
     public static void PreferPowerSaving()
     {
+        if (AppPackage.IsPackaged)
+        {
+            return;   // A package's registry changes are its own, so Windows would not see this one.
+        }
+
         try
         {
             using RegistryKey key = Registry.CurrentUser.CreateSubKey(Key);
