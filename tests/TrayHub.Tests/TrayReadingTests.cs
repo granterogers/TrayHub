@@ -99,8 +99,28 @@ public class TrayReadingTests
         Assert.Equal(20, timer.Add(22));
         Assert.Equal(22, timer.Add(null));
         Assert.Null(timer.Add(null));
-        Assert.Null(timer.Add(21));
-        Assert.Equal(23, timer.Add(23));
+        Assert.Equal(21, timer.Add(21));   // Back at once.
+        Assert.Equal(21, timer.Add(null));
+    }
+
+    [Theory]
+    [InlineData(10, 30, 0, 40, 30)]        // The usual one answers, so the other is not asked.
+    [InlineData(10, null, 10, 40, 40)]     // Only the other kind of internet works.
+    [InlineData(5000, 30, 10, 40, 40)]     // The usual one hangs.
+    [InlineData(300, 30, 10, null, 30)]    // Slow, but the only one that answers.
+    [InlineData(10, null, 10, null, null)]
+    public async Task Either_kind_of_internet_will_do(int firstAfter, int? first, int secondAfter, int? second, int? expected)
+    {
+        bool asked = false;
+        double? reply = await ReplyTimer.FirstReplyAsync(() => After(firstAfter, first), () => { asked = true; return After(secondAfter, second); }, TimeSpan.FromMilliseconds(100));
+        Assert.Equal(expected, (int?)reply);
+        Assert.Equal(firstAfter != 10 || first is null, asked);
+
+        static async Task<double?> After(int delay, int? value)
+        {
+            await Task.Delay(delay, TestContext.Current.CancellationToken);
+            return value;
+        }
     }
 
     [Fact]

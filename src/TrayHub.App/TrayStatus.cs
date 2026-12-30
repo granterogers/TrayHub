@@ -13,6 +13,7 @@ public sealed class TrayStatus
 {
     private static readonly TimeSpan WifiEvery = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan InternetEvery = TimeSpan.FromSeconds(15);
+    private static readonly TimeSpan WithoutInternetEvery = TimeSpan.FromSeconds(5);   // To notice soon when it is back.
     private static readonly TimeSpan DownloadEvery = TimeSpan.FromSeconds(3);
 
     // Every new connection has no internet for a moment, until Windows has checked it.
@@ -194,6 +195,14 @@ public sealed class TrayStatus
             if (Kind == kind)
             {
                 _tray.Show(reading);
+                if (kind == TrayIconKind.Internet)
+                {
+                    TimeSpan every = reading.Off ? WithoutInternetEvery : InternetEvery;
+                    if (_timer.Interval != every)
+                    {
+                        _timer.Interval = every;
+                    }
+                }
             }
         }
         catch (Exception ex)

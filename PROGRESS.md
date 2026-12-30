@@ -22,7 +22,7 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 
 | Check | Result |
 |---|---|
-| Unit tests | Pass: 203 of 203 (2026-12-30, build 26300) |
+| Unit tests | Pass: 208 of 208 (2026-12-30, build 26300) |
 | Flyout opens and closes from the icon messages, menu, second launch, Exit | Pass, using simulated icon messages |
 | Closes when another window takes focus | Pass |
 | Home, sound output, Bluetooth, Wi-Fi and menu pages | Pass in the dark theme at 125% |
@@ -113,6 +113,7 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 - The power saving tick boxes edit Travel Mode's `config.json` as its own window does (`TravelModeConfig`), then send "reload". A format 3 or 4 file is upgraded to 5 on the first change, with Travel Mode's own steps, because it would otherwise repeat them on every load and tick boxes again. Other formats, and Travel Mode before 0.10, are left alone. The user does not want Travel Mode's own window opened from here.
 - The README's pictures come from a separate test copy with made-up devices, which draws each page with `RenderTargetBitmap` at three times the size. `docs/images/panels.png` is the banner, and keeps that name because every release's notes link to it.
 - Reading the current Wi-Fi network asks for the connection in use first. Listing all remembered networks each time cost about 2% of a processor core here with the Wi-Fi tray icon.
+- Internet quality asks an IPv4 server first, then an IPv6 one if that fails or takes over 0.6 s. On 2026-12-30, after the network restarted, IPv6 worked within a second and IPv4 only after 93 seconds; up to 1.24.0 TrayHub knew only IPv4 and said "No reply" while web pages opened.
 - Wi-Fi without internet: Windows decides, and announces it, so nothing is measured. It counts a network that wants a sign-in too. On 2026-12-30 it noticed a real loss within 16 seconds. `TrayStatus` waits 5 seconds before showing the mark, as every new connection starts without internet. A cable or VPN that has internet clears it. The log says when it starts and ends.
 - Graphics use: `GraphicsUse` asks Windows' graphics kernel through `gdi32.dll`, about 2 ms a look. The header gives running time in microseconds, but it is in units of 100 ns: Windows' own counter showed 10.2% and 2% where these gave 9.5% and 1.75%. Memory counts only in a chip that has its own.
 - Busiest apps: `AppLoadService` looks once a minute, and every two seconds while the power panel is open. Listing processes with their details costs about 45 ms here, so programs stay open between looks and only their times are read, which is too little to measure.
@@ -127,7 +128,7 @@ All on 2026-12-28, Windows build 26300.10251, not elevated.
 - The hover summary is our own window (`HoverWindow`), because Windows' hover text holds only 127 characters. Leaving out `NIF_SHOWTIP` makes Windows send `NIN_POPUPOPEN` and `NIN_POPUPCLOSE` instead of showing its own. The lines are written in `HoverSummary`. Settings keep the lines turned off, so new ones appear by themselves. Nothing is measured while it is hidden.
 - Unplugging shows the battery icon until the PC is plugged in again or the user picks another (`TrayIconChooser`). It never changes the saved choice, and starting on battery changes nothing.
 
-- The other tray icons are drawn by `StatusIcon` in the same style. `TrayStatus` takes only the chosen reading: Wi-Fi every 10 s, internet every 15 s, download every 3 s, and nothing for battery and volume.
+- The other tray icons are drawn by `StatusIcon` in the same style. `TrayStatus` takes only the chosen reading: Wi-Fi every 10 s, internet every 15 s (5 s while there is no reply), download every 3 s, and nothing for battery and volume.
 - "Internet quality" is response time, not speed. A real speed test would download many megabytes each time and slow everything else down. `ReplyTimer` opens a connection to `www.msftconnecttest.com`, which Windows itself contacts, and uses the middle of the last three times.
 
 - Headphones are the one device whose battery is read while the flyout is closed: once a minute, and only while some are connected. Windows does not announce changes and keeps the old level after a disconnection, so `LowBatteryRule` ignores the first reading after connecting. It warns once below 20% and again only after a charge to 25%. The warning is a tray notification (`NIF_INFO`), the only one TrayHub sends. Windows drops these while Do not disturb is on and does not keep them in its list.
